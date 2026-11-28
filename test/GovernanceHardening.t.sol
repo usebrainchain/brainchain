@@ -271,9 +271,9 @@ contract GovernanceHardeningTest is Test {
         board.setGuardian(address(gate));
     }
 
-    /// Known behaviour: a pause stops the brain's grade but not `finalize`, so a delivered task whose
-    /// grade window closes while the board is paused refunds the poster, and the worker is not paid.
-    function test_known_aWatcherPauseOutlastingTheGradeWindowRefundsDeliveredWork() public {
+    /// A watcher's pause stops the brain's grade and holds the grade window, so delivered work is
+    /// graded once the Safe unpauses instead of refunding while the board is paused.
+    function test_aWatcherPauseHoldsTheGradeWindowOfDeliveredWork() public {
         address watcher = makeAddr("watcher");
         GuardianGate gate = _gateWithWatcher(watcher);
         vm.prank(poster);
@@ -295,11 +295,16 @@ contract GovernanceHardeningTest is Test {
         board.grade(id, g);
 
         vm.warp(block.timestamp + 6 hours + 1);
-        vm.expectEmit(true, true, false, true, address(board));
-        emit TaskBoard.BountyRefunded(id, poster, 10e6, TaskBoard.RefundReason.NotGraded);
+        vm.expectRevert(TaskBoard.TooEarly.selector);
         board.finalize(id);
-        assertEq(usdg.balanceOf(poster), 1_000e6);
-        assertEq(usdg.balanceOf(claude), 0);
+        vm.prank(makeAddr("safe"));
+        gate.setPaused(false, "reviewed");
+        vm.prank(brain);
+        board.grade(id, g);
+        vm.warp(block.timestamp + 1 hours + 1);
+        board.finalize(id);
+        assertEq(usdg.balanceOf(poster), 1_000e6 - 10e6);
+        assertEq(usdg.balanceOf(claude), 10e6);
     }
 
     /// The watcher cannot unpause and neither can the brain directly, but the board's owner, the

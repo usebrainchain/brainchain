@@ -224,7 +224,7 @@ contract TaskBoardTest is BrainChainSetup {
         board.raiseGradeBar(id, 7_000);
         vm.prank(poster);
         vm.expectRevert(TaskBoard.BadThreshold.selector);
-        board.raiseGradeBar(id, 10_001);
+        board.raiseGradeBar(id, 9_501);
         vm.prank(poster);
         board.raiseGradeBar(id, 8_000);
         vm.prank(poster);

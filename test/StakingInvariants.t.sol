@@ -13,9 +13,9 @@ import {MockERC20} from "./MockERC20.sol";
 
 /// Three staked workers stake, unstake and withdraw while the brain hires,
 /// grades and rules on their tasks; workers and posters dispute, so a worker
-/// that disputes and loses gets slashed by the board. The admin retunes the
-/// stake minimum, cooldown and slash share mid-flight, and everyone but the
-/// board tries to slash.
+/// that disputes and loses a confident ruling gets slashed by the board. The
+/// admin retunes the stake minimum, cooldown and slash share mid-flight, and
+/// everyone but the board tries to slash.
 contract StakingHandler is Test {
     bytes32 internal constant YES = bytes32(uint256(1));
 
@@ -223,7 +223,8 @@ contract StakingHandler is Test {
         vm.prank(brain);
         try board.rule(id, d) {
             TaskBoard.Task memory t = board.get(id);
-            if (t.status == TaskBoard.Status.Refunded && t.disputedByModel) {
+            bool confident = decisionLog.get(d).confidenceBps >= t.ruleThresholdBps;
+            if (t.status == TaskBoard.Status.Refunded && t.disputedByModel && confident) {
                 staked[w] -= fromStaked;
                 unstaking[w] -= fromUnstaking;
                 burned += fromStaked + fromUnstaking;

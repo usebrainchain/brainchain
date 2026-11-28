@@ -349,8 +349,8 @@ contract BoardHardeningTest is Test {
         registry.setModel(keccak256("house"), makeAddr("house"), 1, true);
     }
 
-    /// A pause through a dispute blocks the ruling but not the clock, so the grade stands.
-    function test_variant_pauseThroughDisputeLetsGradeStand() public {
+    /// A pause through a dispute blocks the ruling and holds its window, so the ruling still decides.
+    function test_variant_pauseThroughDisputeHoldsTheRulingWindow() public {
         _stake(agent, 500e18);
         uint256 id = _post();
         _hire(id, staking.idOf(agent));
@@ -365,8 +365,13 @@ contract BoardHardeningTest is Test {
         vm.expectRevert(TaskBoard.IsPaused.selector);
         board.rule(id, d);
         vm.warp(block.timestamp + 6 hours + 1);
+        vm.expectRevert(TaskBoard.TooEarly.selector);
         board.finalize(id);
-        assertEq(usdg.balanceOf(poster), 1_000e6, "a YES ruling was recorded but the rejection stood");
+        vm.prank(guardian);
+        board.setPaused(false);
+        vm.prank(brain);
+        board.rule(id, d);
+        assertEq(uint8(board.get(id).status), uint8(TaskBoard.Status.Paid), "the YES ruling decided");
         assertEq(staking.get(agent).staked, 500e18);
     }
 
@@ -447,10 +452,9 @@ contract BoardHardeningTest is Test {
         assertEq(usdg.balanceOf(claude) + usdg.balanceOf(address(router)), BOUNTY);
     }
 
-    /// Known behaviour of the deployed board: a ruling below the bar lets the rejection stand and
-    /// still slashes the worker that disputed it, while a dispute that gets no ruling ends the same
-    /// way without the slash.
-    function test_known_anUnconfidentRulingSlashesADisputingWorkerButNoRulingDoesNot() public {
+    /// A ruling below the bar lets the rejection stand, as a dispute that gets no ruling does, and
+    /// neither slashes the worker that disputed.
+    function test_anUnconfidentRulingSlashesADisputingWorkerNoMoreThanNoRuling() public {
         _stake(agent, 500e18);
         _stake(agent2, 500e18);
 
@@ -462,7 +466,7 @@ contract BoardHardeningTest is Test {
         board.dispute(ruled);
         _rule(ruled, true, 1_000); // pay, far below the 70% bar
         assertEq(uint8(board.get(ruled).status), uint8(TaskBoard.Status.Refunded));
-        assertEq(staking.get(agent).staked, 400e18, "slashed on a ruling below the bar");
+        assertEq(staking.get(agent).staked, 500e18, "no slash on a ruling below the bar");
 
         uint256 unruled = _post();
         _hire(unruled, staking.idOf(agent2));

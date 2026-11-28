@@ -44,7 +44,8 @@ contract TaskBoard is ReentrancyGuard {
     }
 
     /// @dev The first thirteen fields keep their v2 order so older readers
-    /// still decode them; the rest are the task's fixed terms.
+    /// still decode them; then come the task's fixed terms, and the marks its
+    /// hire and its windows are measured from.
     struct Task {
         address poster;
         uint128 bounty;
@@ -69,6 +70,10 @@ contract TaskBoard is ReentrancyGuard {
         uint64 gradeWindow;
         uint64 disputeWindow;
         uint64 ruleWindow;
+        /// The log's decision count when the poster last raised the bar: a hire decided before it is refused.
+        uint64 barRaisedAfter;
+        /// The board's paused time when the current window opened; the window is held for the pause since.
+        uint64 pausedBefore;
     }
 
     /// @notice A task's appeal terms, fixed when it was posted, and its ruling
@@ -160,6 +165,12 @@ contract TaskBoard is ReentrancyGuard {
     uint16 public constant MAX_FEE_BPS = 1_000;
     uint64 public constant MAX_WINDOW = 7 days;
     uint64 public constant MAX_DURATION = 30 days;
+    /// @notice The highest a poster can raise a task's grade bar. A grade stops short of certain, so a bar near
+    /// 100% would turn accepted work into a refund.
+    uint16 public constant MAX_GRADE_BAR_BPS = 9_500;
+    /// @notice The longest a pause holds a task's windows. Past it they run again, so a pause nobody lifts
+    /// still lets every task settle.
+    uint64 public constant MAX_PAUSE = 7 days;
 
     IERC20 public immutable token;
     DecisionLog public immutable decisions;
@@ -177,6 +188,9 @@ contract TaskBoard is ReentrancyGuard {
     address public owner;
     address public guardian;
     bool public paused;
+    /// @notice When the current pause began, and how long the board was paused before it.
+    uint64 public pausedAt;
+    uint64 public pausedTotal;
     Config public config;
     /// @notice Appeal terms for tasks posted from now on. Zero window: rulings settle at once.
     AppealConfig public appealConfig;
@@ -263,27 +277,32 @@ contract TaskBoard is ReentrancyGuard {
     }
 
     /// @notice The poster raises its own task's grade bar while the task is
-    /// still open: work is then paid only when the grade reaches the new bar,
-    /// and a ruling needs at least as much to overturn a grade. The bars fixed
-    /// when the task was posted are the floor; nothing lowers them.
+    /// still open, up to MAX_GRADE_BAR_BPS: work is then paid only when the
+    /// grade reaches the new bar, and a ruling needs at least as much to
+    /// overturn a grade. The bars fixed when the task was posted are the floor;
+    /// nothing lowers them. Only a hire decided after the raise can apply.
     function raiseGradeBar(uint256 id, uint16 bps) external {
         Task storage task = _tasks[id];
         if (msg.sender != task.poster) revert NotPoster();
         if (task.status != Status.Open) revert BadStatus();
-        if (bps <= task.gradeThresholdBps || bps > 10_000) revert BadThreshold();
+        if (bps <= task.gradeThresholdBps || bps > MAX_GRADE_BAR_BPS) revert BadThreshold();
         task.gradeThresholdBps = bps;
+        task.barRaisedAfter = uint64(decisions.count());
         if (bps > task.ruleThresholdBps) task.ruleThresholdBps = bps;
         emit GradeBarRaised(id, bps, task.ruleThresholdBps);
     }
 
-    /// @notice Applies a Hire decision. Below threshold, or with no model chosen,
-    /// the task stays open for a later round and refunds at its deadline.
+    /// @notice Applies a Hire decision recorded after the task's grade bar was
+    /// last raised. Below threshold, or with no model chosen, the task stays
+    /// open for a later round and refunds at its deadline.
     function hire(uint256 id, uint256 decisionId) external nonReentrant {
         if (paused) revert IsPaused();
         Task storage task = _tasks[id];
         if (task.status != Status.Open) revert BadStatus();
         if (block.timestamp >= task.deadline) revert TooLate();
         DecisionLog.Decision memory d = _consume(decisionId, DecisionLog.Kind.Hire, id, task.postedAt);
+        // By id, not time: a raise in the same second as the decision may have come after it.
+        if (decisionId <= task.barRaisedAfter) revert BadDecision();
 
         if (d.confidenceBps < task.hireThresholdBps || d.answer == bytes32(0)) {
             emit HireHeld(id, decisionId);
@@ -310,6 +329,7 @@ contract TaskBoard is ReentrancyGuard {
         task.payee = _payeeOf(account);
         task.resultHash = resultHash;
         task.submittedAt = uint64(block.timestamp);
+        task.pausedBefore = _pausedTime();
         task.status = Status.Submitted;
         emit WorkSubmitted(id, task.model, resultHash, resultURI);
     }
@@ -321,11 +341,12 @@ contract TaskBoard is ReentrancyGuard {
         if (paused) revert IsPaused();
         Task storage task = _tasks[id];
         if (task.status != Status.Submitted) revert BadStatus();
-        if (block.timestamp > uint256(task.submittedAt) + task.gradeWindow) revert TooLate();
+        if (block.timestamp > _closes(task, task.submittedAt, task.gradeWindow)) revert TooLate();
         DecisionLog.Decision memory d = _consume(decisionId, DecisionLog.Kind.Grade, id, task.submittedAt);
 
         task.accepted = d.answer == YES && d.confidenceBps >= task.gradeThresholdBps;
         task.gradedAt = uint64(block.timestamp);
+        task.pausedBefore = _pausedTime();
         task.status = Status.Graded;
         emit WorkGraded(id, decisionId, task.accepted);
     }
@@ -337,11 +358,12 @@ contract TaskBoard is ReentrancyGuard {
         if (task.status != Status.Graded || task.disputed) revert BadStatus();
         (address account,) = _worker(task.model);
         if (msg.sender != task.poster && msg.sender != task.payee && msg.sender != account) revert NotDisputant();
-        if (block.timestamp > uint256(task.gradedAt) + task.disputeWindow) revert TooLate();
+        if (block.timestamp > _closes(task, task.gradedAt, task.disputeWindow)) revert TooLate();
 
         task.disputed = true;
         task.disputedByModel = msg.sender != task.poster;
         task.disputedAt = uint64(block.timestamp);
+        task.pausedBefore = _pausedTime();
         task.status = Status.Disputed;
         emit GradeDisputed(id, msg.sender);
     }
@@ -354,7 +376,7 @@ contract TaskBoard is ReentrancyGuard {
         if (paused) revert IsPaused();
         Task storage task = _tasks[id];
         if (task.status != Status.Disputed) revert BadStatus();
-        if (block.timestamp > uint256(task.disputedAt) + task.ruleWindow) revert TooLate();
+        if (block.timestamp > _closes(task, task.disputedAt, task.ruleWindow)) revert TooLate();
         DecisionLog.Decision memory d = _consume(decisionId, DecisionLog.Kind.Ruling, id, task.disputedAt);
 
         bool confident = d.confidenceBps >= task.ruleThresholdBps;
@@ -369,6 +391,7 @@ contract TaskBoard is ReentrancyGuard {
         a.ruledAt = uint64(block.timestamp);
         a.pays = pay;
         a.confident = confident;
+        task.pausedBefore = _pausedTime();
         task.status = Status.Ruled;
     }
 
@@ -383,12 +406,13 @@ contract TaskBoard is ReentrancyGuard {
         if (a.pays ? msg.sender != task.poster : (msg.sender != task.payee && msg.sender != account)) {
             revert NotAppellant();
         }
-        if (block.timestamp > uint256(a.ruledAt) + a.window) revert TooLate();
+        if (block.timestamp > _closes(task, a.ruledAt, a.window)) revert TooLate();
 
         uint128 bond = _bond(task, a);
         a.appellant = msg.sender;
         a.bond = bond;
         a.appealedAt = uint64(block.timestamp);
+        task.pausedBefore = _pausedTime();
         task.status = Status.Appealed;
 
         uint256 before = token.balanceOf(address(this));
@@ -407,7 +431,7 @@ contract TaskBoard is ReentrancyGuard {
         Task storage task = _tasks[id];
         Appeal storage a = _appeals[id];
         if (task.status != Status.Appealed) revert BadStatus();
-        if (block.timestamp > uint256(a.appealedAt) + task.ruleWindow) revert TooLate();
+        if (block.timestamp > _closes(task, a.appealedAt, task.ruleWindow)) revert TooLate();
         DecisionLog.Decision memory d = _consume(decisionId, DecisionLog.Kind.Ruling, id, a.appealedAt);
 
         bool confident = d.confidenceBps >= task.ruleThresholdBps;
@@ -421,31 +445,32 @@ contract TaskBoard is ReentrancyGuard {
     /// @notice Settles a task whose next step has run out of time. Anyone can
     /// call it. A grade stands once its dispute window closes, or once a
     /// dispute's ruling window closes without a ruling; every other stalled
-    /// state refunds the poster.
+    /// state refunds the poster. A window does not run while the board is
+    /// paused, for up to MAX_PAUSE; the deadline for hire and delivery does.
     function finalize(uint256 id) external nonReentrant {
         Task storage task = _tasks[id];
         Status status = task.status;
 
         if (status == Status.Graded) {
-            if (block.timestamp <= uint256(task.gradedAt) + task.disputeWindow) revert TooEarly();
+            if (block.timestamp <= _closes(task, task.gradedAt, task.disputeWindow)) revert TooEarly();
             _settle(id, task, task.accepted, RefundReason.Rejected);
         } else if (status == Status.Open || status == Status.Hired) {
             if (block.timestamp <= task.deadline) revert TooEarly();
             _settle(id, task, false, status == Status.Open ? RefundReason.NotHired : RefundReason.NotDelivered);
         } else if (status == Status.Submitted) {
-            if (block.timestamp <= uint256(task.submittedAt) + task.gradeWindow) revert TooEarly();
+            if (block.timestamp <= _closes(task, task.submittedAt, task.gradeWindow)) revert TooEarly();
             _settle(id, task, false, RefundReason.NotGraded);
         } else if (status == Status.Disputed) {
-            if (block.timestamp <= uint256(task.disputedAt) + task.ruleWindow) revert TooEarly();
+            if (block.timestamp <= _closes(task, task.disputedAt, task.ruleWindow)) revert TooEarly();
             _settle(id, task, task.accepted, RefundReason.Rejected);
         } else if (status == Status.Ruled) {
             Appeal storage a = _appeals[id];
-            if (block.timestamp <= uint256(a.ruledAt) + a.window) revert TooEarly();
+            if (block.timestamp <= _closes(task, a.ruledAt, a.window)) revert TooEarly();
             _settleRuling(id, task, a.pays, a.confident);
         } else if (status == Status.Appealed) {
             // No second ruling in time: the standing ruling settles and the appellant gets its bond back.
             Appeal storage a = _appeals[id];
-            if (block.timestamp <= uint256(a.appealedAt) + task.ruleWindow) revert TooEarly();
+            if (block.timestamp <= _closes(task, a.appealedAt, task.ruleWindow)) revert TooEarly();
             _settleBond(id, task, a, false);
             _settleRuling(id, task, a.pays, a.confident);
         } else {
@@ -453,10 +478,11 @@ contract TaskBoard is ReentrancyGuard {
         }
     }
 
-    /// @dev A staked worker that disputes and loses the final ruling forfeits part of its stake.
+    /// @dev A staked worker that disputes and loses a confident final ruling forfeits part of its stake. A
+    /// ruling below the bar only lets the grade stand, as no ruling would.
     function _settleRuling(uint256 id, Task storage task, bool pay, bool confident) private {
         _settle(id, task, pay, confident ? RefundReason.RuledForPoster : RefundReason.Rejected);
-        if (!pay && task.disputedByModel && _isStaked(task.model)) {
+        if (!pay && confident && task.disputedByModel && _isStaked(task.model)) {
             staking.slash(address(uint160(uint256(task.model))));
         }
     }
@@ -470,6 +496,17 @@ contract TaskBoard is ReentrancyGuard {
         uint128 bond = a.bond;
         token.safeTransfer(to, bond);
         emit AppealBondSettled(id, to, bond);
+    }
+
+    /// @dev When a window that opened at `start` closes: later by the time the board has been paused since,
+    /// up to MAX_PAUSE, so a pause decides nothing about work in flight.
+    function _closes(Task storage task, uint256 start, uint64 window) private view returns (uint256) {
+        uint256 held = _pausedTime() - task.pausedBefore;
+        return start + window + (held < MAX_PAUSE ? held : MAX_PAUSE);
+    }
+
+    function _pausedTime() private view returns (uint64) {
+        return paused ? pausedTotal + uint64(block.timestamp) - pausedAt : pausedTotal;
     }
 
     function _bond(Task storage task, Appeal storage a) private view returns (uint128) {
@@ -562,10 +599,14 @@ contract TaskBoard is ReentrancyGuard {
     }
 
     /// @notice The guardian can stop new posts and every decision the brain
-    /// would apply. Delivery, disputes and settlement keep working, so work in
-    /// flight settles by its windows and no bounty is stuck.
+    /// would apply. Delivery, disputes, appeals and settlement keep working,
+    /// and every task's windows stop while the board is paused, for up to
+    /// MAX_PAUSE: a pause leaves the outcome of work in flight to the brain,
+    /// and no bounty is stuck.
     function setPaused(bool paused_) external {
         if (msg.sender != guardian && msg.sender != owner) revert NotGuardian();
+        if (paused_ && !paused) pausedAt = uint64(block.timestamp);
+        if (!paused_ && paused) pausedTotal += uint64(block.timestamp) - pausedAt;
         paused = paused_;
         emit PausedSet(paused_);
     }
