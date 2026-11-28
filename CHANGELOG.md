@@ -21,6 +21,7 @@ Found in our own review of set 3.6.0 on 28 November 2026, and not yet deployed. 
 - `TaskBoard`: a pause holds every task's grade, dispute, ruling and appeal windows, for up to seven days (`MAX_PAUSE`), so a pause by the watcher alone no longer refunds delivered work or settles a dispute or an appeal on what stands. The deadline for hire and delivery still runs. `pausedAt`, `pausedTotal` and each task's `pausedBefore` give how long a window has been held.
 - `TaskBoard`: a poster raises the grade bar to at most 95% (`MAX_GRADE_BAR_BPS`), and a hire decided before the last raise is refused (`BadDecision`). The raise records the log's decision count (`barRaisedAfter`), so a raise in the same second as the decision is caught. Before, a raise to 100% between the brain's decision and its hire turned accepted work into a refund.
 - `TaskBoard`: only a confident ruling against a staked worker that disputed slashes it. A ruling below the bar lets the grade stand without a slash, as no ruling does.
+- `RewardDistributor`: `publish` refuses a root already published, whatever became of its round (`AlreadyPublished(round)`), and `roundOf(root)` names that round. Before, a retried publish of the same list let every leaf claim twice.
 
 ### Changed
 

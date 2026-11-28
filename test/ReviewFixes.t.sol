@@ -9,6 +9,7 @@ import {DecisionLog} from "../src/DecisionLog.sol";
 import {ModelRegistry} from "../src/ModelRegistry.sol";
 import {TaskBoard} from "../src/TaskBoard.sol";
 import {WorkerStaking} from "../src/flywheel/WorkerStaking.sol";
+import {RewardDistributor} from "../src/rewards/RewardDistributor.sol";
 import {TestBRAIN} from "../src/testnet/TestBRAIN.sol";
 import {MockERC20} from "./MockERC20.sol";
 
@@ -203,5 +204,23 @@ contract ReviewFixesTest is Test {
         board.finalize(id);
         assertEq(uint8(board.get(id).status), uint8(TaskBoard.Status.Refunded));
         assertEq(usdg.balanceOf(poster), 100e6);
+    }
+
+    /// A root is published once, so a retried publish cannot pay the same list twice.
+    function test_aRootIsPublishedOnce() public {
+        RewardDistributor rd = new RewardDistributor(address(this), address(this));
+        vm.deal(address(rd), 2 ether);
+        address alice = makeAddr("alice");
+        bytes32 leaf = keccak256(bytes.concat(keccak256(abi.encode(alice, uint256(1 ether)))));
+
+        uint256 round = rd.publish(leaf, 1 ether, "ipfs://week");
+        vm.expectRevert(abi.encodeWithSelector(RewardDistributor.AlreadyPublished.selector, round));
+        rd.publish(leaf, 1 ether, "ipfs://week");
+        assertEq(rd.roundOf(leaf), round);
+
+        rd.revoke(round);
+        vm.expectRevert(abi.encodeWithSelector(RewardDistributor.AlreadyPublished.selector, round));
+        rd.publish(leaf, 1 ether, "ipfs://week-again");
+        assertEq(rd.available(), 2 ether);
     }
 }

@@ -8,13 +8,15 @@ import {MerkleProof} from "@openzeppelin/contracts/utils/cryptography/MerkleProo
 /// already holds; each address claims its own share. Claims open
 /// `CLAIM_DELAY` after publishing, which gives the owner time to revoke a bad
 /// round, and close `CLAIM_WINDOW` after publishing. A round can never pay out
-/// more than its total, so a wrong or stolen root cannot reach other rounds.
+/// more than its total, so a wrong or stolen root cannot reach other rounds,
+/// and a root is published once, so a repeated publish cannot pay a list twice.
 contract RewardDistributor {
     error NotOwner();
     error NotPendingOwner();
     error NotPublisher();
     error ZeroAddress();
     error EmptyRound();
+    error AlreadyPublished(uint256 round);
     error OverAllocated();
     error OverClaimed();
     error UnknownRound();
@@ -54,6 +56,8 @@ contract RewardDistributor {
 
     mapping(uint256 => Round) private _rounds;
     mapping(uint256 => mapping(address => bool)) public claimed;
+    /// @notice The round each root was published in, or zero.
+    mapping(bytes32 => uint256) public roundOf;
 
     constructor(address owner_, address publisher_) {
         if (owner_ == address(0) || publisher_ == address(0)) revert ZeroAddress();
@@ -75,12 +79,15 @@ contract RewardDistributor {
     }
 
     /// @notice Publishes a round. Leaves are `keccak256(bytes.concat(keccak256(abi.encode(account, amount))))`,
-    /// and `uri` points to the full list so anyone can rebuild the root.
+    /// and `uri` points to the full list so anyone can rebuild the root. A root is published once, whatever
+    /// became of its round: `claimed` is kept per round, so a second round of the same list would pay it again.
     function publish(bytes32 root, uint256 total, string calldata uri) external returns (uint256 round) {
         if (msg.sender != publisher) revert NotPublisher();
         if (root == bytes32(0) || total == 0) revert EmptyRound();
+        if (roundOf[root] != 0) revert AlreadyPublished(roundOf[root]);
         if (total > available()) revert OverAllocated();
         round = ++rounds;
+        roundOf[root] = round;
         _rounds[round] = Round({
             root: root,
             total: uint128(total),
