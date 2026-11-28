@@ -8,6 +8,7 @@ import {DecisionExecutor} from "../src/DecisionExecutor.sol";
 import {DecisionLog} from "../src/DecisionLog.sol";
 import {ModelRegistry} from "../src/ModelRegistry.sol";
 import {TaskBoard} from "../src/TaskBoard.sol";
+import {IDecisionExecutor, ProposalBonds} from "../src/flywheel/ProposalBonds.sol";
 import {WorkerStaking} from "../src/flywheel/WorkerStaking.sol";
 import {RewardDistributor} from "../src/rewards/RewardDistributor.sol";
 import {TestBRAIN} from "../src/testnet/TestBRAIN.sol";
@@ -18,12 +19,15 @@ import {MockERC20} from "./MockERC20.sol";
 contract ReviewFixesTest is Test {
     bytes32 internal constant YES = bytes32(uint256(1));
     bytes32 internal constant CLAUDE = keccak256("claude");
+    address internal constant BURN = 0x000000000000000000000000000000000000dEaD;
+    uint128 internal constant BOND = 62_500e18;
 
     address internal brain = makeAddr("brain");
     address internal guardian = makeAddr("guardian");
     address internal poster = makeAddr("poster");
     address internal claude = makeAddr("claude");
     address internal agent = makeAddr("agent");
+    address internal proposer = makeAddr("proposer");
 
     MockERC20 internal usdg;
     TestBRAIN internal brainToken;
@@ -32,6 +36,7 @@ contract ReviewFixesTest is Test {
     ModelRegistry internal registry;
     WorkerStaking internal staking;
     TaskBoard internal board;
+    ProposalBonds internal bonds;
 
     function setUp() public {
         vm.warp(1_800_000_000);
@@ -53,6 +58,9 @@ contract ReviewFixesTest is Test {
         );
         staking.setSlasher(address(board), true);
         board.setAppealConfig(TaskBoard.AppealConfig(24 hours, 2_500));
+        bonds = new ProposalBonds(
+            IERC20(address(brainToken)), decisionLog, IDecisionExecutor(address(executor)), address(this), BOND, 7 days
+        );
         usdg.mint(poster, 100e6);
         vm.prank(poster);
         usdg.approve(address(board), type(uint256).max);
@@ -87,6 +95,15 @@ contract ReviewFixesTest is Test {
     function _pause(bool paused) internal {
         vm.prank(guardian);
         board.setPaused(paused);
+    }
+
+    function _propose(bytes memory data) internal returns (uint256 id, bytes32 subject) {
+        subject = executor.changeSubject(address(board), data);
+        brainToken.transfer(proposer, BOND);
+        vm.startPrank(proposer);
+        brainToken.approve(address(bonds), BOND);
+        id = bonds.propose(address(board), data, "");
+        vm.stopPrank();
     }
 
     /// The bar raised after the brain decided the hire, even in the same second, refuses that hire;
@@ -204,6 +221,62 @@ contract ReviewFixesTest is Test {
         board.finalize(id);
         assertEq(uint8(board.get(id).status), uint8(TaskBoard.Status.Refunded));
         assertEq(usdg.balanceOf(poster), 100e6);
+    }
+
+    /// An in-window "keep" settles, and burns the bond, after a later decision on the same call.
+    function test_anInWindowKeepSettlesAfterALaterDecisionOnTheSameCall() public {
+        (uint256 id, bytes32 subject) = _propose(abi.encodeCall(TaskBoard.setPaused, (false)));
+        uint256 keep = _decide(DecisionLog.Kind.Change, subject, bytes32(0), 9_000);
+        vm.warp(bonds.get(id).deadline + 1);
+        _decide(DecisionLog.Kind.Change, subject, bytes32(0), 9_000);
+
+        vm.expectRevert(ProposalBonds.Decided.selector);
+        bonds.expire(id);
+        bonds.settle(id, keep);
+        assertEq(uint8(bonds.get(id).state), uint8(ProposalBonds.State.Burned));
+        assertEq(brainToken.balanceOf(BURN), BOND);
+        assertEq(brainToken.balanceOf(proposer), 0);
+    }
+
+    /// With several decisions inside the window, the latest of them settles, whatever came after.
+    function test_theLatestDecisionInsideTheWindowSettles() public {
+        (uint256 id, bytes32 subject) = _propose(abi.encodeCall(TaskBoard.setPaused, (false)));
+        uint256 adopt = _decide(DecisionLog.Kind.Change, subject, YES, 9_900);
+        _decide(DecisionLog.Kind.Hire, board.subjectOf(1), CLAUDE, 9_000);
+        uint256 keep = _decide(DecisionLog.Kind.Change, subject, bytes32(0), 9_000);
+        vm.warp(bonds.get(id).deadline + 1);
+        _decide(DecisionLog.Kind.Change, subject, YES, 9_900);
+
+        vm.expectRevert(ProposalBonds.StaleDecision.selector);
+        bonds.settle(id, adopt);
+        bonds.settle(id, keep);
+        assertEq(brainToken.balanceOf(BURN), BOND);
+    }
+
+    /// A proposal decided only after its window is still returned, and the late decision cannot settle it.
+    function test_aProposalDecidedOnlyAfterItsWindowIsReturned() public {
+        (uint256 id, bytes32 subject) = _propose(abi.encodeCall(TaskBoard.setPaused, (false)));
+        vm.warp(bonds.get(id).deadline + 1);
+        uint256 late = _decide(DecisionLog.Kind.Change, subject, bytes32(0), 9_000);
+
+        vm.expectRevert(ProposalBonds.BadDecision.selector);
+        bonds.settle(id, late);
+        bonds.expire(id);
+        assertEq(brainToken.balanceOf(proposer), BOND);
+    }
+
+    /// A decision recorded before the proposal, in the same second, cannot settle it.
+    function test_aDecisionFromBeforeTheProposalCannotSettleItInTheSameSecond() public {
+        bytes memory data = abi.encodeCall(TaskBoard.setPaused, (false));
+        uint256 before =
+            _decide(DecisionLog.Kind.Change, executor.changeSubject(address(board), data), bytes32(0), 9_000);
+        (uint256 id,) = _propose(data);
+
+        vm.expectRevert(ProposalBonds.BadDecision.selector);
+        bonds.settle(id, before);
+        vm.warp(bonds.get(id).deadline + 1);
+        bonds.expire(id);
+        assertEq(brainToken.balanceOf(proposer), BOND);
     }
 
     /// A root is published once, so a retried publish cannot pay the same list twice.

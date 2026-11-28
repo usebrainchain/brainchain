@@ -11,10 +11,10 @@ import {IDecisionExecutor, ProposalBonds} from "../src/flywheel/ProposalBonds.so
 import {MockERC20} from "./MockERC20.sol";
 
 /// Three proposers bond on a few executor calls; the brain records Change
-/// decisions on them, sometimes enacting one through the executor (which moves
-/// the change threshold under open proposals); anyone settles with the latest,
-/// an earlier or an unrelated decision, or expires; the admin reprices the bond
-/// and the decision window.
+/// decisions on them, inside and after their windows, sometimes enacting one
+/// through the executor (which moves the change threshold under open
+/// proposals); anyone settles with the latest, an earlier or an unrelated
+/// decision, or expires; the admin reprices the bond and the decision window.
 contract ProposalBondHandler is Test {
     bytes32 internal constant YES = bytes32(uint256(1));
 
@@ -152,17 +152,24 @@ contract ProposalBondHandler is Test {
         } catch {}
     }
 
-    /// Counts a settlement on anything but the latest Change decision on the
-    /// call, recorded after the proposal; returns whether it adopted the call.
+    /// The decision a proposal settles on: the latest Change decision on its
+    /// call recorded after it and inside its window, or zero.
+    function _decisionOf(ProposalBonds.Proposal memory p) internal view returns (uint256) {
+        uint256[] storage history = _decisionsAbout[p.subject];
+        for (uint256 i = history.length; i > 0 && history[i - 1] > p.proposedAfter; i--) {
+            DecisionLog.Decision memory d = decisionLog.get(history[i - 1]);
+            if (d.kind == DecisionLog.Kind.Change && d.recordedAt <= p.deadline) return history[i - 1];
+        }
+        return 0;
+    }
+
+    /// Counts a settlement on any other decision; returns whether it adopted the call.
     function _checkDecision(ProposalBonds.Proposal memory p, uint256 decisionId, uint16 threshold)
         internal
         returns (bool)
     {
+        if (decisionId != _decisionOf(p)) offPath++;
         DecisionLog.Decision memory d = decisionLog.get(decisionId);
-        if (
-            d.kind != DecisionLog.Kind.Change || d.subject != p.subject || d.recordedAt < p.createdAt
-                || decisionLog.latestOf(p.subject, DecisionLog.Kind.Change) != decisionId
-        ) offPath++;
         return d.answer == YES && d.confidenceBps >= threshold;
     }
 
@@ -170,10 +177,8 @@ contract ProposalBondHandler is Test {
         if (bonds.count() == 0) return;
         (uint256 id, ProposalBonds.Proposal memory p) = _proposal(seed);
         uint256 before = token.balanceOf(p.proposer);
-        uint256 latest = decisionLog.latestOf(p.subject, DecisionLog.Kind.Change);
-        uint64 decidedAt = latest == 0 ? 0 : decisionLog.get(latest).recordedAt;
         // A proposal decided inside its window is settled on that decision, never expired.
-        bool decidedInTime = latest != 0 && decidedAt >= p.createdAt && decidedAt <= p.deadline;
+        bool decidedInTime = _decisionOf(p) != 0;
         try bonds.expire(id) {
             if (
                 block.timestamp <= p.deadline || decidedInTime || bonds.get(id).state != ProposalBonds.State.Returned

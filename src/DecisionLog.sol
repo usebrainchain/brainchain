@@ -105,6 +105,9 @@ contract DecisionLog {
     /// Intel's TCB evaluation number to verify against, or zero for the verifier's default. Pinning keeps
     /// quotes verifying when Intel moves to a number the on-chain collateral does not cover yet.
     uint32 public tcbEvaluationNumber;
+    /// @notice The decision of the same kind about the same subject that each decision followed, or zero, so a
+    /// contract can find the latest one recorded before a time.
+    mapping(uint256 => uint256) public previousOf;
 
     // Offsets in the verifier's output: an 11-byte header (version, TEE type,
     // TCB status at byte 4, FMSPC), then the TD report body.
@@ -148,6 +151,7 @@ contract DecisionLog {
 
         id = ++count;
         _decisions[id] = Decision(kind, subject, inputHash, answer, confidenceBps, uint64(block.timestamp));
+        previousOf[id] = _latest[subject][kind];
         _latest[subject][kind] = id;
         emit Recorded(id, kind, subject, inputHash, answer, confidenceBps, payloadHash, payloadURI);
     }
