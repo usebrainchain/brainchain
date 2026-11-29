@@ -1085,7 +1085,7 @@ export async function verifyDecision(ctx: Context, id: bigint, receipt?: GivenRe
 
   let sent: Promise<Address> | undefined;
   const sender = () => (sent ??= client.getTransaction({ hash: recorded.transactionHash }).then((tx) => tx.from));
-  const decided: Decided = { id, decision, record, task, outside, block: recorded.blockNumber, payloadURI: e.payloadURI, sender };
+  const decided: Decided = { id, decision, record, task, outside, block: recorded.blockNumber, payloadURI: e.payloadURI, payloadHash: e.payloadHash, sender };
   const anchored = checkEvidence(c, record, decision.inputHash, e.payloadURI);
   if (anchored) report.evidence = anchored;
   if (judged) await checkJudgeReceipts(ctx, c, record, decision.recordedAt, report.withheld === true);
@@ -1883,6 +1883,8 @@ interface Decided {
   outside: Outside | undefined;
   block: bigint;
   payloadURI: string;
+  /** keccak256 of the record, as the Recorded event carries it. */
+  payloadHash: Hex;
   /** The account that sent the decision's Recorded transaction. Only the log's brain can record, so this is the key that recorded it. */
   sender: () => Promise<Address>;
 }
@@ -2377,7 +2379,45 @@ interface X402Payload {
   transaction: string;
 }
 
-type Receipt = { x402: false; payload: ReceiptPayload; signature: Hex } | { x402: true; payload: X402Payload; signature: Hex };
+/** Version 3, for any decision whoever paid: what the log recorded, the record's hash and the evidence hash, and no payment (the brain's receipts.ts). */
+interface DecisionReceiptPayload {
+  version: 3;
+  chainId: number;
+  decisionLog: Address;
+  decision: string;
+  subject: Hex;
+  brain: Address;
+  record: Hex;
+  evidence: Hex;
+  job: string;
+  answer: Hex;
+  confidenceBps: number;
+  issuedAt: number;
+}
+
+type Receipt =
+  | { x402: false; payload: ReceiptPayload; signature: Hex }
+  | { x402: true; payload: X402Payload; signature: Hex }
+  | { x402: false; decisionReceipt: true; payload: DecisionReceiptPayload; signature: Hex };
+
+const RECEIPT_TYPES_V3 = {
+  Receipt: [
+    { name: "version", type: "uint256" },
+    { name: "chainId", type: "uint256" },
+    { name: "decisionLog", type: "address" },
+    { name: "decision", type: "uint256" },
+    { name: "subject", type: "bytes32" },
+    { name: "brain", type: "address" },
+    { name: "record", type: "bytes32" },
+    { name: "evidence", type: "bytes32" },
+    { name: "job", type: "string" },
+    { name: "answer", type: "bytes32" },
+    { name: "confidenceBps", type: "uint256" },
+    { name: "issuedAt", type: "uint256" },
+  ],
+} as const;
+
+const isDecisionReceipt = (receipt: Receipt): receipt is Extract<Receipt, { decisionReceipt: true }> => "decisionReceipt" in receipt;
 
 // The brain's RECEIPT_TYPES (receipts.ts), signed under the "BrainChain receipt" domain on the decision log.
 const RECEIPT_TYPES = {
@@ -2422,6 +2462,19 @@ function parseReceipt(value: unknown): Receipt | undefined {
   if (typeof r !== "object" || r === null || r.format !== "eip712" || typeof r.signature !== "string" || !/^0x[0-9a-f]*$/i.test(r.signature)) return undefined;
   const p = r.payload;
   const signature = r.signature as Hex;
+  if (typeof p === "object" && p !== null && p.version === 3) {
+    const whole =
+      uint(p.chainId) &&
+      uint(p.issuedAt) &&
+      uint(p.confidenceBps) &&
+      p.confidenceBps <= 10_000 &&
+      ADDRESS.test(String(p.decisionLog)) &&
+      ADDRESS.test(String(p.brain)) &&
+      AMOUNT.test(String(p.decision)) &&
+      ["subject", "record", "evidence", "answer"].every((k) => BYTES32.test(String(p[k]))) &&
+      typeof p.job === "string";
+    return whole ? { x402: false, decisionReceipt: true, payload: p as unknown as DecisionReceiptPayload, signature } : undefined;
+  }
   if (typeof p !== "object" || p === null || !uint(p.version) || !uint(p.issuedAt) || !["network", "payer", "transaction"].every((k) => typeof p[k] === "string")) return undefined;
   if (typeof p.resourceUrl === "string" && p.decision === undefined) return { x402: true, payload: p as unknown as X402Payload, signature };
   const ours =
@@ -2444,6 +2497,16 @@ function signerOf(receipt: Receipt): Promise<Address> {
       types: X402_RECEIPT_TYPES,
       primaryType: "Receipt",
       message: { version: BigInt(p.version), network: p.network, resourceUrl: p.resourceUrl, payer: p.payer, issuedAt: BigInt(p.issuedAt), transaction: p.transaction },
+      signature: receipt.signature,
+    });
+  }
+  if (isDecisionReceipt(receipt)) {
+    const p = receipt.payload;
+    return recoverTypedDataAddress({
+      domain: { name: "BrainChain receipt", version: "3", chainId: p.chainId, verifyingContract: p.decisionLog },
+      types: RECEIPT_TYPES_V3,
+      primaryType: "Receipt",
+      message: { ...p, version: 3n, chainId: BigInt(p.chainId), decision: BigInt(p.decision), confidenceBps: BigInt(p.confidenceBps), issuedAt: BigInt(p.issuedAt) },
       signature: receipt.signature,
     });
   }
@@ -2536,6 +2599,7 @@ async function checkReceipt(ctx: Context, c: Checks, d: Decided, given: GivenRec
   else if (brain && !eq(brain, signer)) c.add("receipt", "fail", `receipt: names the brain ${short(brain)}, but ${short(signer)} signed it`);
   else c.add("receipt", "ok", `receipt: ${what}, signed by ${short(signer)}, the key that sent this decision's Recorded transaction`);
 
+  if (isDecisionReceipt(receipt)) return checkDecisionReceipt(ctx, c, d, receipt.payload, given.from);
   if (receipt.x402) {
     c.add("receipt-decision", "skip", "receipt: the x402 extension's receipt names no decision, evidence hash, outcome or amount. BrainChain's own receipt, in the reply's receipt field, names them");
     await checkPayment(ctx, c, d, receipt.payload, ["network", "payer", "transaction"], served);
@@ -2563,6 +2627,36 @@ async function checkReceipt(ctx: Context, c: Checks, d: Decided, given: GivenRec
   await checkOutcome(ctx, c, d, p);
   await checkPayment(ctx, c, d, p, PAYMENT_FIELDS, served);
   return { from: given.from, job: clean(p.job), outcome: clean(p.outcome) };
+}
+
+/**
+ * A version 3 receipt holds what the log recorded for the decision, and nothing else: its subject, record hash, answer and
+ * confidence are the Recorded event's, its evidence hash the one the event's location carries, its kind the decision's.
+ * It states no payment or outcome, so none is checked.
+ */
+function checkDecisionReceipt(ctx: Context, c: Checks, d: Decided, p: DecisionReceiptPayload, from: string): NonNullable<DecisionReport["receipt"]> {
+  const { network, set } = ctx;
+  const anchor = anchorOf(d.payloadURI);
+  const evidence = anchor ?? (typeof d.record.evidence === "string" ? d.record.evidence : undefined);
+  const wrong: string[] = [];
+  if (p.chainId !== network.chainId) wrong.push(`chain ${p.chainId}, not ${network.chainId}`);
+  if (!eq(p.decisionLog, set.log)) wrong.push(`DecisionLog ${short(p.decisionLog)}, not ${short(set.log)}`);
+  if (p.decision !== d.id.toString()) wrong.push(`decision ${p.decision}, not ${d.id}`);
+  if (!eq(p.subject, d.decision.subject)) wrong.push(`subject ${short(p.subject)}, not ${short(d.decision.subject)}, the decision's subject on the log`);
+  if (!eq(p.record, d.payloadHash)) wrong.push(`record ${short(p.record)}, not ${short(d.payloadHash)}, the payloadHash on the log`);
+  if (!eq(p.answer, d.decision.answer)) wrong.push(`answer ${short(p.answer)}, not ${short(d.decision.answer)}, the answer on the log`);
+  if (p.confidenceBps !== d.decision.confidenceBps) wrong.push(`confidence ${p.confidenceBps} bps, not ${d.decision.confidenceBps}, the confidence on the log`);
+  const kind = KINDS[d.decision.kind];
+  if (p.job !== kind) wrong.push(`a ${clean(p.job)}, where the log recorded a ${kind ?? `kind ${d.decision.kind}`}`);
+  if (!evidence) wrong.push("an evidence hash, where the record holds none");
+  else if (!eq(p.evidence, evidence)) wrong.push(`evidence ${short(p.evidence)}, not ${anchor ? "the hash on chain" : "the record's"} ${short(evidence)}`);
+  c.check(
+    "receipt-decision",
+    wrong.length === 0,
+    `receipt: names decision ${d.id}, its subject, record hash, answer, confidence and evidence hash ${short(p.evidence)}, all as the log and its record have them`,
+    `receipt: names ${list(wrong)}`,
+  );
+  return { from, job: clean(p.job) };
 }
 
 /** A task's outcome is the board's: paid for accepted, refunded for rejected, on the last grade or ruling it applied. A paid grade's is its answer at the board's grade bar. */
@@ -3172,7 +3266,8 @@ function checkSettled(c: Checks, entry: RecordEntry, { payload: p }: EntryReceip
 async function namedReceipt(ctx: Context, c: Checks, uri: string, value: unknown): Promise<EntryReceipt | undefined> {
   const where = display(uri);
   const receipt = parseReceipt(value);
-  if (!receipt || receipt.x402) {
+  // A decision receipt (version 3) names no payment, so no reputation entry points at one.
+  if (!receipt || receipt.x402 || isDecisionReceipt(receipt)) {
     c.add("entry-receipt", "fail", `receipt: ${where} is not a receipt as BrainChain signs one`);
     return undefined;
   }

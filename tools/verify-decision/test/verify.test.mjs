@@ -2109,6 +2109,14 @@ describe("evidence and receipts", () => {
     const signature = await key.signTypedData({ domain: { name: "BrainChain receipt", version: "2", chainId: payload.chainId, verifyingContract: payload.decisionLog }, types, primaryType: "Receipt", message });
     return { format: "eip712", payload, signature };
   }
+  /** A version 3 receipt for decision 1, whoever paid: what the log recorded, the record's hash and the evidence hash. */
+  async function issuedV3(record, fields = {}, key = BRAIN) {
+    const payload = { version: 3, chainId: network.chainId, decisionLog: set.log, decision: "1", subject: taskSubject(7n), brain: key.address, record: keccak256(toBytes(JSON.stringify(record))), evidence: record.evidence, job: "grade", answer: YES, confidenceBps: Math.round(record.confidence * 10_000), issuedAt: 1_763_164_800, ...fields };
+    const types = { Receipt: [{ name: "version", type: "uint256" }, { name: "chainId", type: "uint256" }, { name: "decisionLog", type: "address" }, { name: "decision", type: "uint256" }, { name: "subject", type: "bytes32" }, { name: "brain", type: "address" }, { name: "record", type: "bytes32" }, { name: "evidence", type: "bytes32" }, { name: "job", type: "string" }, { name: "answer", type: "bytes32" }, { name: "confidenceBps", type: "uint256" }, { name: "issuedAt", type: "uint256" }] };
+    const message = { ...payload, version: 3n, chainId: BigInt(payload.chainId), decision: BigInt(payload.decision), confidenceBps: BigInt(payload.confidenceBps), issuedAt: BigInt(payload.issuedAt) };
+    const signature = await key.signTypedData({ domain: { name: "BrainChain receipt", version: "3", chainId: payload.chainId, verifyingContract: payload.decisionLog }, types, primaryType: "Receipt", message });
+    return { format: "eip712", payload, signature };
+  }
   /** The extension's receipt in PAYMENT-RESPONSE, signed with the brain key. */
   async function extension(fields = {}, key = BRAIN) {
     const payload = { version: 1, network: PAYMENT.network, resourceUrl: "https://brain.usebrainchain.com/x402/grades", payer: PAYER, issuedAt: 1_763_164_800, transaction: PAYMENT.transaction, ...fields };
@@ -2335,6 +2343,43 @@ describe("evidence and receipts", () => {
     const v1 = await issued(record);
     for (const value of [{ ...(await issuedV2(record)), payload: unnamed }, { ...v1, payload: { ...v1.payload, subject: taskSubject(7n) } }]) {
       assert.match(check(await paid(record, { receipt: given(value) }), "receipt").message, /is not a receipt as BrainChain or the x402 extension signs one/);
+    }
+  });
+
+  it("checks a version 3 receipt, which any decision may have, against what the log recorded, with no payment or outcome", async () => {
+    const record = sealed(accepted());
+    const good = await paid(record, { receipt: given(await issuedV3(record)) });
+    assert.deepEqual(failed(good), []);
+    assert.equal(status(good, "receipt"), "ok");
+    assert.match(check(good, "receipt-decision").message, /^receipt: names decision 1, its subject, record hash, answer, confidence and evidence hash 0x\w{4}…\w{4}, all as the log and its record have them$/);
+    assert.equal(good.receipt.job, "grade");
+    assert.equal(check(good, "receipt-payment"), undefined);
+    assert.equal(check(good, "receipt-outcome"), undefined);
+  });
+
+  it("fails a version 3 receipt that names another record, answer, confidence, kind, subject, decision or evidence, or another key signed", async () => {
+    const record = sealed(accepted());
+    const other = `0x${"5c".repeat(32)}`;
+    const cases = [
+      [{ record: other }, /record 0x5c5c…5c5c, not 0x\w{4}…\w{4}, the payloadHash on the log/],
+      [{ answer: NO }, /answer 0x0000…0000, not 0x0000…0001, the answer on the log/],
+      [{ confidenceBps: 9999 }, /confidence 9999 bps, not \d+, the confidence on the log/],
+      [{ job: "ruling" }, /a ruling, where the log recorded a grade/],
+      [{ subject: taskSubject(8n) }, /the decision's subject on the log/],
+      [{ decision: "2" }, /decision 2, not 1/],
+      [{ evidence: other }, /evidence 0x5c5c…5c5c, not the hash on chain/],
+    ];
+    for (const [fields, message] of cases) {
+      const report = await paid(record, { receipt: given(await issuedV3(record, fields)) });
+      assert.deepEqual(failed(report), ["receipt-decision"], JSON.stringify(fields));
+      assert.match(check(report, "receipt-decision").message, message);
+    }
+    const stranger = await paid(record, { receipt: given(await issuedV3(record, {}, OTHER)) });
+    assert.ok(failed(stranger).includes("receipt"));
+    // A version 3 receipt that is not whole is not a receipt BrainChain signs.
+    const whole = await issuedV3(record);
+    for (const payload of [{ ...whole.payload, record: "0x12" }, { ...whole.payload, confidenceBps: 10_001 }, { ...whole.payload, decision: "0x1" }]) {
+      assert.match(check(await paid(record, { receipt: given({ ...whole, payload }) }), "receipt").message, /is not a receipt as BrainChain or the x402 extension signs one/);
     }
   });
 
