@@ -79,6 +79,9 @@ contract Float is Ownable2Step, ReentrancyGuard {
     bool public paused;
     bytes32[] public markets;
     mapping(bytes32 id => bool) public allowed;
+    /// True once a market is in `markets`. A market disallowed and allowed again keeps its one entry, so
+    /// `supplied` and the cap count it once.
+    mapping(bytes32 id => bool) public listed;
 
     address private _expectedPool;
 
@@ -133,7 +136,10 @@ contract Float is Ownable2Step, ReentrancyGuard {
         if (ok) {
             MarketParams memory params = MORPHO.idToMarketParams(id);
             if (params.loanToken != address(USDG)) revert NotUsdgMarket(id);
-            if (!allowed[id]) markets.push(id);
+            if (!listed[id]) {
+                listed[id] = true;
+                markets.push(id);
+            }
         }
         allowed[id] = ok;
         emit MarketAllowed(id, ok);

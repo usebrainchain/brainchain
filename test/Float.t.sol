@@ -302,24 +302,35 @@ contract FloatTest is Test {
         float.uniswapV3SwapCallback(0, 1e6, abi.encode(address(usdg)));
     }
 
-    /// Known behaviour of the deployed contract: `allow(id, true)` pushes a market that is not allowed
-    /// at that moment, so a market disallowed and allowed again sits in `markets` twice. `supplied`, and
-    /// with it `total` and the cap check, then count its position twice.
-    function test_known_reallowingAMarketListsItTwiceAndCountsItTwice() public {
+    /// A market disallowed and allowed again keeps its one entry in `markets`, so `supplied`, `total` and the
+    /// cap count its position once. The Float deployed at 0xefA99FA95e8107cc3F4E99Fb7154DE3D7C5f03C3 pushed
+    /// it again and counted it twice.
+    function test_reallowingAMarketKeepsOneEntryAndCountsItOnce() public {
         _supply(market, 300e6);
         vm.startPrank(owner);
         float.allow(market, false);
         float.allow(market, true);
+        float.allow(market, true);
         vm.stopPrank();
-        assertEq(float.marketCount(), 3);
-        assertEq(float.markets(2), market);
-        assertEq(float.supplied(), 600e6, "300 lent, counted twice");
-        assertEq(float.total(), 1_700e6 + 600e6);
+        assertEq(float.marketCount(), 2);
+        assertTrue(float.listed(market));
+        assertEq(float.supplied(), 300e6);
+        assertEq(float.total(), 1_700e6 + 300e6);
 
-        // 300 lent and a cap of 1,000 should leave room for 700; the double count leaves 400.
+        // 300 lent under a cap of 1,000 leaves room for exactly 700.
         vm.prank(operator);
-        vm.expectRevert(abi.encodeWithSelector(Float.OverCap.selector, 600e6 + 401e6, 1_000e6));
-        float.supply(second, 401e6);
-        _supply(second, 400e6);
+        vm.expectRevert(abi.encodeWithSelector(Float.OverCap.selector, 300e6 + 701e6, 1_000e6));
+        float.supply(second, 701e6);
+        _supply(second, 700e6);
+        assertEq(float.supplied(), 1_000e6);
+    }
+
+    /// A market disallowed and never allowed again stays listed while its position is still counted.
+    function test_aDisallowedMarketStaysListed() public {
+        vm.prank(owner);
+        float.allow(market, false);
+        assertTrue(float.listed(market));
+        assertFalse(float.allowed(market));
+        assertEq(float.marketCount(), 2);
     }
 }
