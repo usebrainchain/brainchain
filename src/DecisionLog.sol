@@ -100,7 +100,8 @@ contract DecisionLog {
     mapping(bytes32 => bool) public allowedImage;
     /// keccak256(RTMR3): the app, its compose and the instance that runs it.
     mapping(bytes32 => bool) public allowedApp;
-    /// Successful attestations so far; the nonce a quote must carry moves with it.
+    /// Successful attestations so far, plus one for each brain the owner names with `setBrain`. The nonce
+    /// a quote must carry moves with it, so neither path leaves an earlier quote valid.
     uint256 public attestations;
     /// Intel's TCB evaluation number to verify against, or zero for the verifier's default. Pinning keeps
     /// quotes verifying when Intel moves to a number the on-chain collateral does not cover yet.
@@ -167,9 +168,12 @@ contract DecisionLog {
     /// @notice Names the brain directly and closes attestation, so an enclave
     /// still on the allowlists cannot name itself again until the owner calls
     /// `setAttestation`. A recovery therefore holds for as long as the owner wants.
+    /// It also moves the attestation nonce, so a quote made before the recovery
+    /// names nothing once attestation reopens.
     function setBrain(address brain_) external {
         if (msg.sender != owner) revert NotOwner();
         if (brain_ == address(0)) revert ZeroAddress();
+        attestations++;
         brain = brain_;
         emit BrainSet(brain_);
         if (address(attestation) != address(0)) {
@@ -179,8 +183,9 @@ contract DecisionLog {
     }
 
     /// @notice What an enclave writes into the first 32 bytes of its quote's
-    /// report data to name a key now. It changes with every attestation, so an
-    /// older quote can never be replayed to name an earlier key.
+    /// report data to name a key now. It changes with every attestation and
+    /// every `setBrain`, so an older quote can never be replayed to name an
+    /// earlier key.
     function attestationNonce() public view returns (bytes32) {
         return keccak256(abi.encode(block.chainid, address(this), attestations));
     }

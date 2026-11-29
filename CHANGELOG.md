@@ -29,6 +29,7 @@ These changes were made on chain by the contracts' owners, with no new code.
 
 - The `Float` and `DeskMandate` fork tests take their funding floors from the WETH/USDG pool's own price, so they pass at any ETH price. Before, `Float` failed whenever 0.05 ETH was worth less than 100 USDG.
 - The `Float`, `DeskMandate`, `PayoutSwap` and `JudgedCapture` fork tests skip on any other chain. Before, they returned early and passed without checking anything.
+- `DecisionLog.setBrain` moves the attestation nonce: `attestations` now also counts each brain the owner names by hand. A quote made before the owner's recovery therefore names nothing once `setAttestation` reopens attestation. Before, the nonce stayed where it was, so such a quote from an enclave still on both allowlists could name its key again. First reported on 9 November 2026, credit baiqlah23. Not yet deployed.
 
 ## [3.6.0] - 2026-11-21
 

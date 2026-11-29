@@ -113,6 +113,47 @@ contract AttestedBrainTest is Test {
         decisions.attestBrain(hex"00");
     }
 
+    /// A quote made before the owner recovers the brain by hand names nothing once attestation reopens, even
+    /// from an enclave still on both allowlists. First reported on 9 November 2026 (credit baiqlah23).
+    function test_aQuoteMadeBeforeSetBrainNamesNothingAfterIt() public {
+        bytes memory early = _output(0, rtmr3, decisions.attestationNonce(), enclaveKey);
+        address recovered = makeAddr("recovered");
+
+        vm.startPrank(owner);
+        decisions.setBrain(recovered);
+        assertEq(address(decisions.attestation()), address(0), "setBrain closes attestation");
+        decisions.setAttestation(verifier);
+        vm.stopPrank();
+        assertEq(decisions.attestations(), 1, "setBrain moves the nonce");
+
+        verifier.set(true, early);
+        vm.expectRevert(DecisionLog.StaleQuote.selector);
+        decisions.attestBrain(hex"00");
+        assertEq(decisions.brain(), recovered);
+
+        // A quote made for the nonce after the recovery still names its key.
+        verifier.set(true, _output(0, rtmr3, decisions.attestationNonce(), enclaveKey));
+        assertEq(decisions.attestBrain(hex"00"), enclaveKey);
+        assertEq(decisions.attestations(), 2);
+    }
+
+    /// The same holds after an attested brain: the owner's recovery spends the nonce the next quote was made for.
+    function test_setBrainAfterAnAttestationSpendsTheNextNonce() public {
+        verifier.set(true, _output(0, rtmr3, decisions.attestationNonce(), enclaveKey));
+        decisions.attestBrain(hex"00");
+        bytes memory next = _output(0, rtmr3, decisions.attestationNonce(), makeAddr("next"));
+
+        vm.startPrank(owner);
+        decisions.setBrain(makeAddr("recovered"));
+        decisions.setAttestation(verifier);
+        vm.stopPrank();
+
+        verifier.set(true, next);
+        vm.expectRevert(DecisionLog.StaleQuote.selector);
+        decisions.attestBrain(hex"00");
+        assertEq(decisions.brain(), makeAddr("recovered"));
+    }
+
     function test_aRejectedOrShortQuoteNamesNothing() public {
         verifier.set(false, _output(0, rtmr3, decisions.attestationNonce(), enclaveKey));
         vm.expectRevert(DecisionLog.QuoteRejected.selector);
