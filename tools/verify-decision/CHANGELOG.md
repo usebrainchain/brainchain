@@ -2,7 +2,7 @@
 
 Changes to `brainchain-verify`, the npm package built from this directory. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are npm publish dates, in UTC.
 
-## [Unreleased]
+## [0.17.0] - 2026-12-01
 
 ### Added
 
@@ -12,11 +12,11 @@ Changes to `brainchain-verify`, the npm package built from this directory. The f
 
 ### Changed
 
-- `evidence` rebuilds version 2 with the record's `key` and `quotes` where it holds them, and `confidence-recomputed` sets the probability of paying to 0 when either failed. A record with either field reads `MISMATCH` on 0.15.1 and earlier.
+- `evidence` rebuilds version 2 with the record's `key` and `quotes` where it holds them, and `confidence-recomputed` sets the probability of paying to 0 when either failed. A record with either field reads `MISMATCH` on 0.16.0 and earlier.
 - The question's lines are held in the order the brain writes them: the checks' run, the schema, the sealed key, the quote check, then the cited pages.
 - A copy served without the work must withhold each checked claim's source, final address and error, and a problem reading the claims, as the records service does.
 
-Records without these fields read exactly as on 0.15.1: side by side over every mainnet decision and the house agents' records and reputation entries on 2026-11-28, every report was identical.
+Records without these fields read exactly as on 0.16.0: side by side over every mainnet decision and the house agents' records and reputation entries on 2026-12-01, every report was identical. The records release 17's brain writes with sealed keys and the quote check on, made by its own loop, read as `match`.
 
 ## [0.16.0] - 2026-11-28
 

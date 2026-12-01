@@ -1976,6 +1976,30 @@ describe("records under prompt version 3: delivered data and cited pages", () =>
       assert.equal(check(untaken, "quotes").message, "quotes: the brief's checks set FETCH_SOURCES = True, but the record holds no check of the result's quotes against the pages they cite, so nothing here shows the quotes are on them");
     });
 
+    // Release 17's brain at ae7cdb0, through its own loop: the key handed in to a key store on
+    // disk as the desk stores it, the grade or ruling once it was, real judges through a gateway signing receipts with
+    // JUDGE_KEY, the quote check over stub pages; each key file was gone once its task settled.
+    it("holds what release 17's brain records with sealed keys and the quote check on", async () => {
+      const LABELS_SEAL = "6f6d58e0652b57b336267b6ff3d0d08e352dd9afb4eb7f22312363dae5ff1c42";
+      const reports = {};
+      for (const name of ["r17-sealed-exact", "r17-sealed-exact-missed", "r17-sealed-fields-ruling", "r17-sealed-fields-ruling-missed", "r17-quoted-missed"]) {
+        const f = focus(name);
+        assert.equal(keccak256(toBytes(canonicalStringify(f.record.request))), f.chain.inputHash, name);
+        reports[name] = await run(f);
+        assert.deepEqual(failed(reports[name]), [], name);
+        assert.equal(outcomeOf([reports[name]]), "match", name);
+        assert.equal(status(reports[name], "second-grader-receipt"), "ok", name);
+      }
+      assert.equal(check(reports["r17-sealed-exact"], "key").message, `key: the result matches the answer key sealed as ${abbr(SEAL)} exactly, and passes the brief's exact match. The question shows the graders that comparison, and the record keeps only the key's SHA-256`);
+      assert.equal(check(reports["r17-sealed-exact-missed"], "key").message, `key: the result does not match the answer key sealed as ${abbr(SEAL)}, and fails the brief's exact match, so the answer is reject at 100%, as recorded`);
+      assert.match(check(reports["r17-sealed-exact-missed"], "confidence-recomputed").message, /the result misses the answer key the poster sealed, so the probability of paying is 0, so reject at 1\.0000$/);
+      assert.equal(check(reports["r17-sealed-fields-ruling"], "key").message, `key: the result matches the answer key sealed as ${abbr(LABELS_SEAL)} within the brief's tolerance, and passes the brief's fields match. The question shows the graders that comparison, and the record keeps only the key's SHA-256`);
+      assert.match(check(reports["r17-sealed-fields-ruling-missed"], "key").message, /fails the brief's fields match, so the answer is refund at 100%, as recorded$/);
+      assert.deepEqual([status(reports["r17-sealed-fields-ruling"], "panel"), status(reports["r17-sealed-fields-ruling"], "judge-receipt")], ["ok", "ok"]);
+      assert.equal(check(reports["r17-quoted-missed"], "quotes").message, "quotes: 1 of the result's 2 quotes is not on the page it cites, which fails the work, so the answer is reject at 100%, as recorded");
+      for (const name of ["r17-sealed-exact", "r17-sealed-fields-ruling"]) assert.ok(!JSON.stringify(focus(name)).includes('"salt"'), name);
+    });
+
     it("checks a copy served without the work, which withholds which pages the claims cite and why they could not be read", async () => {
       const withhold = (record) =>
         changed(record, {
