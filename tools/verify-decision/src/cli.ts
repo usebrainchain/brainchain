@@ -42,7 +42,7 @@ import {
   type Status,
 } from "./verify.js";
 
-type Option = "--set" | "--epoch" | "--service" | "--rpc" | "--registry-rpc" | "--payment-rpc" | "--offline";
+type Option = "--set" | "--epoch" | "--service" | "--rpc" | "--registry-rpc" | "--payment-rpc" | "--offline" | "--salt";
 
 interface Mode {
   /** The option that names the mode. A decision id names its own. */
@@ -56,7 +56,7 @@ interface Mode {
 const MODES: Mode[] = [
   { shape: "<mainnet|testnet|chainId> <decisionId>", options: ["--set", "--rpc", "--payment-rpc", "--offline"] },
   { flag: "--task", shape: "<mainnet|testnet|chainId> --task <taskId>", options: ["--set", "--rpc", "--payment-rpc", "--offline"] },
-  { flag: "--receipt", shape: "<mainnet|testnet|chainId> [<decisionId>] --receipt <file|url>", options: ["--set", "--rpc", "--payment-rpc", "--offline"] },
+  { flag: "--receipt", shape: "<mainnet|testnet|chainId> [<decisionId>] --receipt <file|url>", options: ["--salt", "--set", "--rpc", "--payment-rpc", "--offline"] },
   { flag: "--entry", shape: "mainnet --entry <agentId>:[<writer>:]<feedbackIndex>", options: ["--rpc", "--registry-rpc", "--payment-rpc"] },
   { flag: "--agent", shape: "mainnet --agent <agentId>", options: ["--rpc", "--registry-rpc", "--payment-rpc"] },
   { flag: "--record", shape: "<mainnet|testnet|chainId> --record <agentId>", options: ["--epoch", "--service", "--rpc", "--registry-rpc", "--payment-rpc"] },
@@ -64,7 +64,7 @@ const MODES: Mode[] = [
   { flag: "--papers", shape: "<mainnet|testnet|chainId> --papers <agentId>", options: ["--service", "--rpc", "--registry-rpc"] },
   { flag: "--item", shape: "<mainnet|testnet|chainId> --item <itemId>", options: ["--service", "--rpc"] },
 ];
-const VALUES: Partial<Record<Option, string>> = { "--set": "<TaskBoard>", "--service": "<url>", "--rpc": "<url>", "--registry-rpc": "<url>", "--payment-rpc": "<url>" };
+const VALUES: Partial<Record<Option, string>> = { "--salt": "<0x…>", "--set": "<TaskBoard>", "--service": "<url>", "--rpc": "<url>", "--registry-rpc": "<url>", "--payment-rpc": "<url>" };
 const list = (items: string[], last = "and"): string => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} ${last} ${items.at(-1)}`);
 const usageLine = (m: Mode): string => `  brainchain-verify ${m.shape} ${m.options.map((o) => `[${VALUES[o] ? `${o} ${VALUES[o]}` : o}]`).join(" ")} [--json]`;
 
@@ -81,6 +81,8 @@ desk sent through 0x against the quote 0x signed for it. Needs no keys.
   --task <id>    check every decision about one task
   --receipt <r>  check the receipt for a paid job, from a file or a URL, against
                  the decision it names, or the one given
+  --salt <s>     with --receipt: the salt the payer's order read returns, which
+                 opens a record that commits to who paid instead of naming it
   --entry <e>    check one ERC-8004 reputation entry BrainChain wrote: the entry,
                  its receipt, the decision and payment the receipt names, and the
                  task, value and worker on the board. The writer is needed only
@@ -208,6 +210,7 @@ async function main(): Promise<void> {
   const itemArg = flag("--item");
   const serviceArg = flag("--service");
   const quoteArg = flag("--quote");
+  const saltArg = flag("--salt");
   const epoch = toggle("--epoch");
   // -1 is a bad id, not an option; the id check below says so.
   const unknown = args.find((arg) => arg.startsWith("-") && !/^-\d/.test(arg));
@@ -250,6 +253,7 @@ async function main(): Promise<void> {
     "--registry-rpc": registryRpcArg !== undefined,
     "--payment-rpc": paymentRpcArg !== undefined,
     "--offline": offline,
+    "--salt": saltArg !== undefined,
   };
   const stray = (Object.keys(options) as Option[]).find((o) => options[o] && !mode.options.includes(o));
   if (stray) usage(`${mode.flag ?? "A decision id"} takes only ${list([...mode.options, "--json"])}, not ${stray}`);
@@ -274,7 +278,9 @@ async function main(): Promise<void> {
   if (reputation) await checkEntries();
   if (hosted) await checkHosted();
 
-  const receipt = receiptArg === undefined ? undefined : await readReceipt(client, receiptArg).catch((error: unknown) => fail(errorMessage(error)));
+  if (saltArg !== undefined && !/^0x[0-9a-fA-F]{64}$/.test(saltArg)) fail("--salt is the 32 bytes the order read returns as paymentSalt, written as 0x and 64 hex digits", 2);
+  const read = receiptArg === undefined ? undefined : await readReceipt(client, receiptArg).catch((error: unknown) => fail(errorMessage(error)));
+  const receipt = read && (saltArg === undefined ? read : { ...read, salt: saltArg as Hex });
   if (receipt && !isReceipt(receipt.value)) fail(`${receipt.from} is not a receipt as BrainChain or the x402 extension signs one`);
   const named = receipt && receiptDecision(receipt.value);
   const target = given ?? named?.decision;
@@ -712,6 +718,7 @@ async function main(): Promise<void> {
       "--service": serviceArg !== undefined,
       "--epoch": epoch,
       "--offline": offline,
+      "--salt": saltArg !== undefined,
     };
     const stray = Object.keys(others).find((name) => others[name]);
     if (stray) usage(`desk-order takes only --quote, --rpc and --json, not ${stray}`);

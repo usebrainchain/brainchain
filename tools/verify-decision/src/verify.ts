@@ -150,6 +150,28 @@ export interface CitedSession {
 export interface GivenReceipt {
   from: string;
   value: unknown;
+  /** The salt the payer's order read returns, which opens a record's commitment to who paid. */
+  salt?: Hex;
+}
+
+/**
+ * A payment as a record names it since release 18: what was paid, and a commitment to the wallet and the transaction
+ * salted with 32 secret bytes that only the payer reads.
+ */
+export interface CommittedPayment {
+  network: string;
+  asset: string;
+  amount: string;
+  commitment: Hex;
+}
+
+/**
+ * keccak256 of the canonical JSON {payer, salt, transaction}, an EVM address or transaction hash in lowercase and a
+ * Solana address or signature as it is: the commitment a record holds for its payment.
+ */
+export function paymentCommitment(payment: Pick<Payment, "payer" | "transaction">, salt: string): Hex {
+  const evm = (value: string) => (/^0x[0-9a-fA-F]+$/.test(value) ? value.toLowerCase() : value);
+  return keccak256(toBytes(canonicalStringify({ payer: evm(payment.payer), salt: salt.toLowerCase(), transaction: evm(payment.transaction) })));
 }
 
 interface Brief {
@@ -2510,6 +2532,11 @@ export function receiptDecision(value: unknown): { decision: string; decisionLog
 /** The receipt the brain host serves for a paid grade or ruling. A hire or a change settles no paid job. */
 async function servedReceipt(ctx: Context, c: Checks, d: Decided): Promise<GivenReceipt | undefined> {
   if (d.record.payments === undefined || (d.decision.kind !== Kind.Grade && d.decision.kind !== Kind.Ruling)) return undefined;
+  if (isCommitted(d.record.payments)) {
+    const paid = d.record.payments.map((p) => `${p.amount} of ${short(p.asset)} on ${p.network}`);
+    c.add("receipt", "skip", `receipt: the record names the payment, ${list(paid)}, and commits to who paid by a salted hash, so the receipt is the payer's alone. The payer proves it with --receipt and --salt`);
+    return undefined;
+  }
   if (ctx.offline) {
     c.add("receipt", "skip", "receipt: none was given, and none is fetched offline");
     return undefined;
@@ -2550,7 +2577,7 @@ async function checkReceipt(ctx: Context, c: Checks, d: Decided, given: GivenRec
 
   if (receipt.x402) {
     c.add("receipt-decision", "skip", "receipt: the x402 extension's receipt names no decision, evidence hash, outcome or amount. BrainChain's own receipt, in the reply's receipt field, names them");
-    await checkPayment(ctx, c, d, receipt.payload, ["network", "payer", "transaction"], served);
+    await checkPayment(ctx, c, d, receipt.payload, ["network", "payer", "transaction"], served, given.salt);
     return { from: given.from };
   }
   const p = receipt.payload;
@@ -2573,7 +2600,7 @@ async function checkReceipt(ctx: Context, c: Checks, d: Decided, given: GivenRec
     `receipt: names ${list(wrong)}`,
   );
   await checkOutcome(ctx, c, d, p);
-  await checkPayment(ctx, c, d, p, PAYMENT_FIELDS, served);
+  await checkPayment(ctx, c, d, p, PAYMENT_FIELDS, served, given.salt);
   return { from: given.from, job: clean(p.job), outcome: clean(p.outcome) };
 }
 
@@ -2615,14 +2642,41 @@ const isPayments = (value: unknown): value is Payment[] =>
   Array.isArray(value) &&
   value.every((p: Record<string, unknown> | null) => typeof p === "object" && p !== null && PAYMENT_FIELDS.every((f) => typeof p[f] === "string") && AMOUNT.test(String(p.amount)));
 
-/** The receipt's payment is one the record names, and on its network the transaction moved the amount from the payer to the desk. */
-async function checkPayment(ctx: Context, c: Checks, d: Decided, claimed: Partial<Payment>, fields: readonly (keyof Payment)[], served: boolean): Promise<void> {
+const COMMITTED_FIELDS = ["network", "asset", "amount"] as const;
+const isCommitted = (value: unknown): value is CommittedPayment[] =>
+  Array.isArray(value) &&
+  value.length > 0 &&
+  value.every(
+    (p: Record<string, unknown> | null) =>
+      typeof p === "object" && p !== null && COMMITTED_FIELDS.every((f) => typeof p[f] === "string") && AMOUNT.test(String(p.amount)) && typeof p.commitment === "string" && BYTES32.test(p.commitment) && !("payer" in p) && !("transaction" in p),
+  );
+
+/**
+ * The receipt's payment is one the record names, and on its network the transaction moved the amount from the payer to
+ * the desk. A record that commits to its payer is opened with the salt the payer holds: the receipt's wallet and
+ * transaction, salted, must be the commitment, and its amount the record's.
+ */
+async function checkPayment(ctx: Context, c: Checks, d: Decided, claimed: Partial<Payment>, fields: readonly (keyof Payment)[], served: boolean, salt?: string): Promise<void> {
   const payments = d.record.payments;
-  if (!isPayments(payments)) return c.add("receipt-payment", "fail", payments === undefined ? "payment: the record names no payment for this job" : "payment: the record's payments are not as the brain records them");
-  const payment = payments.find((p) => p.network === claimed.network && p.transaction === claimed.transaction);
-  if (!payment) return c.add("receipt-payment", "fail", `payment: the record names no payment in transaction ${short(String(claimed.transaction))} on ${claimed.network}`);
-  const differ = fields.filter((f) => payment[f] !== claimed[f]);
-  if (differ.length > 0) return c.add("receipt-payment", "fail", `payment: the receipt says ${list(differ.map((f) => `${f} ${claimed[f]}`))}, where the record's payment says ${list(differ.map((f) => payment[f]))}`);
+  let payment: Payment | undefined;
+  if (isCommitted(payments)) {
+    if (salt === undefined) return c.add("receipt-payment", "skip", "payment: the record commits to who paid by a salted hash; pass the salt the payer's order read returns with --salt to prove the receipt's payment is the record's");
+    if (typeof claimed.payer !== "string" || typeof claimed.transaction !== "string") return c.add("receipt-payment", "fail", "payment: the receipt names no wallet and transaction to open the record's commitment with");
+    const commitment = paymentCommitment({ payer: claimed.payer, transaction: claimed.transaction }, salt);
+    const committed = payments.find((p) => eq(p.commitment, commitment));
+    if (!committed) return c.add("receipt-payment", "fail", `payment: the receipt's wallet and transaction, with this salt, hash to ${short(commitment)}, which is not the commitment the record holds`);
+    const differ = COMMITTED_FIELDS.filter((f) => fields.includes(f) && committed[f] !== claimed[f]);
+    if (differ.length > 0) return c.add("receipt-payment", "fail", `payment: the receipt says ${list(differ.map((f) => `${f} ${claimed[f]}`))}, where the record's payment says ${list(differ.map((f) => committed[f]))}`);
+    c.add("receipt-payment-commitment", "ok", `payment: the receipt's wallet ${short(claimed.payer)} and transaction ${short(claimed.transaction)}, with the salt, are the commitment ${short(commitment)} the record holds`);
+    payment = { network: committed.network, asset: committed.asset, amount: committed.amount, payer: claimed.payer, transaction: claimed.transaction };
+  } else {
+    if (!isPayments(payments)) return c.add("receipt-payment", "fail", payments === undefined ? "payment: the record names no payment for this job" : "payment: the record's payments are not as the brain records them");
+    payment = payments.find((p) => p.network === claimed.network && p.transaction === claimed.transaction);
+    if (!payment) return c.add("receipt-payment", "fail", `payment: the record names no payment in transaction ${short(String(claimed.transaction))} on ${claimed.network}`);
+    const named = payment;
+    const differ = fields.filter((f) => named[f] !== claimed[f]);
+    if (differ.length > 0) return c.add("receipt-payment", "fail", `payment: the receipt says ${list(differ.map((f) => `${f} ${claimed[f]}`))}, where the record's payment says ${list(differ.map((f) => named[f]))}`);
+  }
 
   const { network, transaction, asset, payer } = payment;
   const tx = `transaction ${short(transaction)} on ${network}`;
