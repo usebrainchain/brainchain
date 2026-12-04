@@ -2,8 +2,10 @@
 pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
+import {TimelockController} from "@openzeppelin/contracts/governance/TimelockController.sol";
 
 import {DeployMainnet} from "../script/DeployMainnet.s.sol";
+import {WorkerStaking} from "../src/flywheel/WorkerStaking.sol";
 import {PayoutPreferences} from "../src/PayoutPreferences.sol";
 import {TestBRAIN} from "../src/testnet/TestBRAIN.sol";
 import {MockERC20} from "./MockERC20.sol";
@@ -20,10 +22,13 @@ contract DeployMainnetHarness is DeployMainnet {
 /// Deploys the mainnet set on a local chain with a 6-decimal USDG and an
 /// 18-decimal $BRAIN, and checks the open-worker wiring.
 contract DeployMainnetTest is Test {
+    TestBRAIN internal brainToken;
+    address internal safe;
+
     function test_deploysAndWiresOpenWorkers() public {
         MockERC20 usdg = new MockERC20();
-        TestBRAIN brainToken = new TestBRAIN(address(this), 1_000_000e18);
-        address safe = makeAddr("safe");
+        brainToken = new TestBRAIN(address(this), 1_000_000e18);
+        safe = makeAddr("safe");
         vm.etch(safe, hex"00");
         address feeRecipient = makeAddr("feeRecipient");
 
@@ -105,5 +110,62 @@ contract DeployMainnetTest is Test {
         (address account, bool active,) = d.staking.worker(d.staking.idOf(worker));
         assertEq(account, worker);
         assertTrue(active);
+
+        _reusesTheExistingStaking(script);
+    }
+
+    /// Set 3.7.0: the new board takes the staking contract already on mainnet and is not yet a slasher there.
+    function _reusesTheExistingStaking(DeployMainnetHarness script) internal {
+        address mainnetStaking = 0x1FD895474772081B20914839a9dD9042bCB60Ff0;
+        address[] memory safes = new address[](1);
+        safes[0] = safe;
+        TimelockController admin = new TimelockController(48 hours, safes, safes, address(0));
+        vm.setEnv("ADMIN_TIMELOCK", vm.toString(address(admin)));
+        deployCodeTo(
+            "WorkerStaking.sol",
+            abi.encode(address(brainToken), address(admin), uint128(250_000e18), uint64(3 days), uint16(2_000)),
+            mainnetStaking
+        );
+        uint256 chain = block.chainid;
+
+        // Mainnet refuses a second WorkerStaking, and any address but the live one.
+        vm.chainId(274663);
+        vm.setEnv("WORKER_STAKING", vm.toString(address(0)));
+        vm.expectRevert(bytes("mainnet reuses WorkerStaking 0x1FD8: set WORKER_STAKING"));
+        script.deploy();
+        vm.setEnv("WORKER_STAKING", vm.toString(makeAddr("another staking")));
+        vm.expectRevert(bytes("mainnet reuses WorkerStaking 0x1FD8: set WORKER_STAKING"));
+        script.deploy();
+
+        vm.setEnv("WORKER_STAKING", vm.toString(mainnetStaking));
+        DeployMainnet.Deployment memory d = script.deploy();
+        assertEq(address(d.staking), mainnetStaking, "the live staking is kept");
+        assertEq(address(d.board.staking()), mainnetStaking);
+        assertEq(d.staking.owner(), address(admin), "the admin still owns it");
+        assertFalse(d.staking.slashers(address(d.board)), "the set batch adds the board, the script cannot");
+
+        // The timelock's batch adds it.
+        vm.startPrank(safe);
+        admin.schedule(
+            mainnetStaking,
+            0,
+            abi.encodeCall(WorkerStaking.setSlasher, (address(d.board), true)),
+            bytes32(0),
+            bytes32(0),
+            48 hours
+        );
+        vm.warp(block.timestamp + 48 hours);
+        admin.execute(
+            mainnetStaking, 0, abi.encodeCall(WorkerStaking.setSlasher, (address(d.board), true)), bytes32(0), bytes32(0)
+        );
+        vm.stopPrank();
+        assertTrue(d.staking.slashers(address(d.board)));
+
+        // A staking contract for another token is refused.
+        vm.chainId(chain);
+        vm.setEnv("WORKER_STAKING", vm.toString(address(new WorkerStaking(brainToken, address(admin), 1, 1, 1))));
+        vm.setEnv("BRAIN_TOKEN", vm.toString(makeAddr("other token")));
+        vm.expectRevert();
+        script.deploy();
     }
 }

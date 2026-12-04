@@ -14,6 +14,11 @@ All notable changes to the contracts are documented here. The format follows [Ke
 - `DecisionLog.attestBrain` tests for quotes that are not TDX, verifier output for version 5 quotes with a TD 1.5 body (how the log reads it: the mainnet DCAP entrypoint has no version 5 verifier, so such a quote does not verify there), an image off the allowlist, a key word with bits above the address and a zero key, and a fixture of the verifier output that named the mainnet brain at block 2229, read against the measurements in the raw quote.
 - `TaskBoard` tests for a short appeal bond, a fee set by a non-owner and a pause through the second ruling window.
 
+### Changed
+
+- `DecisionLog`: daily re-attestation. `attestBrain` stores `attestedAt`; the same key attesting again keeps `brain` and moves the time and the nonce. While attestation is open, `record` refuses the brain key once `attestedAt + maxAttestationAge` has passed (`AttestationTooOld`). Only the owner sets `maxAttestationAge` (`setMaxAttestationAge`), between six hours and seven days; it starts at 25 hours. A key named by the owner (at deployment or through `setBrain`) starts its window when named; `setBrain` still closes attestation, and freshness does not apply while it is closed.
+- `script/DeployMainnet.s.sol` takes the `WorkerStaking` already on mainnet (`WORKER_STAKING`, 0x1FD8…0Ff0) and refuses to deploy a second one: stakes carry across sets. It leaves the new board out of the slashers; the admin's set batch adds it with `setSlasher`, and the old board stays a slasher until its last staked task settles. Tests in `test/CarryAcrossSets.t.sol`, `test/DeployMainnet.t.sol`.
+
 ### Security
 
 Found in our own review of set 3.6.0 on 28 November 2026, and not yet deployed. Each has tests that fail on 3.6.0, in `test/ReviewFixes.t.sol` and the suites they change.

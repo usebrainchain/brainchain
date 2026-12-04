@@ -46,7 +46,9 @@ import {PayoutPreferences} from "../src/PayoutPreferences.sol";
 /// or BRAIN), optional ADMIN_DELAY (seconds, default 48 hours), optional
 /// ADMIN_TIMELOCK (reuse a timelock the Safe already proposes to, such as the
 /// one that holds the chain-ownership powers, instead of deploying a new one),
-/// optional STAKE_MIN (whole $BRAIN a worker stakes to be hireable, default
+/// WORKER_STAKING (the WorkerStaking already on mainnet, 0x1FD8…0Ff0: stakes carry across sets, so the script takes
+/// it and refuses to deploy a second one; the admin timelock owns it and adds the new board as a slasher in the set
+/// batch), optional STAKE_MIN (whole $BRAIN a worker stakes to be hireable, default
 /// 1000000), optional STAKE_COOLDOWN (seconds before unstaked $BRAIN can be
 /// withdrawn, default 3 days), optional SLASH_BPS (share of stake burned when a
 /// worker loses a dispute, default 2000), optional BOND (whole $BRAIN bonded
@@ -56,6 +58,9 @@ import {PayoutPreferences} from "../src/PayoutPreferences.sol";
 /// delivery; the executor is the house paid in a worker's place, and the brain
 /// service pays the worker on Robinhood Chain).
 contract DeployMainnet is Script {
+    uint256 constant MAINNET_CHAIN_ID = 274663;
+    /// The WorkerStaking of set 3.6.0, where every worker's stake lives from now on.
+    address constant MAINNET_STAKING = 0x1FD895474772081B20914839a9dD9042bCB60Ff0;
     uint16 constant CHANGE_THRESHOLD_BPS = 6_000;
     uint64 constant CHANGE_TIMELOCK = 48 hours;
     uint32 constant HOUSE_TASKS_PER_DAY = 5;
@@ -78,6 +83,8 @@ contract DeployMainnet is Script {
         /// The agent key that may veto and pause through the guardian gate; the Safe keeps every guardian power.
         address watcher;
         PayoutPreferences payouts;
+        /// Zero deploys a new WorkerStaking, which mainnet refuses.
+        WorkerStaking staking;
     }
 
     struct Deployment {
@@ -130,6 +137,14 @@ contract DeployMainnet is Script {
         c.decideWithin = SafeCast.toUint64(vm.envOr("BOND_DECIDE_WITHIN", uint256(7 days)));
         c.watcher = vm.envAddress("WATCHER");
         c.payouts = PayoutPreferences(vm.envOr("PAYOUT_PREFERENCES", address(0)));
+        c.staking = WorkerStaking(vm.envOr("WORKER_STAKING", address(0)));
+        if (block.chainid == MAINNET_CHAIN_ID) {
+            require(address(c.staking) == MAINNET_STAKING, "mainnet reuses WorkerStaking 0x1FD8: set WORKER_STAKING");
+        }
+        if (address(c.staking) != address(0)) {
+            require(address(c.staking).code.length > 0, "WORKER_STAKING has no code on this chain");
+            require(c.staking.token() == c.brainToken, "WORKER_STAKING holds another token");
+        }
         // A wrong address would make every delivery revert in TaskBoard.submit, and only a timelocked change repairs it.
         if (address(c.payouts) != address(0)) {
             require(address(c.payouts).code.length > 0, "PAYOUT_PREFERENCES has no code on this chain");
@@ -168,7 +183,12 @@ contract DeployMainnet is Script {
             HOUSE_SPEND_PER_DAY
         );
         d.registry = new ModelRegistry(deployer);
-        d.staking = new WorkerStaking(c.brainToken, deployer, c.stakeMin, c.stakeCooldown, c.slashBps);
+        if (address(c.staking) != address(0)) {
+            d.staking = c.staking;
+        } else {
+            require(block.chainid != MAINNET_CHAIN_ID, "mainnet does not deploy a second WorkerStaking");
+            d.staking = new WorkerStaking(c.brainToken, deployer, c.stakeMin, c.stakeCooldown, c.slashBps);
+        }
         d.board = new TaskBoard(c.usdg, d.decisionLog, d.registry, d.staking, deployer, deployer, _boardConfig());
         d.bonds = new ProposalBonds(
             c.brainToken,
@@ -179,7 +199,8 @@ contract DeployMainnet is Script {
             c.decideWithin
         );
 
-        d.staking.setSlasher(address(d.board), true);
+        // A new staking contract is ours to wire; the existing one belongs to the admin, whose set batch adds the board.
+        if (address(c.staking) == address(0)) d.staking.setSlasher(address(d.board), true);
         d.board.setFee(300, c.feeRecipient);
         d.board.setAppealConfig(TaskBoard.AppealConfig({window: 24 hours, bondBps: 2_500}));
         d.registry.setModel(keccak256("claude"), c.workers[0], 0.4e6, true);
@@ -192,7 +213,7 @@ contract DeployMainnet is Script {
         d.board.setOwner(address(d.executor));
         // The stake minimum, the bond and the slash share are priced in a token whose value moves,
         // so the admin timelock owns both contracts: the Safe changes them with 48 hours' notice.
-        d.staking.setOwner(address(d.admin));
+        if (address(c.staking) == address(0)) d.staking.setOwner(address(d.admin));
         d.executor.bindBoard(d.board);
         // The guardian seat stays with the deployer until the admin hands it to the gate, after bindBoard.
         d.gate =
@@ -222,15 +243,21 @@ contract DeployMainnet is Script {
                 && d.board.payoutHouse() == (address(c.payouts) == address(0) ? address(0) : address(d.executor)),
             "the payout registry or house is mis-set"
         );
-        require(d.staking.slashers(address(d.board)), "the board cannot slash or hold stakes");
+        if (address(c.staking) == address(0)) {
+            require(d.staking.slashers(address(d.board)), "the board cannot slash or hold stakes");
+        } else {
+            require(!d.staking.slashers(address(d.board)), "the new board is already a slasher");
+        }
         require(
             d.staking.token() == c.brainToken && d.bonds.token() == c.brainToken, "staking or bonds take another token"
         );
-        require(
-            d.staking.minStake() == c.stakeMin && d.staking.cooldown() == c.stakeCooldown
-                && d.staking.slashBps() == c.slashBps,
-            "the stake minimum, cooldown or slash share is mis-set"
-        );
+        if (address(c.staking) == address(0)) {
+            require(
+                d.staking.minStake() == c.stakeMin && d.staking.cooldown() == c.stakeCooldown
+                    && d.staking.slashBps() == c.slashBps,
+                "the stake minimum, cooldown or slash share is mis-set"
+            );
+        }
         require(
             d.bonds.bond() == c.bond && d.bonds.decideWithin() == c.decideWithin,
             "the proposal bond or decision window is mis-set"
