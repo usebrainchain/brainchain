@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "suite": "SLH-DSA-SHA2-192s",
+  "sources": [
+    {
+      "path": "src/Sha512Prefix.sol",
+      "derivedFrom": "reference/src/Sha512Prefix.sol",
+      "baselineSha256": "6f9f21a83523f3bc90c41c48a081822a2350556a3f5eec49fd85fb72fa5e9564"
+    },
+    {
+      "path": "src/SlhDsaSha2192sPrefix.sol",
+      "derivedFrom": "reference/src/SlhDsaSha2192sPrefix.sol",
+      "baselineSha256": "25273d6ba935b42fa607c262fc2430065342f9b92ff3b836bbd16df43a5f6cdd"
+    }
+  ],
+  "parameters": {
+    "n": 24,
+    "h": 63,
+    "d": 7,
+    "subtreeHeight": 9,
+    "forsHeight": 14,
+    "forsTrees": 17,
+    "w": 16,
+    "wotsElements": 51,
+    "publicKeyBytes": 48,
+    "signatureBytes": 16224
+  },
+  "framing": {
+    "pure": "00 || len(context) || context || message",
+    "maximumMessageBytes": 8192,
+    "maximumContextBytes": 255,
+    "digestContext": "brainchain.slh-dsa-sha2-192s.local.v1",
+    "digestPayloadBytes": 32
+  },
+  "scalarSchedule": {
+    "lanes": 2,
+    "laneBits": 64,
+    "laneOffsets": [
+      0,
+      128
+    ],
+    "wordsPerPair": "W[t] and W[t+1]; nearest predecessor is t-2",
+    "maximumSumBits": 66,
+    "pairsPerLoopIteration": 4,
+    "maskBeforeAddition": true
+  },
+  "tripleCompression": {
+    "lanes": 3,
+    "laneBits": 64,
+    "laneOffsets": [
+      0,
+      80,
+      160
+    ],
+    "maximumSumBits": 67,
+    "suffixBytes": 70,
+    "totalBitsAfterSeedPrefix": 1584,
+    "scheduleWordsPerLoopIteration": 4,
+    "constants": "same 80 SHA-512 constants replicated per lane, loaded by CODECOPY",
+    "outputBytesPerLane": 24
+  },
+  "fors": {
+    "groups": 6,
+    "treesPerGroup": 3,
+    "lastGroup": [
+      15,
+      16,
+      16
+    ],
+    "lastDuplicate": "no duplicate F call or root store; third digest ignored",
+    "rootOrder": "original 0 through 16 order"
+  },
+  "hashModes": {
+    "0": "one unpadded seed24||zero104 block",
+    "1": "finalize after 128 already-compressed prefix bytes",
+    "2": "full SHA-512 from standard IV with no prior bytes"
+  },
+  "allocation": "Caller-owned state and inputs precede narrow checkpoints; only scalar outputs escape reclaimed temporary buffers. No new memory-safe assembly annotation.",
+  "verifierChanges": [
+    "Reuse address structures and reclaim dead FORS/XMSS temporary arrays.",
+    "Pack 22-byte addresses and exact F110/H70/T inputs directly.",
+    "Reuse a raw 110-byte SHA-256 buffer across each WOTS chain; require STATICCALL success and exactly 32 output bytes.",
+    "Pack message nibbles/checksum and retain chain-step transcript counts.",
+    "Load signature nodes only within the validated fixed geometry.",
+    "Use the optimized scalar SHA-512 core for Hmsg as well as H/T."
+  ],
+  "compiler": {
+    "version": "0.8.28",
+    "pipeline": "legacy",
+    "optimizerRuns": 10000,
+    "evmVersion": "cancun",
+    "bytecodeMetadata": false,
+    "previousOptimizerRuns": 200
+  },
+  "budget": {
+    "transactionGas": 12000000,
+    "target": "valid fixed-context 32-byte intent verification across the retained fixture and 32 fresh-key samples",
+    "notClaimed": "worst-case guarantee, all generic message sizes, outer account relay fit, account integration or public-network fees"
+  },
+  "licenses": "Original SCL vendor files and MIT notices are preserved byte-for-byte; optimized code derives from the pinned SCL compression core.",
+  "primarySources": [
+    "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf",
+    "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf"
+  ],
+  "sha256Precompile": {
+    "address": "0x0000000000000000000000000000000000000002",
+    "inputBytes": 110,
+    "outputBytes": 32,
+    "outputOffset": 86,
+    "scratchBytes": 118,
+    "failure": "revert unless STATICCALL succeeds and returndata is exactly 32 bytes",
+    "result": "mask to the standard 24 output bytes",
+    "mutability": "_chain and its call ancestors are view; argument/return types and selectors are unchanged",
+    "memory": "Borrow scratch above the entry free-memory pointer without changing it; the precompile reads input before writing overlapping output."
+  }
+}
