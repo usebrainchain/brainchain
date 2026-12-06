@@ -1,0 +1,11 @@
+lib/
+node_modules/
+out/
+cache/
+broadcast/
+artifacts/
+reports/
+.env
+.env.*
+*.pass
+*.keystore.json

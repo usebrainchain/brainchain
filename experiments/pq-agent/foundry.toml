@@ -1,0 +1,37 @@
+[profile.default]
+src = "src"
+test = "test"
+script = "script"
+out = "out"
+libs = ["lib"]
+solc = "0.8.30"
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 1000000
+via_ir = true
+dynamic_test_linking = false
+ast = true
+auto_detect_remappings = false
+remappings = [
+  "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
+  "forge-std/=lib/forge-std/src/",
+  "ethdilithium/=lib/ethdilithium/src/",
+  "brainchain/=lib/brainchain/src/",
+  "InterfaceVerifier/=lib/ethdilithium/lib/InterfaceVerifier/src/",
+  "sstore2/=lib/ethdilithium/lib/sstore2/contracts/",
+]
+fs_permissions = [{ access = "read", path = "./lib/ethdilithium/test" }]
+
+[fuzz]
+runs = 256
+
+[invariant]
+runs = 256
+depth = 64
+fail_on_revert = false
+
+[fmt]
+line_length = 120
+
+[lint]
+lint_on_build = false

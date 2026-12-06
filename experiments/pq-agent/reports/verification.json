@@ -1,0 +1,36 @@
+{
+  "version": "brainchain.pq-deployment-verification.v1",
+  "result": "verified",
+  "recordedAt": "2026-12-06T00:03:00.622Z",
+  "context": {
+    "chainId": "274630",
+    "account": "0x67e0BFaFCFf98700D93FD2607d438E02A7e2727C",
+    "board": "0x7A7cC5D35A642CCc268C7B263fF800bc7eBD52A4",
+    "token": "0xC4ec72794bF3Ce9ba1DE4B38085464c2eb0cDCf2"
+  },
+  "ownerKeyHash": "0xb9b53bb7ebbaf28db79d416a4acb7d4d57dab7cdd2eb2be72fe9566438d648b9",
+  "ownerPublicKeyHash": "0x4ab17ae7f1782fbdc5362cb2e0fef4875fd5ea375a80f7e9650060d31ffe91ea",
+  "ownerNonce": "3",
+  "block": {
+    "number": "8319",
+    "timestamp": "1796515293",
+    "hash": "0x185548d7593b462ad38ebc2c1d3759f0e695e8dec6da37c66b66f50ee5ac2e05"
+  },
+  "codeHashes": {
+    "helper": "0x4afb4435879cdf8e50474c7aab2bc3a679caed432550ad6dba64f509309a817b",
+    "verifier": "0xed30364a3455837347a450ee74df294cdbd3a2316622315fbb35a51b9839af62",
+    "account": "0xa8c6c4b8d5d021e05b6f37e91d34c1901c60b70392145aff8da7b8bc2bbdad8c",
+    "board": "0xe2f68f1f91bc5932997a05d92ffe42eee5a4d657a4245303901e892703380580",
+    "token": "0x085a09654a7ff2ea410a62fff9309557c953bf29a0ccaa12b5ef4b830e33c226"
+  },
+  "creationCodeHashes": {
+    "account": "0x06f5f1f19c3ae6a800779a930da92bb67d2ea7ab8ef32084ae5ed0dd1f16a701",
+    "verifier": "0x52e7eef2d729678605cabcd5764143146149529e26726e5142ef596cb3d9885c"
+  },
+  "prototypeSource": {
+    "version": "brainchain.pq-source.v1",
+    "revision": "d5e38cf74f565ab32ade83decc5fc4a1a020c79e",
+    "sha256": "239ac1fcc1da71e140da2a828ed3b641514640206387bf811b364c5ec9a7ded4",
+    "dirty": false
+  }
+}
