@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "path": "baseline/src/SlhDsaSha2192s.sol",
+      "origin": "ops/pq-slh-verifier/src/SlhDsaSha2192s.sol",
+      "bytes": 7716,
+      "sha256": "bb363ac5767b6c3412eef108de413e93643f3ebe90b288b0541e84ac964e599b"
+    },
+    {
+      "path": "baseline/src/SlhDsaSha2192sMemory.sol",
+      "origin": "ops/pq-slh-verifier/src/SlhDsaSha2192sMemory.sol",
+      "bytes": 8359,
+      "sha256": "9616b8f8d4159fe16c344a78bcb52338201d7f01a0089d2578bca2bf5d3cf257"
+    },
+    {
+      "path": "baseline/reports/verifier.json",
+      "origin": "ops/pq-slh-verifier/reports/verifier.json",
+      "bytes": 142265,
+      "sha256": "3bde41a228b6def502181957e885ec8dc839d738c702902f33994309c4464a2c"
+    },
+    {
+      "path": "baseline/reports/memory-tmp-0.2.7.json",
+      "origin": "ops/pq-slh-verifier/reports/memory-tmp-0.2.7.json",
+      "bytes": 95243,
+      "sha256": "59d08dd1af42283bc1482eeb36a45a64f2962b144a15e7fa0cb81ef378c372c9"
+    },
+    {
+      "path": "baseline/transcript.mjs",
+      "origin": "ops/pq-slh-verifier/transcript.mjs",
+      "bytes": 4355,
+      "sha256": "5fc9d20fbb157dc99f540ddc820af2e0c32e57dc21a61711a90e856700595b23"
+    },
+    {
+      "path": "baseline/memory-fixtures.mjs",
+      "origin": "ops/pq-slh-verifier/memory-fixtures.mjs",
+      "bytes": 3175,
+      "sha256": "25f44823f9e66b06163cfbf618c1ad9ff46f9751a55f4d7883c9bb6e65a0db35"
+    },
+    {
+      "path": "baseline/vectors.json",
+      "origin": "ops/pq-slh-verifier/vectors.json",
+      "bytes": 584947,
+      "sha256": "a3f1ea7f80a1451a66dc70d9cd0cfc7b8e8f3cbd26e717280453e3bca6bc14c5"
+    },
+    {
+      "path": "baseline/upstream.json",
+      "origin": "ops/pq-slh-verifier/upstream.json",
+      "bytes": 2507,
+      "sha256": "9216c77bdbe0288ef0f2bd3b99fef5a750a9c589ca1283c24217d5e0dc8fd393"
+    },
+    {
+      "path": "vendor/scl/src/hash/SCL_sha512.sol",
+      "origin": "ops/pq-slh-verifier/vendor/scl/src/hash/SCL_sha512.sol",
+      "bytes": 15126,
+      "sha256": "ddef880e6f70be39ac3ebb108a2a47dbdd892b6576c161be335f27dabfbff006"
+    },
+    {
+      "path": "vendor/scl/external/sha512/Sha2Ext.sol",
+      "origin": "ops/pq-slh-verifier/vendor/scl/external/sha512/Sha2Ext.sol",
+      "bytes": 7510,
+      "sha256": "6805690675019ff8e343da59d4cabfc6cc364b733a80cae7829caffdd0ceb19a"
+    },
+    {
+      "path": "vendor/scl/external/sha512/LibBytes.sol",
+      "origin": "ops/pq-slh-verifier/vendor/scl/external/sha512/LibBytes.sol",
+      "bytes": 19617,
+      "sha256": "aa73aca6b1f1a7617ff908116cccd1233c3664bb0f25f90b7aef59d53cff16f7"
+    },
+    {
+      "path": "vendor/scl/LICENSE",
+      "origin": "ops/pq-slh-verifier/vendor/scl/LICENSE",
+      "bytes": 1070,
+      "sha256": "3d1d72d138fe69058becf7fcbe0ae559bf58d35f2948f1e0e98f01aeb350aadb"
+    },
+    {
+      "path": "coverage.json",
+      "origin": "ops/pq-slh-coverage/vectors.json",
+      "bytes": 551551,
+      "sha256": "be7d6ccb94495b8f34c005e05555f411c412bc34f4f31b1e8a4e44ee9872a913"
+    },
+    {
+      "path": "baseline/src/MemoryComposition.sol",
+      "origin": "ops/pq-slh-verifier/src/MemoryComposition.sol",
+      "bytes": 2556,
+      "sha256": "8f33d18099dbbc587a0d2ea75364b94a1f3f3d4c653820c8214ece4f8d562859"
+    }
+  ],
+  "referenceReportSha256": "3bde41a228b6def502181957e885ec8dc839d738c702902f33994309c4464a2c",
+  "memoryReportSha256": "59d08dd1af42283bc1482eeb36a45a64f2962b144a15e7fa0cb81ef378c372c9"
+}
