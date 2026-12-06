@@ -8,7 +8,7 @@ Use [REPRODUCE.md](pq-agent/REPRODUCE.md) for the public bundle instructions. Th
 
 ```sh
 export_dir=$(mktemp -d "${TMPDIR:-/tmp}/brainchain-pq-evidence.XXXXXX")
-cp -R experiments/pq-agent experiments/pq-evaluation experiments/pq-migration experiments/pq-followup experiments/pq-primitives "$export_dir/"
+cp -R experiments/pq-agent experiments/pq-evaluation experiments/pq-migration experiments/pq-followup experiments/pq-primitives experiments/pq-slh-verifier "$export_dir/"
 cd "$export_dir/pq-agent"
 node bootstrap.mjs
 npm ci
@@ -45,5 +45,15 @@ These are sample checks and local observations, not NIST certification, a securi
 [pq-primitives](pq-primitives/README.md) checks unmodified, source-pinned SHA-512 and SHAKE256 implementations against 27 selected official NIST cases and 65 boundary/composition cases. Independent hash outputs, EVM calls and mined traces agree. Exact compiler settings matter: SHA-512 uses the legacy pipeline, SHAKE256 uses IR, and each runtime fits the EVM code-size limit. The earlier SHA-512 IR candidate was oversized. Local primitive gas includes wrapper overhead and cannot be extrapolated to a full SLH-DSA verifier or public-chain fees.
 
 These sibling studies retain their own source hashes and local evidence. They do not change the original 56-file bundle, deployed account or core contracts. Follow each README for fresh output paths, dependencies and the difference between local fixtures, fork observations and public transactions.
+
+## Compiler dependency profiles
+
+For fresh primitive or full-verifier runs, apply the tested `tmp` 0.2.7 manifest profile from [pq-primitives/BUILD_PROFILES.md](pq-primitives/BUILD_PROFILES.md) or [pq-slh-verifier/BUILD_PROFILES.md](pq-slh-verifier/BUILD_PROFILES.md) in an external copy before `npm ci`. Both probes passed again with identical contract bytecode. The original root manifests preserve historical source hashes and include an older dependency with published advisories; those instructions explain its limited observed reachability and the patched profile.
+
+## Full SHA2-192s reference
+
+[pq-slh-verifier](pq-slh-verifier/README.md) implements a standalone SLH-DSA-SHA2-192s Pure verifier for a local EVM. Its 35 general and two fixed-context cases pass, including the 14 selected official signature-verification samples. A separate transcript checks intermediate roots; applicable final verdicts agree with Noble and OpenSSL. Its 7,999-byte runtime fits the code-size limit, and oversized fields are rejected before memory copying. The [code/evidence review](pq-slh-verifier/REVIEW.md) states its scope and limits.
+
+Execution cost prevents using this reference under the current account relay profile: the retained valid fixed-context fixture used 38,706,094 gas and exhausted both 12-million and 30-million comparison budgets. Those failures have no verification verdict. Successful measurements use an enlarged 80-million transaction / 100-million block local envelope, not a BrainChain network-fit claim. No account integration, public deployment, full conformance certification or external audit is implied. Prefix/memory optimization, broader coverage and security review remain ahead.
 
 This is an unaudited account experiment, not a quantum-resistant chain. The Keccak helper is pinned bytecode with no available upstream source generator. The root is immutable with no rotation or lost-root recovery. Negative checks are recorded `eth_call` summaries; their full signed calldata is excluded. Receipt verification authenticates the statement and expected context, not correct work, acceptance or payment. Parent-chain finality, sequencing, bridges, contract administration and existing worker settlement remain separate assumptions. Follow the [public roadmap](https://usebrainchain.com/roadmap#quantum) for remaining work.

@@ -1,0 +1,25 @@
+{
+  "recordedDate": "2026-12-06",
+  "command": "npm audit --json",
+  "scope": "isolated copy using this profile",
+  "vulnerabilities": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "dependencies": {
+    "prod": 20,
+    "dev": 0,
+    "optional": 0,
+    "peer": 0,
+    "peerOptional": 0,
+    "total": 19
+  },
+  "packageLockSha256": "34e91d5d5dbf41c25ddec7f1f9b4c81ec6e3810255d8eda038ab572a86448714",
+  "limitations": [
+    "Registry advisory snapshot, not an audit of compiler or cryptographic code."
+  ]
+}
