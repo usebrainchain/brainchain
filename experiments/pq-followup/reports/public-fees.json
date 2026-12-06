@@ -1,0 +1,62 @@
+{
+  "version": "brainchain.pq-refund-fees.v1",
+  "recordedAt": "2026-12-06T02:04:07.892813+00:00",
+  "chainId": "274630",
+  "unit": "test ETH",
+  "cycleReportSha256": "938370141f176ff3756b6087689443be679a54cb1279551582d510da62e5aa16",
+  "transactions": [
+    {
+      "name": "refund-559",
+      "transactionHash": "0x78dd4a04eabc4d96122fa6db7039deb8d192b7318a9df3c4d944affbbb9378c4",
+      "blockNumber": "8377",
+      "blockHash": "0x4382461e366d02ca05a962d4f914eb627ded10ce567f8a4eadfdbae388282ca6",
+      "blockTimestamp": "1796522405",
+      "sender": "0x49106dbf75ea003ff3bad4225a252b43103f2aa6",
+      "to": "0x7a7cc5d35a642ccc268c7b263ff800bc7ebd52a4",
+      "initiatedByThisSession": false,
+      "gasUsed": "76412",
+      "effectiveGasPriceWei": "100000000",
+      "grossFeeWei": "7641200000000",
+      "status": 1
+    },
+    {
+      "name": "refund-560",
+      "transactionHash": "0x82583d2a1a1f38cfb4edd17adb76ebd240223d3ceb8a9963cd0995ec6c542908",
+      "blockNumber": "8378",
+      "blockHash": "0xaf6b1acb4c031630c3d0c83097cf475c4d94343d21c32b3ba35768f3d77f8b1d",
+      "blockTimestamp": "1796522406",
+      "sender": "0x49106dbf75ea003ff3bad4225a252b43103f2aa6",
+      "to": "0x7a7cc5d35a642ccc268c7b263ff800bc7ebd52a4",
+      "initiatedByThisSession": false,
+      "gasUsed": "59312",
+      "effectiveGasPriceWei": "100000000",
+      "grossFeeWei": "5931200000000",
+      "status": 1
+    },
+    {
+      "name": "withdraw-refunds",
+      "transactionHash": "0x448eed0cc9bfba2763a784527c970430ad48837130ad876ff8be0f29fc07e80e",
+      "blockNumber": "8385",
+      "blockHash": "0xf7d857011d088d8c55465e8109a7a8df721075f013a4a08fd5bab432f0061fde",
+      "blockTimestamp": "1796522550",
+      "sender": "0x8d4b5d7e287ddf83c440a19b2dd6037f58723660",
+      "to": "0x67e0bfafcff98700d93fd2607d438e02a7e2727c",
+      "initiatedByThisSession": true,
+      "gasUsed": "2480550",
+      "effectiveGasPriceWei": "100000000",
+      "grossFeeWei": "248055000000000",
+      "status": 1
+    }
+  ],
+  "totals": {
+    "observedGrossFeeWei": "261627400000000",
+    "refundGrossFeeWei": "13572400000000",
+    "withdrawalGrossFeeWei": "248055000000000"
+  },
+  "limitations": [
+    "Both refunds were already finalized when this session inspected the eligible state. This session reconciled them without unlocking a refund signer or broadcasting refunds.",
+    "Gross fees are receipt gasUsed multiplied by effectiveGasPrice; balance changes can also include network fee income and are not fee measurements.",
+    "GasUsed already includes the chain's reported data charge; no separate data-fee amount is added.",
+    "Canonical RPC receipts are observations, not finality proofs or production fee forecasts."
+  ]
+}

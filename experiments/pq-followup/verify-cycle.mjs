@@ -78,7 +78,7 @@ export async function verifyCycle(provider, deployment, exercise, envelope, tran
   assert.equal(verified.ownerPublicKeyHash, report.run.ownerPublicKeyHash);
   assert.equal(verified.ownerNonce, '4', 'Unexpected root activity after the refund withdrawal');
   const accountABI = new Interface(artifacts.account.abi);
-  const boardABI = new Interface((await readJson(new URL('out/TaskBoard.sol/TaskBoard.json', prototype))).abi);
+  const boardABI = new Interface(JSON.parse(await readFile(new URL('out/TaskBoard.sol/TaskBoard.json', prototype), 'utf8')).abi);
   const call = async (abi, to, method, args = [], tag = verified.blockTag) => abi.decodeFunctionResult(method,
     await provider.send('eth_call', [{ to, data: abi.encodeFunctionData(method, args) }, tag]));
   const canonicalReceipt = async hash => {

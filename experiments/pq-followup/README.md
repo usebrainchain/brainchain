@@ -2,17 +2,35 @@
 
 These tools settle only tasks 559 and 560 from the published ML-DSA-65 account experiment. They pin the original deployment and exercise through the exact public-export hashes, reconstruct the deployed account/verifier code and preserve the original recipient. They do not introduce a new account implementation.
 
-The tasks each hold 10 test tokens. They become eligible for an unfilled-task refund when the **chain timestamp exceeds 1796522384**: earliest 6 December 2026 at 01:59:45 UTC / 02:59:45 Copenhagen. Host time alone does not satisfy this condition. The original account is `0x67e0BFaFCFf98700D93FD2607d438E02A7e2727C` on chain 274630.
+## Public cycle completed
 
-Bootstrap the sibling `pq-agent` prototype before running these commands from this directory. Reads use the public RPC in its pinned deployment manifest; the CLI accepts no endpoint override.
+Both tasks were finalized by another sender after the chain deadline on 6 December 2026. Each returned 10 tUSDG to the original account. This session reconciled both canonical refunds and repeated the same empty journal using an address-only signer: no refund key was unlocked and no refund transaction was sent.
+
+The restored encrypted PQ root backup then authorized exactly 20 tUSDG to the original recipient, with root nonce 3. Simulation passed and withdrawal `0x448eed0cc9bfba2763a784527c970430ad48837130ad876ff8be0f29fc07e80e` mined at block 8385. Together with the original 80-token withdrawal, **all 100 funded test tokens have returned**. Both tasks are Refunded, account balance and allowance are zero, root nonce is 4, and the original grant remains revoked with nonce 2 and cumulative spending of 20 tokens. Refunds do not restore the spending allowance.
+
+- [Full cycle and public signed authorization](reports/public-cycle.json), SHA-256 `938370141f176ff3756b6087689443be679a54cb1279551582d510da62e5aa16`.
+- [Refund reconciliation](reports/public-refunds.json), with zero transactions from the reconciliation tool.
+- [Canonical fee observations](reports/public-fees.json): withdrawal gross fee 0.000248055 test ETH; the two other-sender refunds together cost 0.0000135724 test ETH. These are separate from the original exercise fees.
+
+[Independent verification from a fresh public-source copy](reports/public-cycle-independent.json) also passed. The first complete-cycle run exposed that the shared request reader's 512 KiB limit was too small for the compiled TaskBoard artifact. The verifier now reads that fixed local artifact directly, matching the finalizer; public request limits and all verification checks are unchanged. Six verifier tests and both complete public checks pass.
+
+Bootstrap the sibling `pq-agent` prototype before reproducing. Extract the public authorization and use a fresh output file:
 
 ```sh
 node --test inspect.test.mjs verify-cycle.test.mjs
-node inspect.mjs --out /tmp/pq-refund-inspection.json
-node finalize.mjs --out /tmp/pq-refund-dry-run.json
+node --input-type=module <<'JS'
+import { readFile, writeFile } from 'node:fs/promises';
+const cycle = JSON.parse(await readFile('reports/public-cycle.json', 'utf8'));
+await writeFile('/tmp/pq-refund-authorization.json', JSON.stringify(cycle.authorization), { flag: 'wx' });
+JS
+node verify-cycle.mjs --envelope /tmp/pq-refund-authorization.json \
+  --transaction 0x448eed0cc9bfba2763a784527c970430ad48837130ad876ff8be0f29fc07e80e \
+  --out /tmp/pq-refund-verified-again.json
 ```
 
-Each output must be a new file. Inspection reads the account, grant and tasks at a canonical block. Unexpected root activity, changed code, a task outside the unfilled/refunded states, or changed grant spending stops the workflow. The revoked grant must retain nonce 2 and spending of 20 tokens. The root remains at nonce 3 until the separate final withdrawal.
+The command uses the public RPC in the pinned manifest and reads no private keys. It requires the final state recorded above; later root activity or changed balances correctly stop verification. These are canonical RPC observations, not finality proofs or an external audit.
+
+The earlier inspector/finalizer is deliberately restricted to root nonce 3. It now stops on this settled account. The execution sequence below records the original workflow and is not an instruction to resend it.
 
 ## Local fork evidence
 

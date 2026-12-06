@@ -1,0 +1,290 @@
+{
+  "version": "brainchain.pq-refund-finalization.v1",
+  "recordedAt": "2026-12-06T02:01:34.372Z",
+  "result": "passed",
+  "environment": "public BrainChain testnet",
+  "relayer": "0x8D4b5d7E287ddf83C440a19b2DD6037F58723660",
+  "prototypeSource": {
+    "version": "brainchain.pq-source.v1",
+    "revision": "88c80b0ee4274983ddc32832bf466b94400a10c3",
+    "dirty": false,
+    "sha256": "239ac1fcc1da71e140da2a828ed3b641514640206387bf811b364c5ec9a7ded4",
+    "files": [
+      {
+        "path": "foundry.toml",
+        "sha256": "13b486c39040dab984ad55aaab3c0937f28a5f2250d4f9b885f18b2dadb66bec",
+        "bytes": 780
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "77aeb30652c0f6a17518db2136160249ab7eb6fb7e9eef4a0f378d798b0fa31d",
+        "bytes": 6185
+      },
+      {
+        "path": "package.json",
+        "sha256": "5573cd65a2c6f8fe97a118b9e6f0bb58d48d778a3a91a03983225019dbccfba9",
+        "bytes": 981
+      },
+      {
+        "path": "scripts/check-upstream.mjs",
+        "sha256": "cac1de80cb4add88b856115f296ccc754b514a38bcf4ab62984135630d1b9c82",
+        "bytes": 1795
+      },
+      {
+        "path": "scripts/deploy.mjs",
+        "sha256": "789b1525680ba10e9a6ca7ec7be3cb453d937c59bbf2252c37d29c3c31ed8cfb",
+        "bytes": 13692
+      },
+      {
+        "path": "scripts/exercise-testnet.mjs",
+        "sha256": "a0905583db94cbcc1f0e9970e69f8e707f641de37d26c849354d9e65ecf7b736",
+        "bytes": 3857
+      },
+      {
+        "path": "scripts/export-evidence.mjs",
+        "sha256": "ce4d9b7759e5c0e1902e6e54fbe84638e836d2495b75d546ec767120cc0509f9",
+        "bytes": 18567
+      },
+      {
+        "path": "scripts/input.mjs",
+        "sha256": "11c9b5717f1fe436b965027d3571aa2716969a11761b93ff31910c5b9c9aeaa3",
+        "bytes": 2294
+      },
+      {
+        "path": "scripts/intent.mjs",
+        "sha256": "0aba4faa540188c1539a7ca77e16eed18369d982e75fb0d7609168b1f8f1dfc6",
+        "bytes": 2166
+      },
+      {
+        "path": "scripts/key.mjs",
+        "sha256": "b71019884e094f67e64baf4c6bd269e12e5a34a48ddf2db13625e14a79ebbf31",
+        "bytes": 1196
+      },
+      {
+        "path": "scripts/preflight.mjs",
+        "sha256": "5fc9dd5fe6ba84cc1dd5cf6e2e634c01e7dd8407c739877a03fad6fd2003056e",
+        "bytes": 3216
+      },
+      {
+        "path": "scripts/rehearse.mjs",
+        "sha256": "354a3fe15356237aa5bdf9c3f0a3eb3d3f7fa0db87de367617c3b350654ab505",
+        "bytes": 21901
+      },
+      {
+        "path": "scripts/relay.mjs",
+        "sha256": "257a8a060206675a856b3ea4f66bcd5d4f3441ba5af8ea55e7dd2e4475fe9213",
+        "bytes": 4542
+      },
+      {
+        "path": "scripts/sign-receipt.mjs",
+        "sha256": "d65561b1f0ae47903a99bc7cbfc80353e4f59024fb7ad34da79fa157465b5ce4",
+        "bytes": 1089
+      },
+      {
+        "path": "scripts/verify-deployment.mjs",
+        "sha256": "154f7181e8283b736b3a3ec39f47ca7fab1ee054940daff0845c6e67bac05d47",
+        "bytes": 4036
+      },
+      {
+        "path": "scripts/verify-receipt.mjs",
+        "sha256": "4466fc42d7942f6cb782b187e7b4b0604b1cf4ed5832b20303095b2d37f4c434",
+        "bytes": 823
+      },
+      {
+        "path": "sdk/account-verification.mjs",
+        "sha256": "1d6a769af82ef4d292e3193072067ef6973fd3e5514d3d64e49e0f1607bd987b",
+        "bytes": 13919
+      },
+      {
+        "path": "sdk/deployment-journal.mjs",
+        "sha256": "ff11638b6dd8f7d76c1c633b001d047e81c4924edfd18e89bf6fc1359171512d",
+        "bytes": 25166
+      },
+      {
+        "path": "sdk/exercise.mjs",
+        "sha256": "a32c1e3fc3750ccb1fc77ef0b722602eefc5da550ee16b062034a8408d19b19d",
+        "bytes": 25735
+      },
+      {
+        "path": "sdk/intents.mjs",
+        "sha256": "c1ba3e8ac041a6df036c2a383163e04346ed9379caeb622b803cddc6e49910c6",
+        "bytes": 3170
+      },
+      {
+        "path": "sdk/keystore.mjs",
+        "sha256": "7db0b257fc330d0e4b6f759309eea08dcb5535da9ac3b255c72d916e003b8e95",
+        "bytes": 6733
+      },
+      {
+        "path": "sdk/preflight.mjs",
+        "sha256": "7a047f7de060df7cf6c971c9164024e97b77a144fa06e5bf3ab8615dee6f4878",
+        "bytes": 8641
+      },
+      {
+        "path": "sdk/provenance.mjs",
+        "sha256": "eb6a89650f828ed2b265cac81c57ccb1e163635a7842bc753856930ab30d0790",
+        "bytes": 3016
+      },
+      {
+        "path": "sdk/receipts.mjs",
+        "sha256": "5e7189bf3360f3758c4b7288c0aa4224a450cb7dcd8cfec9920865b81995d4b6",
+        "bytes": 3282
+      },
+      {
+        "path": "sdk/relay.mjs",
+        "sha256": "7fe695534bb1ba1ad1a20f29d78f685d0e43dd15a773bb4f6eb1a7b9c0fd872e",
+        "bytes": 2456
+      },
+      {
+        "path": "sdk/relayer.mjs",
+        "sha256": "30624d3d6819e4ce42760188e40ca44c55873fe30b6f5ed5b85b74f98784c529",
+        "bytes": 2350
+      },
+      {
+        "path": "sdk/requests.mjs",
+        "sha256": "f14d7c343c7f5d3c92cf907c8289e88592cd9ffba39f4e8f4404a0df9704c3ae",
+        "bytes": 8989
+      },
+      {
+        "path": "sdk/signer.mjs",
+        "sha256": "b958d655735b7f4f2580e8b108ca0511d6e66d2c52779d3b6c2128740f779c8c",
+        "bytes": 1770
+      },
+      {
+        "path": "src/PQAgentAccount.sol",
+        "sha256": "2c59eabdde55737f2812fbeabe82acd88691e90124095858f19bc650b4985b88",
+        "bytes": 9703
+      },
+      {
+        "path": "src/PQVerifier.sol",
+        "sha256": "8291d0020a82b18f4ba829b9c46d05ab0e967b38cd62fc9967860b7b053da8d1",
+        "bytes": 235
+      }
+    ]
+  },
+  "toolHashes": {
+    "inspect.mjs": "0bb762453a1f076c643f102ac7b997b0d73c490699f0649fba909e389a05297d",
+    "finalize.mjs": "788a4fa89b23a853dca4f120b656a8a4afd9ecec2b5d83f369dcba1594ec675c"
+  },
+  "limits": {
+    "maxGasLimit": "500000",
+    "maxFeePerGas": "1000000000",
+    "maxTotalCost": "500000000000000"
+  },
+  "transactions": [],
+  "refunds": [
+    {
+      "taskId": "559",
+      "amount": "10000000",
+      "poster": "0x67e0BFaFCFf98700D93FD2607d438E02A7e2727C",
+      "transactionHash": "0x78dd4a04eabc4d96122fa6db7039deb8d192b7318a9df3c4d944affbbb9378c4",
+      "blockNumber": "8377",
+      "blockHash": "0x4382461e366d02ca05a962d4f914eb627ded10ce567f8a4eadfdbae388282ca6",
+      "gasUsed": "76412",
+      "reason": "NotHired"
+    },
+    {
+      "taskId": "560",
+      "amount": "10000000",
+      "poster": "0x67e0BFaFCFf98700D93FD2607d438E02A7e2727C",
+      "transactionHash": "0x82583d2a1a1f38cfb4edd17adb76ebd240223d3ceb8a9963cd0995ec6c542908",
+      "blockNumber": "8378",
+      "blockHash": "0xaf6b1acb4c031630c3d0c83097cf475c4d94343d21c32b3ba35768f3d77f8b1d",
+      "gasUsed": "59312",
+      "reason": "NotHired"
+    }
+  ],
+  "state": {
+    "context": {
+      "chainId": "274630",
+      "account": "0x67e0BFaFCFf98700D93FD2607d438E02A7e2727C",
+      "board": "0x7A7cC5D35A642CCc268C7B263fF800bc7eBD52A4",
+      "token": "0xC4ec72794bF3Ce9ba1DE4B38085464c2eb0cDCf2"
+    },
+    "block": {
+      "number": "8382",
+      "hash": "0x3488ae8cec0fc0591bf7a11296c432b29b2a176b2ff223c4caa2cb09d13abc4e",
+      "timestamp": "1796522474"
+    },
+    "codeHashes": {
+      "helper": "0x4afb4435879cdf8e50474c7aab2bc3a679caed432550ad6dba64f509309a817b",
+      "verifier": "0xed30364a3455837347a450ee74df294cdbd3a2316622315fbb35a51b9839af62",
+      "account": "0xa8c6c4b8d5d021e05b6f37e91d34c1901c60b70392145aff8da7b8bc2bbdad8c",
+      "board": "0xe2f68f1f91bc5932997a05d92ffe42eee5a4d657a4245303901e892703380580",
+      "token": "0x085a09654a7ff2ea410a62fff9309557c953bf29a0ccaa12b5ef4b830e33c226"
+    },
+    "ownerKeyHash": "0xb9b53bb7ebbaf28db79d416a4acb7d4d57dab7cdd2eb2be72fe9566438d648b9",
+    "ownerNonce": "3",
+    "accountBalance": "20000000",
+    "allowance": "0",
+    "delegation": {
+      "revoked": true,
+      "nonce": "2",
+      "spent": "20000000"
+    },
+    "tasks": [
+      {
+        "taskId": "559",
+        "poster": "0x67e0BFaFCFf98700D93FD2607d438E02A7e2727C",
+        "bounty": "10000000",
+        "deadline": "1796522384",
+        "briefHash": "0xf617e2f6e79001a6ae139a05323f5f55b3142ae76b229bf5c885977215b97428",
+        "status": "7",
+        "delegationId": "0x1a0ca26d9a181446cb706e5d850249157093585fbfbbcb3351f0349e1c56b797"
+      },
+      {
+        "taskId": "560",
+        "poster": "0x67e0BFaFCFf98700D93FD2607d438E02A7e2727C",
+        "bounty": "10000000",
+        "deadline": "1796522384",
+        "briefHash": "0x87bbce8a41ad7f79c6b5a926f5579ce6e5d9871bb966526910c89c0ff1c1dfa1",
+        "status": "7",
+        "delegationId": "0x1a0ca26d9a181446cb706e5d850249157093585fbfbbcb3351f0349e1c56b797"
+      }
+    ]
+  },
+  "withdrawal": {
+    "phase": "ready-to-withdraw",
+    "pendingTasks": [],
+    "refundableAmount": "20000000",
+    "earliestChainTimestamp": "1796522385",
+    "hostTimePastDeadline": true,
+    "recipient": "0x8D4b5d7E287ddf83C440a19b2DD6037F58723660",
+    "keysUnlocked": false,
+    "transactionsSent": false,
+    "request": {
+      "version": "brainchain.account-intent.v1",
+      "suite": "ML-DSA-65",
+      "context": {
+        "chainId": "274630",
+        "account": "0x67e0BFaFCFf98700D93FD2607d438E02A7e2727C",
+        "board": "0x7A7cC5D35A642CCc268C7B263fF800bc7eBD52A4",
+        "token": "0xC4ec72794bF3Ce9ba1DE4B38085464c2eb0cDCf2"
+      },
+      "action": "withdraw",
+      "parameters": {
+        "to": "0x8D4b5d7E287ddf83C440a19b2DD6037F58723660",
+        "amount": "20000000",
+        "nonce": "3",
+        "expiry": "1796526093"
+      }
+    },
+    "trusted": {
+      "version": "brainchain.account-context.v1",
+      "suite": "ML-DSA-65",
+      "chainId": "274630",
+      "account": "0x67e0BFaFCFf98700D93FD2607d438E02A7e2727C",
+      "board": "0x7A7cC5D35A642CCc268C7B263fF800bc7eBD52A4",
+      "token": "0xC4ec72794bF3Ce9ba1DE4B38085464c2eb0cDCf2",
+      "ownerKeyHash": "0xb9b53bb7ebbaf28db79d416a4acb7d4d57dab7cdd2eb2be72fe9566438d648b9"
+    },
+    "digest": "0x338f65cead6966976218dec85c2fd08f995e70b1cb91a3337dbea77772e4ea90",
+    "remainingAccountBalance": "0"
+  },
+  "limitations": [
+    "Permissionless TaskBoard timeout refunds only. No PQ root was unlocked and no withdrawal was signed or broadcast by this tool.",
+    "Refunded tokens remain in the original account until a separately reviewed root withdrawal. Cumulative grant spending remains charged and the grant remains revoked.",
+    "Other actors may finalize first; confirmed refunds are reconciled from canonical receipts and token events. A race after signing stops for journal reconciliation.",
+    "RPC evidence is not finality or an independent security audit. Resume this phase with the same source and journal before any later root action."
+  ]
+}
