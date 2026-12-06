@@ -54,6 +54,21 @@ The first vector run downloads exact public files into `.cache/nist-slh-dsa`; th
 
 The [interoperability report](reports/interop.json) covers Noble-generated benchmark fixtures and fresh OpenSSL-generated keys for both SLH suites. Both implementations verify both origins and reject changed messages, contexts and signatures: 16 cases and 32 matching verdicts. Native private keys exist only in a temporary directory with restricted permissions and are removed after the run. The report retains public evidence only. Both directions use Pure signatures with the explicit evaluation context; no prehash API is substituted.
 
+## Official key generation and signing
+
+[check-keygen-signing.mjs](check-keygen-signing.mjs) extends the same pinned NIST ACVP corpus to 20 key-generation cases and 28 external/Pure signature-generation cases across SHA2-192s and SHAKE-192s. Noble and OpenSSL exactly reproduce every supplied public/private key and signature. Signing includes 14 deterministic and 14 hedged cases with supplied test randomness; 56 cross-verification verdicts also agree. The [retained report](reports/keygen-signing.json) contains public outcomes and source hashes, not key bytes.
+
+```sh
+node check-keygen-signing.mjs --openssl /path/to/openssl --out reports/new-keygen-signing.json
+node check-keygen-signing.mjs --openssl /path/to/openssl --offline --out reports/new-keygen-signing-offline.json
+```
+
+The recorded run used OpenSSL 3.6.3. The tool checks the required seed and test-entropy capabilities; an older implementation may verify signatures yet lack these test-generation controls. Four exact input files are checked by byte length, SHA-256, Git blob ID and selected group/case counts. The ignored cache contains official public test seeds and private-key fixtures. These must never be treated as operational keys. Native temporary key files are restricted and removed after execution.
+
+The test-entropy option is for these fixtures only. This experiment does not test production entropy, randomized-signing distributions, internal/prehash interfaces, every parameter set, or FIPS-module certification. The benchmark package and frozen agent source remain unchanged.
+
+The separate [onchain primitive probe](../pq-primitives/README.md) checks the SHA-512 and SHAKE256 building blocks required by these candidates. It is not a full SLH-DSA verifier.
+
 ## Local ML-DSA resource measurements
 
 [mldsa-resources.mjs](mldsa-resources.mjs) measures the frozen account and real verifier on an ephemeral loopback Anvil chain. Install the prototype's pinned dependencies and Foundry first. It accepts a local Anvil executable and a fresh output path; it accepts no endpoint, public-chain or operator-key input.

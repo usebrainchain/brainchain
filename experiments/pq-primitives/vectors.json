@@ -1,0 +1,350 @@
+{
+  "version": 1,
+  "origin": "NIST CAVP byte-oriented sample hash vectors",
+  "archives": [
+    {
+      "algorithm": "sha512",
+      "url": "https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/shs/shabytetestvectors.zip",
+      "bytes": 4909729,
+      "sha256": "929ef80b7b3418aca026643f6f248815913b60e01741a44bba9e118067f4c9b8"
+    },
+    {
+      "algorithm": "shake256",
+      "url": "https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/sha3/shakebytetestvectors.zip",
+      "bytes": 2116268,
+      "sha256": "debfebc3157b3ceea002b84ca38476420389a3bf7e97dc5f53ea4689a16de4c7"
+    }
+  ],
+  "files": [
+    {
+      "algorithm": "sha512",
+      "name": "shabytetestvectors/SHA512ShortMsg.rsp",
+      "bytes": 36800,
+      "sha256": "e53a36c03609e5a3e3cc4b6e117a499db7864c23ec825c6cec99503a45f40764"
+    },
+    {
+      "algorithm": "sha512",
+      "name": "shabytetestvectors/SHA512LongMsg.rsp",
+      "bytes": 1687845,
+      "sha256": "b1f3f05d5c209777954d49521d7ea1349447c36a0c52849e044bc397a27dd410"
+    },
+    {
+      "algorithm": "shake256",
+      "name": "SHAKE256ShortMsg.rsp",
+      "bytes": 100843,
+      "sha256": "a21dd9180a0f0139fa8d4056919f8194ddaca2f36dc5aafa70723682099d64f5"
+    },
+    {
+      "algorithm": "shake256",
+      "name": "SHAKE256LongMsg.rsp",
+      "bytes": 1420945,
+      "sha256": "f7881838fa013853993bf7e0814de0ab53ee93a4dbc2b7bce5bed7cc81e6985f"
+    },
+    {
+      "algorithm": "shake256",
+      "name": "SHAKE256VariableOut.rsp",
+      "bytes": 458545,
+      "sha256": "90fb72336900b22284477b76d0868fc2822ae42a114079c6c8a7fbda12eb52ca"
+    }
+  ],
+  "cases": [
+    {
+      "name": "nist-SHA512ShortMsg-0",
+      "algorithm": "sha512",
+      "source": "shabytetestvectors/SHA512ShortMsg.rsp",
+      "selector": {
+        "Len": 0
+      },
+      "inputHex": "",
+      "outputHex": "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e",
+      "outputBytes": 64
+    },
+    {
+      "name": "nist-SHA512ShortMsg-8",
+      "algorithm": "sha512",
+      "source": "shabytetestvectors/SHA512ShortMsg.rsp",
+      "selector": {
+        "Len": 8
+      },
+      "inputHex": "21",
+      "outputHex": "3831a6a6155e509dee59a7f451eb35324d8f8f2df6e3708894740f98fdee23889f4de5adb0c5010dfb555cda77c8ab5dc902094c52de3278f35a75ebc25f093a",
+      "outputBytes": 64
+    },
+    {
+      "name": "nist-SHA512ShortMsg-256",
+      "algorithm": "sha512",
+      "source": "shabytetestvectors/SHA512ShortMsg.rsp",
+      "selector": {
+        "Len": 256
+      },
+      "inputHex": "8ccb08d2a1a282aa8cc99902ecaf0f67a9f21cffe28005cb27fcf129e963f99d",
+      "outputHex": "4551def2f9127386eea8d4dae1ea8d8e49b2add0509f27ccbce7d9e950ac7db01d5bca579c271b9f2d806730d88f58252fd0c2587851c3ac8a0e72b4e1dc0da6",
+      "outputBytes": 64
+    },
+    {
+      "name": "nist-SHA512ShortMsg-512",
+      "algorithm": "sha512",
+      "source": "shabytetestvectors/SHA512ShortMsg.rsp",
+      "selector": {
+        "Len": 512
+      },
+      "inputHex": "c1ca70ae1279ba0b918157558b4920d6b7fba8a06be515170f202fafd36fb7f79d69fad745dba6150568db1e2b728504113eeac34f527fc82f2200b462ecbf5d",
+      "outputHex": "046e46623912b3932b8d662ab42583423843206301b58bf20ab6d76fd47f1cbbcf421df536ecd7e56db5354e7e0f98822d2129c197f6f0f222b8ec5231f3967d",
+      "outputBytes": 64
+    },
+    {
+      "name": "nist-SHA512ShortMsg-888",
+      "algorithm": "sha512",
+      "source": "shabytetestvectors/SHA512ShortMsg.rsp",
+      "selector": {
+        "Len": 888
+      },
+      "inputHex": "324533e685f1852e358eea8ea8b81c288b3f3beb1f2bc2b8d3fdbac318382e3d7120de30c9c237aa0a34831deb1e5e060a7969cd3a9742ec1e64b354f7eb290cba1c681c66cc7ea994fdf5614f604d1a2718aab581c1c94931b1387e4b7dc73635bf3a7301174075fa70a9227d85d3",
+      "outputHex": "3b26c5170729d0814153becb95f1b65cd42f9a6d0649d914e4f69d938b5e9dc041cd0f5c8da0b484d7c7bc7b1bdefb08fe8b1bfedc81109345bc9e9a399feedf",
+      "outputBytes": 64
+    },
+    {
+      "name": "nist-SHA512ShortMsg-896",
+      "algorithm": "sha512",
+      "source": "shabytetestvectors/SHA512ShortMsg.rsp",
+      "selector": {
+        "Len": 896
+      },
+      "inputHex": "518985977ee21d2bf622a20567124fcbf11c72df805365835ab3c041f4a9cd8a0ad63c9dee1018aa21a9fa3720f47dc48006f1aa3dba544950f87e627f369bc2793ede21223274492cceb77be7eea50e5a509059929a16d33a9f54796cde5770c74bd3ecc25318503f1a41976407aff2",
+      "outputHex": "c00926a374cde55b8fbd77f50da1363da19744d3f464e07ce31794c5a61b6f9c85689fa1cfe136553527fd876be91673c2cac2dd157b2defea360851b6d92cf4",
+      "outputBytes": 64
+    },
+    {
+      "name": "nist-SHA512ShortMsg-1016",
+      "algorithm": "sha512",
+      "source": "shabytetestvectors/SHA512ShortMsg.rsp",
+      "selector": {
+        "Len": 1016
+      },
+      "inputHex": "c13e6ca3abb893aa5f82c4a8ef754460628af6b75af02168f45b72f8f09e45ed127c203bc7bb80ff0c7bd96f8cc6d8110868eb2cfc01037d8058992a6cf2effcbfe498c842e53a2e68a793867968ba18efc4a78b21cdf6a11e5de821dcabab14921ddb33625d48a13baffad6fe8272dbdf4433bd0f7b813c981269c388f001",
+      "outputHex": "6e56f77f6883d0bd4face8b8d557f144661989f66d51b1fe4b8fc7124d66d9d20218616fea1bcf86c08d63bf8f2f21845a3e519083b937e70aa7c358310b5a7c",
+      "outputBytes": 64
+    },
+    {
+      "name": "nist-SHA512ShortMsg-1024",
+      "algorithm": "sha512",
+      "source": "shabytetestvectors/SHA512ShortMsg.rsp",
+      "selector": {
+        "Len": 1024
+      },
+      "inputHex": "fd2203e467574e834ab07c9097ae164532f24be1eb5d88f1af7748ceff0d2c67a21f4e4097f9d3bb4e9fbf97186e0db6db0100230a52b453d421f8ab9c9a6043aa3295ea20d2f06a2f37470d8a99075f1b8a8336f6228cf08b5942fc1fb4299c7d2480e8e82bce175540bdfad7752bc95b577f229515394f3ae5cec870a4b2f8",
+      "outputHex": "a21b1077d52b27ac545af63b32746c6e3c51cb0cb9f281eb9f3580a6d4996d5c9917d2a6e484627a9d5a06fa1b25327a9d710e027387fc3e07d7c4d14c6086cc",
+      "outputBytes": 64
+    },
+    {
+      "name": "nist-SHA512LongMsg-1816",
+      "algorithm": "sha512",
+      "source": "shabytetestvectors/SHA512LongMsg.rsp",
+      "selector": {
+        "Len": 1816
+      },
+      "inputHex": "4f05600950664d5190a2ebc29c9edb89c20079a4d3e6bc3b27d75e34e2fa3d02768502bd69790078598d5fcf3d6779bfed1284bbe5ad72fb456015181d9587d6e864c940564eaafb4f2fead4346ea09b6877d9340f6b82eb1515880872213da3ad88feba9f4f13817a71d6f90a1a17c43a15c038d988b5b29edffe2d6a062813cedbe852cde302b3e33b696846d2a8e36bd680efcc6cd3f9e9a4c1ae8cac10cc5244d131677140399176ed46700019a004a163806f7fa467fc4e17b4617bbd7641aaff7ff56396ba8c08a8be100b33a20b5daf134a2aefa5e1c3496770dcf6baa4f7bb",
+      "outputHex": "a9db490c708cc72548d78635aa7da79bb253f945d710e5cb677a474efc7c65a2aab45bc7ca1113c8ce0f3c32e1399de9c459535e8816521ab714b2a6cd200525",
+      "outputBytes": 64
+    },
+    {
+      "name": "nist-SHAKE256ShortMsg-0",
+      "algorithm": "shake256",
+      "source": "SHAKE256ShortMsg.rsp",
+      "selector": {
+        "Len": 0
+      },
+      "inputHex": "",
+      "outputHex": "46b9dd2b0ba88d13233b3feb743eeb243fcd52ea62b81b82b50c27646ed5762f",
+      "outputBytes": 32
+    },
+    {
+      "name": "nist-SHAKE256ShortMsg-8",
+      "algorithm": "shake256",
+      "source": "SHAKE256ShortMsg.rsp",
+      "selector": {
+        "Len": 8
+      },
+      "inputHex": "0f",
+      "outputHex": "aabb07488ff9edd05d6a603b7791b60a16d45093608f1badc0c9cc9a9154f215",
+      "outputBytes": 32
+    },
+    {
+      "name": "nist-SHAKE256ShortMsg-256",
+      "algorithm": "shake256",
+      "source": "SHAKE256ShortMsg.rsp",
+      "selector": {
+        "Len": 256
+      },
+      "inputHex": "ef896cdcb363a6159178a1bb1c993946c50402095cdaea4fd4d419aa47321c88",
+      "outputHex": "7abba4e8b8dd766bbabe98f8f169cb6208674de19a51d73c92b7dc04a4b5ee3d",
+      "outputBytes": 32
+    },
+    {
+      "name": "nist-SHAKE256ShortMsg-512",
+      "algorithm": "shake256",
+      "source": "SHAKE256ShortMsg.rsp",
+      "selector": {
+        "Len": 512
+      },
+      "inputHex": "47c7ee751edd20c2cb566df1403463a3a8c0b21f401698f468e39ce0fa6e7ff1dad570eace997fe8905d544522eb21bd6278d5cfde299366e9d662b9ef0d2670",
+      "outputHex": "701bfdc149b2c347220b8ee2b64ff6b3fac3cb0d7c0286f3f476428973e5a40b",
+      "outputBytes": 32
+    },
+    {
+      "name": "nist-SHAKE256ShortMsg-1024",
+      "algorithm": "shake256",
+      "source": "SHAKE256ShortMsg.rsp",
+      "selector": {
+        "Len": 1024
+      },
+      "inputHex": "a1081e6994e1ba5f966f958158ee0a8c369b73466918f7077e11a3790620bc9c90ee540dd49c1c87316179aa5a74dafb4c2c482d83653f9f6d27bc251f82970b47bc135761afb44f2e6c503b6224696c9d49ba7d9df010d9b27a5b7d72730500adba82d0a4e229be75d942bddac760e61339f1c0217f13bf3552a90a68bbae81",
+      "outputHex": "8e9a891592447c3461ea0a2373caeeaac8b9e5a981d7742f692779379964eb1e",
+      "outputBytes": 32
+    },
+    {
+      "name": "nist-SHAKE256ShortMsg-1080",
+      "algorithm": "shake256",
+      "source": "SHAKE256ShortMsg.rsp",
+      "selector": {
+        "Len": 1080
+      },
+      "inputHex": "362f1eb00b37a9613b1ae82b90452579d42f8b1f9ede95f86badc6cdf04c9b79af08be4bc94d7cac136979026b92a2d44d2b642ea1431b47d75fce61367919f171486a007cc271d19de0d1c4c6a11c7a2251fe3aee0bb8938a7dd043d0eb0758a4768c95cc9f6f1703075839487879b47c29c10b2c3e5326ac8f363c65aa4ef76f1b8bd363eb60",
+      "outputHex": "c6ce60c1852ea780ed845aac4ca6a30e09f5c0064c9675865178717cfeb1dc97",
+      "outputBytes": 32
+    },
+    {
+      "name": "nist-SHAKE256ShortMsg-1088",
+      "algorithm": "shake256",
+      "source": "SHAKE256ShortMsg.rsp",
+      "selector": {
+        "Len": 1088
+      },
+      "inputHex": "d8f12b97f81d47aebbfb7314ff04172cf2be71c3778e238bcccdeecb691fbd542b00e5b7b1a0abb507f107f781fea700ea7e375fdea9e029754a0ea62216774bda3c59e8783d022360fe9625621c0d93e27f7bc03632942150716f019d048a752ccc0f93139c55df0f4aaa066a0550cf22e8c54e47d0475ba56b9842a392ffbc6bd98f1e4b64abd1",
+      "outputHex": "e2e1c432dd07c2ee89a78f31211c92eeb5306c4fa4db93c4e5cd43080d6079e4",
+      "outputBytes": 32
+    },
+    {
+      "name": "nist-SHAKE256ShortMsg-1096",
+      "algorithm": "shake256",
+      "source": "SHAKE256ShortMsg.rsp",
+      "selector": {
+        "Len": 1096
+      },
+      "inputHex": "a10d05d7e51e75dc150f640ec4722837220b86df2a3580ca1c826ec22ea250977e8663634cc4f212663e6f22e3ffc2a81465e194b885a1356fcbcc0072e1738d80d285e21c70a1f4f5f3296ba6e298a69f3715ff63be4850f5be6cb68cdba5948e3b94dbbce82989aa75b97073e55139aac849a894a71c2294a2776ce6588fb59007b8d796f434da6e",
+      "outputHex": "02f17bf86dc7b7f9c3fb96e4b3a10ca574cd0f8dedda50f3dda8008ce9e8fec9",
+      "outputBytes": 32
+    },
+    {
+      "name": "nist-SHAKE256ShortMsg-2048",
+      "algorithm": "shake256",
+      "source": "SHAKE256ShortMsg.rsp",
+      "selector": {
+        "Len": 2048
+      },
+      "inputHex": "f711af48970a7fe6cd745c3b48d30c049ff4769d932307ce959f54e7884b010fc7a6e1d96afd5e18c5e01cf532d2d93e114498010cc5fe5aa073fc89d8b5ae475c2c835babe69f68a5d57d094c80d91fcbf9cd6ab80f3a5796c469199e02f2fbbf89ddf5e32c087d743dc89f1e46d350d7f95e001d6a826e7f7ce4c05f9995d3f6a737d0993762003aff46e1318a91793d2e93eac53f9f476482b5a6a5e45f760b6cd913556f7498ff033cf50cb5d941037fb35138f45a894cbe24f2f74a188d05c20ae79f3c08eecc31f5033830745033d3085cfcf379dc401879cdde3387bfed9014740006e4a9a871b8343b622a4fd414d8349ba2c4ea4778fb5ee10775b5",
+      "outputHex": "dbabd362969f62f059659ad42dc2ccf67a36b87ec29bc41ea18ffca1ff9e09b1",
+      "outputBytes": 32
+    },
+    {
+      "name": "nist-SHAKE256LongMsg-2184",
+      "algorithm": "shake256",
+      "source": "SHAKE256LongMsg.rsp",
+      "selector": {
+        "Len": 2184
+      },
+      "inputHex": "dc5a100fa16df1583c79722a0d72833d3bf22c109b8889dbd35213c6bfce205813edae3242695cfd9f59b9a1c203c1b72ef1a5423147cb990b5316a85266675894e2644c3f9578cebe451a09e58c53788fe77a9e850943f8a275f830354b0593a762bac55e984db3e0661eca3cb83f67a6fb348e6177f7dee2df40c4322602f094953905681be3954fe44c4c902c8f6bba565a788b38f13411ba76ce0f9f6756a2a2687424c5435a51e62df7a8934b6e141f74c6ccf539e3782d22b5955d3baf1ab2cf7b5c3f74ec2f9447344e937957fd7f0bdfec56d5d25f61cde18c0986e244ecf780d6307e313117256948d4230ebb9ea62bb302cfe80d7dfebabc4a51d7687967ed5b416a139e974c005fff507a96",
+      "outputHex": "2bac5716803a9cda8f9e84365ab0a681327b5ba34fdedfb1c12e6e807f45284b",
+      "outputBytes": 32
+    },
+    {
+      "name": "nist-SHAKE256VariableOut-0",
+      "algorithm": "shake256",
+      "source": "SHAKE256VariableOut.rsp",
+      "selector": {
+        "COUNT": 0
+      },
+      "inputHex": "c61a9188812ae73994bc0d6d4021e31bf124dc72669749111232da7ac29e61c4",
+      "outputHex": "23ce",
+      "outputBytes": 2
+    },
+    {
+      "name": "nist-SHAKE256VariableOut-110",
+      "algorithm": "shake256",
+      "source": "SHAKE256VariableOut.rsp",
+      "selector": {
+        "COUNT": 110
+      },
+      "inputHex": "dc886df3f69c49513de3627e9481db5871e8ee88eb9f99611541930a8bc885e0",
+      "outputHex": "00648afbc5e651649db1fd82936b00dbbc122fb4c877860d",
+      "outputBytes": 24
+    },
+    {
+      "name": "nist-SHAKE256VariableOut-185",
+      "algorithm": "shake256",
+      "source": "SHAKE256VariableOut.rsp",
+      "selector": {
+        "COUNT": 185
+      },
+      "inputHex": "8d8001e2c096f1b88e7c9224a086efd4797fbf74a8033a2d422a2b6b8f6747e4",
+      "outputHex": "2e975f6a8a14f0704d51b13667d8195c219f71e6345696c49fa4b9d08e9225d3d39393425152c9",
+      "outputBytes": 39
+    },
+    {
+      "name": "nist-SHAKE256VariableOut-310",
+      "algorithm": "shake256",
+      "source": "SHAKE256VariableOut.rsp",
+      "selector": {
+        "COUNT": 310
+      },
+      "inputHex": "dc886df3f69c49513de3627e9481db5871e8ee88eb9f99611541930a8bc885e0",
+      "outputHex": "00648afbc5e651649db1fd82936b00dbbc122fb4c877860d385c4950d56de7e096d613d7a3f27ed8f26334b0ccc1407b41dccb23dfaa529818d1125cd5348092",
+      "outputBytes": 64
+    },
+    {
+      "name": "nist-SHAKE256VariableOut-670",
+      "algorithm": "shake256",
+      "source": "SHAKE256VariableOut.rsp",
+      "selector": {
+        "COUNT": 670
+      },
+      "inputHex": "dc886df3f69c49513de3627e9481db5871e8ee88eb9f99611541930a8bc885e0",
+      "outputHex": "00648afbc5e651649db1fd82936b00dbbc122fb4c877860d385c4950d56de7e096d613d7a3f27ed8f26334b0ccc1407b41dccb23dfaa529818d1125cd5348092524366b85fabb97c6cd1e6066f459bcc566da87ec9b7ba36792d118ac39a4ccef6192bbf3a54af18e57b0c146101f6aeaa822bc4b4c9708b09f0b3bab41bcce964d999d1107bd7c2",
+      "outputBytes": 136
+    },
+    {
+      "name": "nist-SHAKE256VariableOut-675",
+      "algorithm": "shake256",
+      "source": "SHAKE256VariableOut.rsp",
+      "selector": {
+        "COUNT": 675
+      },
+      "inputHex": "8d8001e2c096f1b88e7c9224a086efd4797fbf74a8033a2d422a2b6b8f6747e4",
+      "outputHex": "2e975f6a8a14f0704d51b13667d8195c219f71e6345696c49fa4b9d08e9225d3d39393425152c97e71dd24601c11abcfa0f12f53c680bd3ae757b8134a9c10d429615869217fdd5885c4db174985703a6d6de94a667eac3023443a8337ae1bc601b76d7d38ec3c34463105f0d3949d78e562a039e4469548b609395de5a4fd43c46ca9fd6ee29ada5e",
+      "outputBytes": 137
+    },
+    {
+      "name": "nist-SHAKE256VariableOut-990",
+      "algorithm": "shake256",
+      "source": "SHAKE256VariableOut.rsp",
+      "selector": {
+        "COUNT": 990
+      },
+      "inputHex": "dc886df3f69c49513de3627e9481db5871e8ee88eb9f99611541930a8bc885e0",
+      "outputHex": "00648afbc5e651649db1fd82936b00dbbc122fb4c877860d385c4950d56de7e096d613d7a3f27ed8f26334b0ccc1407b41dccb23dfaa529818d1125cd5348092524366b85fabb97c6cd1e6066f459bcc566da87ec9b7ba36792d118ac39a4ccef6192bbf3a54af18e57b0c146101f6aeaa822bc4b4c9708b09f0b3bab41bcce964d999d1107bd7c27af989ebe1e104a35478df362ec4c9628f5ea29cc1164b92960d42068a59b1ddcb8875722ed59df36ea654d97b6bf39e5075121ec93f8a8ea6ee5d923997ae8a",
+      "outputBytes": 200
+    },
+    {
+      "name": "nist-SHAKE256VariableOut-1240",
+      "algorithm": "shake256",
+      "source": "SHAKE256VariableOut.rsp",
+      "selector": {
+        "COUNT": 1240
+      },
+      "inputHex": "dc886df3f69c49513de3627e9481db5871e8ee88eb9f99611541930a8bc885e0",
+      "outputHex": "00648afbc5e651649db1fd82936b00dbbc122fb4c877860d385c4950d56de7e096d613d7a3f27ed8f26334b0ccc1407b41dccb23dfaa529818d1125cd5348092524366b85fabb97c6cd1e6066f459bcc566da87ec9b7ba36792d118ac39a4ccef6192bbf3a54af18e57b0c146101f6aeaa822bc4b4c9708b09f0b3bab41bcce964d999d1107bd7c27af989ebe1e104a35478df362ec4c9628f5ea29cc1164b92960d42068a59b1ddcb8875722ed59df36ea654d97b6bf39e5075121ec93f8a8ea6ee5d923997ae8a9d4c315a3d074e3ff83dfa26490f0f5b00a3cc3f110f0f761eaac885a3d1eee302014191733bf77b4d58cca49258897d6460",
+      "outputBytes": 250
+    }
+  ],
+  "limitations": "Selected public known-answer cases; this does not constitute CAVP validation."
+}

@@ -4,11 +4,11 @@
 
 [pq-agent](pq-agent/) contains the standalone source and selected public evidence for the 6 December 2026 BrainChain testnet exercise. ML-DSA-65 root authorization granted a session key capped posting authority; the exercise posted tasks 559 and 560, verified a signed worker receipt, revoked the grant, and withdrew the unspent test tokens. The existing core contracts and deployed mainnet contracts are unchanged.
 
-Use [REPRODUCE.md](pq-agent/REPRODUCE.md) for the public bundle instructions. The snapshot README also describes its original operations-repository layout. Copy both sibling directories outside this checkout before bootstrapping: the local resource study imports the frozen account source, and bootstrap creates a local Git snapshot and downloads dependencies.
+Use [REPRODUCE.md](pq-agent/REPRODUCE.md) for the public bundle instructions. The snapshot README also describes its original operations-repository layout. Copy the sibling directories outside this checkout before bootstrapping: the follow-up studies import the frozen account source, and bootstrap creates a local Git snapshot and downloads dependencies.
 
 ```sh
 export_dir=$(mktemp -d "${TMPDIR:-/tmp}/brainchain-pq-evidence.XXXXXX")
-cp -R experiments/pq-agent experiments/pq-evaluation "$export_dir/"
+cp -R experiments/pq-agent experiments/pq-evaluation experiments/pq-migration experiments/pq-followup experiments/pq-primitives "$export_dir/"
 cd "$export_dir/pq-agent"
 node bootstrap.mjs
 npm ci
@@ -28,10 +28,22 @@ The commands verify the published receipt before rehearsal writes its own local 
 
 ## Signature evaluation
 
-[pq-evaluation](pq-evaluation/) adds a local ML-DSA-65 / SLH-DSA-192s comparison, 28 official NIST sample checks against two implementations, 32 cross-implementation verdicts, and 34 local ML-DSA gas observations. Its reports bind the measured source files, public inputs and native executable versions/hashes. The frozen `pq-agent` bundle is unchanged; evaluation files are separate and are not covered by its `BUNDLE.json`.
+[pq-evaluation](pq-evaluation/) adds a local ML-DSA-65 / SLH-DSA-192s comparison, 28 official NIST signature-verification sample checks against two implementations, 32 generated-key interoperability verdicts, and 34 local ML-DSA gas observations. The key-generation/signing extension exactly reproduces 20 official key-generation cases and 28 external/Pure signing cases in both implementations, with 56 additional cross-verification verdicts. Its reports bind the measured source files, public inputs and native executable versions/hashes. The frozen `pq-agent` bundle is unchanged; evaluation files are separate and are not covered by its `BUNDLE.json`.
 
 See the [evaluation README](pq-evaluation/README.md) for exact commands, fresh output paths, OpenSSL capability requirements and the compatible Anvil calibration. The NIST corpus is downloaded into an ignored cache when requested; neither that cache nor native binaries are included here. Existing reports are not overwritten. The default installed Anvil used during this study failed the required Cancun gas calibration, so select a compatible executable before repeating resource measurements.
 
 These are sample checks and local observations, not NIST certification, a security audit or an onchain SLH-DSA implementation. Pure signatures over the synthetic benchmark digest use an explicit nonempty context, which differs from the deployed account's empty context. Native interoperability and local CPU timings do not establish EVM costs or whole-chain quantum resistance.
+
+## Migration and escrow follow-up
+
+[pq-migration](pq-migration/README.md) rehearses an orderly handoff between two immutable ML-DSA accounts while both roots work. It covers revoked old grants, liquid funds, new session and worker contexts, delayed refunds to the old poster, and a session-spend race invalidating a stale inventory. Both roots sign an offchain certificate; the existing contracts do not enforce it as an atomic migration. Lost-root recovery and cross-algorithm migration remain planned.
+
+[pq-followup](pq-followup/README.md) narrowly handles the original public tasks 559 and 560. Its retained six-case test uses a local fork at public block 8356 behind a read-only RPC proxy. It checks timeout gating, canonical refund events, third-party finalization, journal replay and a race after durable signing. No public refunds or PQ root withdrawal are claimed by that fork report. The execution tools separately require the actual chain deadline, preserve private journals, and verify an exact 20-token root withdrawal to the original recipient.
+
+## Hash primitives
+
+[pq-primitives](pq-primitives/README.md) checks unmodified, source-pinned SHA-512 and SHAKE256 implementations against 27 selected official NIST cases and 65 boundary/composition cases. Independent hash outputs, EVM calls and mined traces agree. Exact compiler settings matter: SHA-512 uses the legacy pipeline, SHAKE256 uses IR, and each runtime fits the EVM code-size limit. The earlier SHA-512 IR candidate was oversized. Local primitive gas includes wrapper overhead and cannot be extrapolated to a full SLH-DSA verifier or public-chain fees.
+
+These sibling studies retain their own source hashes and local evidence. They do not change the original 56-file bundle, deployed account or core contracts. Follow each README for fresh output paths, dependencies and the difference between local fixtures, fork observations and public transactions.
 
 This is an unaudited account experiment, not a quantum-resistant chain. The Keccak helper is pinned bytecode with no available upstream source generator. The root is immutable with no rotation or lost-root recovery. Negative checks are recorded `eth_call` summaries; their full signed calldata is excluded. Receipt verification authenticates the statement and expected context, not correct work, acceptance or payment. Parent-chain finality, sequencing, bridges, contract administration and existing worker settlement remain separate assumptions. Follow the [public roadmap](https://usebrainchain.com/roadmap#quantum) for remaining work.
