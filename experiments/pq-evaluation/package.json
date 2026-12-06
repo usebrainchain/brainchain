@@ -1,0 +1,16 @@
+{
+  "name": "@brainchain/pq-evaluation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "benchmark": "node benchmark.mjs",
+    "check:vectors": "node check-vectors.mjs",
+    "measure:mldsa": "node mldsa-resources.mjs",
+    "test": "node --test benchmark.test.mjs"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "0.7.1"
+  }
+}

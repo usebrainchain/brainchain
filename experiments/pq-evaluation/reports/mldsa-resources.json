@@ -1,0 +1,1530 @@
+{
+  "schema": "brainchain.pq-mldsa-resources.v1",
+  "recordedAt": "2026-12-06T00:32:23.684Z",
+  "localOnly": true,
+  "execution": {
+    "chainId": "31337",
+    "hardfork": "Cancun",
+    "endpoint": "ephemeral 127.0.0.1 listener only",
+    "anvil": "anvil Version: 1.5.1-v1.5.1\nCommit SHA: b0a9dd9ceda36f63e2326ce530c10e6916f4b8a2\nBuild Timestamp: 2025-12-19T14:10:53.027269000Z (1766153453)\nBuild Profile: maxperf",
+    "anvilSha256": "ecbb4b717269b7d59602dbc3fe73927b7cb29cc56b7a5a3e00d89fef2c91cc18",
+    "forge": "forge Version: 1.8.1\nCommit SHA: 982849d3140c01fd3b72905759581a132df7aa98\nBuild Timestamp: 2026-08-28T17:50:40.383510000Z (1787939440)\nBuild Profile: dist",
+    "node": "v24.14.0",
+    "transactionGasLimit": "8000000",
+    "deploymentGasLimit": "20000000",
+    "blockGasLimit": "30000000",
+    "isolatedStatePerCase": true,
+    "sourceBuildOutputs": "temporary directory outside the frozen prototype",
+    "calibration": {
+      "kind": "1024 nonzero calldata bytes sent to an EOA",
+      "expectedGas": "37384",
+      "actualGas": "37384"
+    }
+  },
+  "provenance": {
+    "harnessSha256": "d4e6bbaaf1b6c5bc7699ba733f68a72429ccd45e93932819485d7fe48b7890c1",
+    "prototypeSource": {
+      "version": "brainchain.pq-source.v1",
+      "revision": "8c19377c19a448769ae07301c3b96f581a0ab73b",
+      "dirty": false,
+      "sha256": "239ac1fcc1da71e140da2a828ed3b641514640206387bf811b364c5ec9a7ded4",
+      "files": [
+        {
+          "path": "foundry.toml",
+          "sha256": "13b486c39040dab984ad55aaab3c0937f28a5f2250d4f9b885f18b2dadb66bec",
+          "bytes": 780
+        },
+        {
+          "path": "package-lock.json",
+          "sha256": "77aeb30652c0f6a17518db2136160249ab7eb6fb7e9eef4a0f378d798b0fa31d",
+          "bytes": 6185
+        },
+        {
+          "path": "package.json",
+          "sha256": "5573cd65a2c6f8fe97a118b9e6f0bb58d48d778a3a91a03983225019dbccfba9",
+          "bytes": 981
+        },
+        {
+          "path": "scripts/check-upstream.mjs",
+          "sha256": "cac1de80cb4add88b856115f296ccc754b514a38bcf4ab62984135630d1b9c82",
+          "bytes": 1795
+        },
+        {
+          "path": "scripts/deploy.mjs",
+          "sha256": "789b1525680ba10e9a6ca7ec7be3cb453d937c59bbf2252c37d29c3c31ed8cfb",
+          "bytes": 13692
+        },
+        {
+          "path": "scripts/exercise-testnet.mjs",
+          "sha256": "a0905583db94cbcc1f0e9970e69f8e707f641de37d26c849354d9e65ecf7b736",
+          "bytes": 3857
+        },
+        {
+          "path": "scripts/export-evidence.mjs",
+          "sha256": "ce4d9b7759e5c0e1902e6e54fbe84638e836d2495b75d546ec767120cc0509f9",
+          "bytes": 18567
+        },
+        {
+          "path": "scripts/input.mjs",
+          "sha256": "11c9b5717f1fe436b965027d3571aa2716969a11761b93ff31910c5b9c9aeaa3",
+          "bytes": 2294
+        },
+        {
+          "path": "scripts/intent.mjs",
+          "sha256": "0aba4faa540188c1539a7ca77e16eed18369d982e75fb0d7609168b1f8f1dfc6",
+          "bytes": 2166
+        },
+        {
+          "path": "scripts/key.mjs",
+          "sha256": "b71019884e094f67e64baf4c6bd269e12e5a34a48ddf2db13625e14a79ebbf31",
+          "bytes": 1196
+        },
+        {
+          "path": "scripts/preflight.mjs",
+          "sha256": "5fc9dd5fe6ba84cc1dd5cf6e2e634c01e7dd8407c739877a03fad6fd2003056e",
+          "bytes": 3216
+        },
+        {
+          "path": "scripts/rehearse.mjs",
+          "sha256": "354a3fe15356237aa5bdf9c3f0a3eb3d3f7fa0db87de367617c3b350654ab505",
+          "bytes": 21901
+        },
+        {
+          "path": "scripts/relay.mjs",
+          "sha256": "257a8a060206675a856b3ea4f66bcd5d4f3441ba5af8ea55e7dd2e4475fe9213",
+          "bytes": 4542
+        },
+        {
+          "path": "scripts/sign-receipt.mjs",
+          "sha256": "d65561b1f0ae47903a99bc7cbfc80353e4f59024fb7ad34da79fa157465b5ce4",
+          "bytes": 1089
+        },
+        {
+          "path": "scripts/verify-deployment.mjs",
+          "sha256": "154f7181e8283b736b3a3ec39f47ca7fab1ee054940daff0845c6e67bac05d47",
+          "bytes": 4036
+        },
+        {
+          "path": "scripts/verify-receipt.mjs",
+          "sha256": "4466fc42d7942f6cb782b187e7b4b0604b1cf4ed5832b20303095b2d37f4c434",
+          "bytes": 823
+        },
+        {
+          "path": "sdk/account-verification.mjs",
+          "sha256": "1d6a769af82ef4d292e3193072067ef6973fd3e5514d3d64e49e0f1607bd987b",
+          "bytes": 13919
+        },
+        {
+          "path": "sdk/deployment-journal.mjs",
+          "sha256": "ff11638b6dd8f7d76c1c633b001d047e81c4924edfd18e89bf6fc1359171512d",
+          "bytes": 25166
+        },
+        {
+          "path": "sdk/exercise.mjs",
+          "sha256": "a32c1e3fc3750ccb1fc77ef0b722602eefc5da550ee16b062034a8408d19b19d",
+          "bytes": 25735
+        },
+        {
+          "path": "sdk/intents.mjs",
+          "sha256": "c1ba3e8ac041a6df036c2a383163e04346ed9379caeb622b803cddc6e49910c6",
+          "bytes": 3170
+        },
+        {
+          "path": "sdk/keystore.mjs",
+          "sha256": "7db0b257fc330d0e4b6f759309eea08dcb5535da9ac3b255c72d916e003b8e95",
+          "bytes": 6733
+        },
+        {
+          "path": "sdk/preflight.mjs",
+          "sha256": "7a047f7de060df7cf6c971c9164024e97b77a144fa06e5bf3ab8615dee6f4878",
+          "bytes": 8641
+        },
+        {
+          "path": "sdk/provenance.mjs",
+          "sha256": "eb6a89650f828ed2b265cac81c57ccb1e163635a7842bc753856930ab30d0790",
+          "bytes": 3016
+        },
+        {
+          "path": "sdk/receipts.mjs",
+          "sha256": "5e7189bf3360f3758c4b7288c0aa4224a450cb7dcd8cfec9920865b81995d4b6",
+          "bytes": 3282
+        },
+        {
+          "path": "sdk/relay.mjs",
+          "sha256": "7fe695534bb1ba1ad1a20f29d78f685d0e43dd15a773bb4f6eb1a7b9c0fd872e",
+          "bytes": 2456
+        },
+        {
+          "path": "sdk/relayer.mjs",
+          "sha256": "30624d3d6819e4ce42760188e40ca44c55873fe30b6f5ed5b85b74f98784c529",
+          "bytes": 2350
+        },
+        {
+          "path": "sdk/requests.mjs",
+          "sha256": "f14d7c343c7f5d3c92cf907c8289e88592cd9ffba39f4e8f4404a0df9704c3ae",
+          "bytes": 8989
+        },
+        {
+          "path": "sdk/signer.mjs",
+          "sha256": "b958d655735b7f4f2580e8b108ca0511d6e66d2c52779d3b6c2128740f779c8c",
+          "bytes": 1770
+        },
+        {
+          "path": "src/PQAgentAccount.sol",
+          "sha256": "2c59eabdde55737f2812fbeabe82acd88691e90124095858f19bc650b4985b88",
+          "bytes": 9703
+        },
+        {
+          "path": "src/PQVerifier.sol",
+          "sha256": "8291d0020a82b18f4ba829b9c46d05ab0e967b38cd62fc9967860b7b053da8d1",
+          "bytes": 235
+        }
+      ]
+    },
+    "repositoryRevisionAtCompletion": "8c19377c19a448769ae07301c3b96f581a0ab73b",
+    "dependencies": [
+      {
+        "path": "lib/ethdilithium",
+        "revision": "ccdc874beed00253e5ed7818c0c4d40fb3989ccc"
+      },
+      {
+        "path": "lib/ethdilithium/lib/InterfaceVerifier",
+        "revision": "5ec0596c7fad2fcdde8bdb2dd50565858c84007c"
+      },
+      {
+        "path": "lib/ethdilithium/lib/sstore2",
+        "revision": "0a28fe61b6e81de9a05b462a24b9f4ba8c70d5b7"
+      },
+      {
+        "path": "lib/forge-std",
+        "revision": "f3dae6e6ee381f25eb6a246f7da9b85c91a68219"
+      },
+      {
+        "path": "lib/openzeppelin-contracts",
+        "revision": "dbb6104ce834628e473d2173bbc9d47f81a9eec3"
+      },
+      {
+        "path": "lib/brainchain",
+        "revision": "9a056ff7e27f1a416cb7634b5e0da244d6c1e87a"
+      }
+    ],
+    "compiler": {
+      "version": "0.8.30+commit.73712a01",
+      "evm": "cancun",
+      "viaIR": true,
+      "optimizerRuns": 1000000
+    },
+    "compiledSources": {
+      "lib/ethdilithium/lib/InterfaceVerifier/src/IVerifier.sol": {
+        "keccak256": "0x78d27ae149f1dec319aea57cd190b83745e82440378a7eb4cb265832c2134afa",
+        "urls": [
+          "bzz-raw://e08d6376c4c9a9cebfc54c13b53bbf8e2ee0c458649c6479a2ec7fd37ebd63e2",
+          "dweb:/ipfs/QmU3a9N1r8r6m3LsorpsYmak71mMzX3DhXemZLoR2J58MZ"
+        ],
+        "license": "MIT"
+      },
+      "lib/ethdilithium/src/ZKNOX_NTT_dilithium_mont.sol": {
+        "keccak256": "0x121363bef7abbff927730ec988d73ee69620ad0066300ae37efc5b4c8a99c49c",
+        "urls": [
+          "bzz-raw://81dfb39c6dca192e858cd60774b90568f424bf33eeed5ed2a358aedcdc32d725",
+          "dweb:/ipfs/QmXz7EkJGYm8CSt1qLqWFjg4QVFZvhXxnZ5C5ojPnRbdHb"
+        ],
+        "license": "MIT"
+      },
+      "lib/ethdilithium/src/ZKNOX_dilithium65.sol": {
+        "keccak256": "0xddd68b6495dd0c1cc7f450bfdd75cf8b8447c7ab5c8827eed2cfec3e91b6e52a",
+        "urls": [
+          "bzz-raw://148b4fe278effd9688cf1d68362052b353cfa7ba144b09c24437282d5cc77def",
+          "dweb:/ipfs/QmRbTtFZUaNw1oJLqhiGmedQvdhANsVqHUHQviaEmaYxGB"
+        ],
+        "license": "MIT"
+      },
+      "lib/ethdilithium/src/ZKNOX_dilithium65_core_packed.sol": {
+        "keccak256": "0xb9d41831398cc947dab8fbd694a61cbe2f6bb722e217114159b3286cae1c915a",
+        "urls": [
+          "bzz-raw://26b8d9f049aa4a28e343a8771dfc5ac1fdc7db787eecaa0fff226db8c206786b",
+          "dweb:/ipfs/QmYD2HEChYp17pZhZ8kxZahs9r5pbqmk93Lrj9pJy4bbVu"
+        ],
+        "license": "MIT"
+      },
+      "lib/ethdilithium/src/ZKNOX_dilithium_core_packed.sol": {
+        "keccak256": "0x7170db5612bcdb73f780d7d5bc60e8188884bc655fa4ca78db5f951a3d3f52fb",
+        "urls": [
+          "bzz-raw://a58c93965d7ecd44cf76c968935456ed509ad91088b646e54a3ee8e77d1517ce",
+          "dweb:/ipfs/QmfADFLT7An6fm9bt8Jb3YZKmau2AvGB9pKMij7d8mnfX2"
+        ],
+        "license": "MIT"
+      },
+      "lib/ethdilithium/src/ZKNOX_dilithium_utils.sol": {
+        "keccak256": "0x560f0c246d02fb60a6e2e1ffde1e6aa4f11d95220282249a9a21c6eeacc69b36",
+        "urls": [
+          "bzz-raw://96d8b8cd756fd1ed9065eadec8672b32bc9369575ca20df106890cb7f58ce9c1",
+          "dweb:/ipfs/QmebGB4mZQZou2R78pbo3YRYVSWBeddQbUXLT7XpzUESvA"
+        ],
+        "license": "MIT"
+      },
+      "lib/ethdilithium/src/ZKNOX_shake_fast.sol": {
+        "keccak256": "0xa40d7fb0fdc1a7531b6ca6ee7a7305abf18c465b1b53ffe90226ca361b5c16bb",
+        "urls": [
+          "bzz-raw://126fac2136491ddab5ac1a763a4c196b2cc3af75582e4aa1b2f30a234ba37eb5",
+          "dweb:/ipfs/QmeikpK2bhH6yG3kxtmFGWhDKxk4yaChoHd6yp6fo9N5KF"
+        ],
+        "license": "MIT"
+      },
+      "src/PQVerifier.sol": {
+        "keccak256": "0x14bc564ea0a00d392fb1cfaf352400653ddf2e2dc7f0df54941461cd35567f85",
+        "urls": [
+          "bzz-raw://2eea8606512d44ac5209ea949b67aa604dfe22c10b27c2975e0bdf1a27951a70",
+          "dweb:/ipfs/QmdjwUd52YurK6hWrDVTwRgdsEW7MsWGvR4XzzAsPUXetN"
+        ],
+        "license": "MIT"
+      },
+      "lib/brainchain/src/DecisionLog.sol": {
+        "keccak256": "0x2b24257c75d61d4766cefadc1b51733cb287509e7d2fdd846737e4b544496cfd",
+        "urls": [
+          "bzz-raw://a558f0b348c076ddcd1cf3c4950526eb4d5179a1f9c9527c6f71f1f41ae7fb08",
+          "dweb:/ipfs/QmTNLLjaxHfeyTM7B2YBNVToNdPd49UBK5b43wkgrT1Hy8"
+        ],
+        "license": "MIT"
+      },
+      "lib/brainchain/src/ModelRegistry.sol": {
+        "keccak256": "0x3a55affaf1b4565375d14b5e1c71c865cc4891d7b2a2276a120bc7cd591dc823",
+        "urls": [
+          "bzz-raw://b57548298f1ac12e13d1f20b039689d9bfd5c02f9bc26b90ca50c00f4606f3e3",
+          "dweb:/ipfs/QmPq8RMmu1jCqkPEvBRiDD4soaaSwTzhTpGf2Fyy9ak8yf"
+        ],
+        "license": "MIT"
+      },
+      "lib/brainchain/src/PayoutPreferences.sol": {
+        "keccak256": "0x58e8cfea67bec784d725c020ab09d8bc88cdd75868903e9ab8a69cbe8b6385bf",
+        "urls": [
+          "bzz-raw://e7537d8065c14c4249ec21236fbbf048913a4f2dd5c92d4b95a58618ee109573",
+          "dweb:/ipfs/QmTB5Cf9pGyaeZCxjWGdzh7Kgjtp4p8ptB3A6AKBKxMGhq"
+        ],
+        "license": "MIT"
+      },
+      "lib/brainchain/src/TaskBoard.sol": {
+        "keccak256": "0x3aaa1d00a6e00647c0e43c9de2bdc7d7ab4d8e05396a52e51a3d70951cfe648f",
+        "urls": [
+          "bzz-raw://2fbd840cfa05e20d4b34ffe6d45ffaaa6c8f4ca7758df77e463a28095530732d",
+          "dweb:/ipfs/QmNYTUq7BRDzGejdzbZLLk1KjLjFq74Gkt8wihksXm2ccf"
+        ],
+        "license": "MIT"
+      },
+      "lib/brainchain/src/flywheel/WorkerStaking.sol": {
+        "keccak256": "0x15a2a1a7f97f4761824ed1d6c035d4880f49ed5d655897048f341209bb5cec38",
+        "urls": [
+          "bzz-raw://68d989ce3ab0196ce7d7e5b414d128a2594631e6ab69854fe7e3b50b3c86e0f3",
+          "dweb:/ipfs/QmSeZB1eBLgv7Uzfw4EcwEMQCLg4y2xSF6tgBcVgGyEgsC"
+        ],
+        "license": "MIT"
+      },
+      "lib/openzeppelin-contracts/contracts/interfaces/draft-IERC6093.sol": {
+        "keccak256": "0x60c65f701957fdd6faea1acb0bb45825791d473693ed9ecb34726fdfaa849dd7",
+        "urls": [
+          "bzz-raw://ea290300e0efc4d901244949dc4d877fd46e6c5e43dc2b26620e8efab3ab803f",
+          "dweb:/ipfs/QmcLLJppxKeJWqHxE2CUkcfhuRTgHSn8J4kijcLa5MYhSt"
+        ],
+        "license": "MIT"
+      },
+      "lib/openzeppelin-contracts/contracts/token/ERC20/ERC20.sol": {
+        "keccak256": "0xc3e1fa9d1987f8d349dfb4d6fe93bf2ca014b52ba335cfac30bfe71e357e6f80",
+        "urls": [
+          "bzz-raw://c5703ccdeb7b1d685e375ed719117e9edf2ab4bc544f24f23b0d50ec82257229",
+          "dweb:/ipfs/QmTdwkbQq7owpCiyuzE7eh5LrD2ddrBCZ5WHVsWPi1RrTS"
+        ],
+        "license": "MIT"
+      },
+      "lib/openzeppelin-contracts/contracts/token/ERC20/IERC20.sol": {
+        "keccak256": "0xc6a8ff0ea489379b61faa647490411b80102578440ab9d84e9a957cc12164e70",
+        "urls": [
+          "bzz-raw://0ea104e577e63faea3b69c415637e99e755dcbf64c5833d7140c35a714d6d90c",
+          "dweb:/ipfs/Qmau6x4Ns9XdyynRCNNp3RhLqijJjFm7z5fyZazfYFGYdq"
+        ],
+        "license": "MIT"
+      },
+      "lib/openzeppelin-contracts/contracts/token/ERC20/extensions/IERC20Metadata.sol": {
+        "keccak256": "0xaa761817f6cd7892fcf158b3c776b34551cde36f48ff9703d53898bc45a94ea2",
+        "urls": [
+          "bzz-raw://0ad7c8d4d08938c8dfc43d75a148863fb324b80cf53e0a36f7e5a4ac29008850",
+          "dweb:/ipfs/QmcrhfPgVNf5mkdhQvy1pMv51TFokD3Y4Wa5WZhFqVh8UV"
+        ],
+        "license": "MIT"
+      },
+      "lib/openzeppelin-contracts/contracts/token/ERC20/extensions/IERC20Permit.sol": {
+        "keccak256": "0x6008dabfe393240d73d7dd7688033f72740d570aa422254d29a7dce8568f3aff",
+        "urls": [
+          "bzz-raw://f5196ec75139918c6c7bb4251b36395e668f1fa6d206beba7e7520e74913940d",
+          "dweb:/ipfs/QmSyqjksXxmm2mCG6qRd1yuwLykypkSVBbnBnGqJRcuJMi"
+        ],
+        "license": "MIT"
+      },
+      "lib/openzeppelin-contracts/contracts/token/ERC20/utils/SafeERC20.sol": {
+        "keccak256": "0x37bb49513c49c87c4642a891b13b63571bc87013dde806617aa1efb54605f386",
+        "urls": [
+          "bzz-raw://b3036b3a83b7c48f96641f2a9002b9f2dcb6a5958dd670894ada21ae8229b3d0",
+          "dweb:/ipfs/QmUNfSBdoVtjhETaUJCYcaC7pTMgbhht926tJ2uXJbiVd3"
+        ],
+        "license": "MIT"
+      },
+      "lib/openzeppelin-contracts/contracts/utils/Address.sol": {
+        "keccak256": "0xaf28a975a78550e45f65e559a3ad6a5ad43b9b8a37366999abd1b7084eb70721",
+        "urls": [
+          "bzz-raw://b7bd24e224f67f65bfadf85dc2929fa965456bb2415478bd0125471b5ce35245",
+          "dweb:/ipfs/QmRaydGr8BTHs1kvaZfsNU69pKzUAGFrvABn1KiRSbE51y"
+        ],
+        "license": "MIT"
+      },
+      "lib/openzeppelin-contracts/contracts/utils/Context.sol": {
+        "keccak256": "0x493033a8d1b176a037b2cc6a04dad01a5c157722049bbecf632ca876224dd4b2",
+        "urls": [
+          "bzz-raw://6a708e8a5bdb1011c2c381c9a5cfd8a9a956d7d0a9dc1bd8bcdaf52f76ef2f12",
+          "dweb:/ipfs/Qmax9WHBnVsZP46ZxEMNRQpLQnrdE4dK8LehML1Py8FowF"
+        ],
+        "license": "MIT"
+      },
+      "lib/openzeppelin-contracts/contracts/utils/ReentrancyGuard.sol": {
+        "keccak256": "0xf980daa263b661ab8ddee7d4fd833c7da7e7995e2c359ff1f17e67e4112f2236",
+        "urls": [
+          "bzz-raw://7448ab095d6940130bcf76ba47a2eab14148c83119523b93dd89f6d84edd6c02",
+          "dweb:/ipfs/QmawrZ4voKQjH3oomXT3Kuheb3Mnmo2VvVpxg8Ne5UJUrd"
+        ],
+        "license": "MIT"
+      },
+      "test/fixtures/RehearsalContracts.sol": {
+        "keccak256": "0xf1bd78c2d87a9c9bf67f84653444063441b639c587623888a4b8a578c8c2635e",
+        "urls": [
+          "bzz-raw://66ea664344b81d57ca6facad2bf901cf6310bd8d9e76d36ba459e51b11d92af3",
+          "dweb:/ipfs/QmUCXMq6PHW1TEMwD15vQecs5Sjco4vTKqsUuK1rVoy9Pw"
+        ],
+        "license": "MIT"
+      },
+      "src/PQAgentAccount.sol": {
+        "keccak256": "0xf05d53da3dec54493de6c8f26f458441bc24cac15f9fb08c7402484525be09ac",
+        "urls": [
+          "bzz-raw://a0a29dffc94dcabf2fdede0afc332ce0f9bdaf261b8097676d14f561f911cb0d",
+          "dweb:/ipfs/QmNu5FMi46oRP6zE7cHxaw6amLDhDwc8hEpunx5Hjmn3Hq"
+        ],
+        "license": "MIT"
+      }
+    },
+    "npmPackageLockSha256": "77aeb30652c0f6a17518db2136160249ab7eb6fb7e9eef4a0f378d798b0fa31d",
+    "helperRuntimeCodeHash": "0x4afb4435879cdf8e50474c7aab2bc3a679caed432550ad6dba64f509309a817b"
+  },
+  "deployments": [
+    {
+      "name": "Keccak helper",
+      "address": "0x215a2ac6221a8035f2c80492b9efbdb7e2618fd0",
+      "initCodeHash": "0x3680fba4542d48c50acf36f02e9b94c49bc7401e8d5d4d5dcf6198daae9c6594",
+      "runtimeCodeHash": "0x4afb4435879cdf8e50474c7aab2bc3a679caed432550ad6dba64f509309a817b",
+      "gasUsed": "4716322"
+    },
+    {
+      "name": "PQVerifier",
+      "address": "0x5d05e7f90726deb103db03aa818e4419e62bf6b7",
+      "initCodeHash": "0x595506efa51f119eb3450fda4caa8597e0eaaab27e331bf5e9cecad341da053c",
+      "runtimeCodeHash": "0x5dcaa1963e3ecb85f50d06ace6513d1f654a13d9bcc8bf3486d768991c886114",
+      "gasUsed": "5094537"
+    },
+    {
+      "name": "RehearsalToken",
+      "address": "0x07f973976abf47114b9a3e6478276a792e735339",
+      "initCodeHash": "0x0322a5aa7562b0ec570cdfb19c8d2321973f2312056fce4e362c6f20713bb074",
+      "runtimeCodeHash": "0xca32ca156438b755466560fbbdd94954dec3b5bbf9619d3382726a81ce3d94ac",
+      "gasUsed": "681346"
+    },
+    {
+      "name": "DecisionLog",
+      "address": "0x1c4f3b66d3f40fa443affc27913377ba166e99f6",
+      "initCodeHash": "0xba6846359b0ae364b813d7b95278e4f3c7c4cf783495b3e5bb8c9bde80e50cb1",
+      "runtimeCodeHash": "0xc07dbec60814ab25f96586455d8c7d0e1c2e834b8747d8033c84cdaf3f0a8065",
+      "gasUsed": "1522392"
+    },
+    {
+      "name": "ModelRegistry",
+      "address": "0x3cd97edcf760e07b95b44067b62ef5625ed5960f",
+      "initCodeHash": "0x9cac02f74e9ae33cce4be7c800f0417cba0957bc55dbbc2f5ee114e9c207b5ef",
+      "runtimeCodeHash": "0x5a8962a3576858148d3ef48cd8d0e3ef450495a1c82873b643e1d5e27ea5b411",
+      "gasUsed": "455362"
+    },
+    {
+      "name": "TaskBoard",
+      "address": "0xcfca0f696d8440484fd26f1d5458c82dbb68a014",
+      "initCodeHash": "0x0895f9bd2de3c73b66dfbb40e456319ecc6e78bc9e727e49d9b2ac7e22ebef15",
+      "runtimeCodeHash": "0xe94f4db4ce515ae0d7b10eb1b348093695b0809ca86609ad6150bf73f783918a",
+      "gasUsed": "5455511"
+    },
+    {
+      "name": "PQAgentAccount",
+      "address": "0x9906531f4000abd6ab7f33f8101729d587c40a50",
+      "initCodeHash": "0x3eeb2fdc44fb2def369b8de76d94171572d82592900e35dd87fcfc73682c4b61",
+      "runtimeCodeHash": "0x5d3baff4b8f4faf2c712d09f5ee49bb7216d41d944def0b13e0e8883b366e904",
+      "gasUsed": "1926860"
+    }
+  ],
+  "measurements": [
+    {
+      "name": "valid signature",
+      "layer": "direct-verifier",
+      "interface": "verify(bytes,bytes32,bytes)",
+      "expected": "accept",
+      "keyBytes": 38112,
+      "signatureBytes": 3309,
+      "messageBytes": 32,
+      "briefUriBytes": null,
+      "calldata": {
+        "bytes": 41604,
+        "zeroBytes": 10670,
+        "nonzeroBytes": 30934,
+        "intrinsicGas": 558624
+      },
+      "calldataKeccak256": "0x4ab7ce77fb83dfdad7398050c13868ead30d705003073b41c19ebc1758e095a8",
+      "gasLimit": "8000000",
+      "gasUsed": "1752268",
+      "executionGasNetOfRefunds": "1193644",
+      "transactionStatus": 1,
+      "accepted": true,
+      "returnValue": "0x024ad318",
+      "error": null,
+      "traceError": null,
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 1,
+      "helperCalls": 3,
+      "transactionHash": "0xb5cb499e60d134d459b7f3ff607d6d7b8d347efe5b1fe6271d2358d190e4375a",
+      "blockNumber": 11
+    },
+    {
+      "name": "empty signature",
+      "layer": "direct-verifier",
+      "interface": "verify(bytes,bytes32,bytes)",
+      "expected": "reject",
+      "keyBytes": 38112,
+      "signatureBytes": 0,
+      "messageBytes": 32,
+      "briefUriBytes": null,
+      "calldata": {
+        "bytes": 38276,
+        "zeroBytes": 10622,
+        "nonzeroBytes": 27654,
+        "intrinsicGas": 505952
+      },
+      "calldataKeccak256": "0x25631287a0ebfb61a09893255c6e51e0d643ce44da16be94e3a9204df2081ece",
+      "gasLimit": "8000000",
+      "gasUsed": "506545",
+      "executionGasNetOfRefunds": "593",
+      "transactionStatus": 1,
+      "accepted": false,
+      "returnValue": "0xffffffff",
+      "error": null,
+      "traceError": null,
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 1,
+      "helperCalls": 0,
+      "transactionHash": "0x9a59cf7a9b70f3695f541553fcfd72fd2d1116de3cb8bc2c9c56add52629cc0d",
+      "blockNumber": 11
+    },
+    {
+      "name": "classical-sized signature",
+      "layer": "direct-verifier",
+      "interface": "verify(bytes,bytes32,bytes)",
+      "expected": "reject",
+      "keyBytes": 38112,
+      "signatureBytes": 65,
+      "messageBytes": 32,
+      "briefUriBytes": null,
+      "calldata": {
+        "bytes": 38372,
+        "zeroBytes": 10652,
+        "nonzeroBytes": 27720,
+        "intrinsicGas": 507128
+      },
+      "calldataKeccak256": "0xcf62ceaba014fae39a40c1d73b42defacd12bcc776046115eae737c978c86f97",
+      "gasLimit": "8000000",
+      "gasUsed": "507721",
+      "executionGasNetOfRefunds": "593",
+      "transactionStatus": 1,
+      "accepted": false,
+      "returnValue": "0xffffffff",
+      "error": null,
+      "traceError": null,
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 1,
+      "helperCalls": 0,
+      "transactionHash": "0x8abdb2bbbc39ad0d4249e870bf4f3cf74e55aba3c29adcc99204abf0fd300d63",
+      "blockNumber": 11
+    },
+    {
+      "name": "signature truncated by one byte",
+      "layer": "direct-verifier",
+      "interface": "verify(bytes,bytes32,bytes)",
+      "expected": "reject",
+      "keyBytes": 38112,
+      "signatureBytes": 3308,
+      "messageBytes": 32,
+      "briefUriBytes": null,
+      "calldata": {
+        "bytes": 41604,
+        "zeroBytes": 10671,
+        "nonzeroBytes": 30933,
+        "intrinsicGas": 558612
+      },
+      "calldataKeccak256": "0x2ddaae4622723b260ad1205816b2e3ca5a51706ac668ffdeb6ca6afdd0476ae5",
+      "gasLimit": "8000000",
+      "gasUsed": "559205",
+      "executionGasNetOfRefunds": "593",
+      "transactionStatus": 1,
+      "accepted": false,
+      "returnValue": "0xffffffff",
+      "error": null,
+      "traceError": null,
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 1,
+      "helperCalls": 0,
+      "transactionHash": "0xd86d9aea11660410484ac7093e97a025a9cae0a8b2ca4bc93974cfd3aadb923b",
+      "blockNumber": 11
+    },
+    {
+      "name": "signature extended by one byte",
+      "layer": "direct-verifier",
+      "interface": "verify(bytes,bytes32,bytes)",
+      "expected": "reject",
+      "keyBytes": 38112,
+      "signatureBytes": 3310,
+      "messageBytes": 32,
+      "briefUriBytes": null,
+      "calldata": {
+        "bytes": 41604,
+        "zeroBytes": 10670,
+        "nonzeroBytes": 30934,
+        "intrinsicGas": 558624
+      },
+      "calldataKeccak256": "0x7c510a93d28105c64e12f7445ea3395ff53e73640b44442951e8b4d95a92b218",
+      "gasLimit": "8000000",
+      "gasUsed": "559217",
+      "executionGasNetOfRefunds": "593",
+      "transactionStatus": 1,
+      "accepted": false,
+      "returnValue": "0xffffffff",
+      "error": null,
+      "traceError": null,
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 1,
+      "helperCalls": 0,
+      "transactionHash": "0x70f463090ed68421a933fe7efb9b0381a50544d4e4a382cf7d10c22001ca3b6e",
+      "blockNumber": 11
+    },
+    {
+      "name": "changed challenge, otherwise valid encoding",
+      "layer": "direct-verifier",
+      "interface": "verify(bytes,bytes32,bytes)",
+      "expected": "reject",
+      "keyBytes": 38112,
+      "signatureBytes": 3309,
+      "messageBytes": 32,
+      "briefUriBytes": null,
+      "calldata": {
+        "bytes": 41604,
+        "zeroBytes": 10670,
+        "nonzeroBytes": 30934,
+        "intrinsicGas": 558624
+      },
+      "calldataKeccak256": "0xdf0220bd9d5acf3138f92d4aa5573304db6cc96685d20ad670bb6a96d81652b6",
+      "gasLimit": "8000000",
+      "gasUsed": "1751625",
+      "executionGasNetOfRefunds": "1193001",
+      "transactionStatus": 1,
+      "accepted": false,
+      "returnValue": "0xffffffff",
+      "error": null,
+      "traceError": null,
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 1,
+      "helperCalls": 3,
+      "transactionHash": "0xcab7b57be5a1e953c30916ff9273025ece2269263c0dd7b6acc13bc5c989b98f",
+      "blockNumber": 11
+    },
+    {
+      "name": "exact-length random signature",
+      "layer": "direct-verifier",
+      "interface": "verify(bytes,bytes32,bytes)",
+      "expected": "reject",
+      "keyBytes": 38112,
+      "signatureBytes": 3309,
+      "messageBytes": 32,
+      "briefUriBytes": null,
+      "calldata": {
+        "bytes": 41604,
+        "zeroBytes": 10644,
+        "nonzeroBytes": 30960,
+        "intrinsicGas": 558936
+      },
+      "calldataKeccak256": "0x7a8623a5210f09fbba51c82b938037ac5d2ae472f6997dfc9d9fea6f9eda7f28",
+      "gasLimit": "8000000",
+      "gasUsed": "593831",
+      "executionGasNetOfRefunds": "34895",
+      "transactionStatus": 1,
+      "accepted": false,
+      "returnValue": "0xffffffff",
+      "error": null,
+      "traceError": null,
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 1,
+      "helperCalls": 0,
+      "transactionHash": "0x0ec4670b13e75c7b12d592564f6ee6886535c50e81d708ec9ff7fe6907c611a4",
+      "blockNumber": 11
+    },
+    {
+      "name": "exact-length zero signature",
+      "layer": "direct-verifier",
+      "interface": "verify(bytes,bytes32,bytes)",
+      "expected": "reject",
+      "keyBytes": 38112,
+      "signatureBytes": 3309,
+      "messageBytes": 32,
+      "briefUriBytes": null,
+      "calldata": {
+        "bytes": 41604,
+        "zeroBytes": 13948,
+        "nonzeroBytes": 27656,
+        "intrinsicGas": 519288
+      },
+      "calldataKeccak256": "0x77651524cabc9d14c85f0d136b1fc3eef3d9c97dcdcb4697be07bdf6a37210a6",
+      "gasLimit": "8000000",
+      "gasUsed": "595102",
+      "executionGasNetOfRefunds": "75814",
+      "transactionStatus": 1,
+      "accepted": false,
+      "returnValue": "0xffffffff",
+      "error": null,
+      "traceError": null,
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 1,
+      "helperCalls": 0,
+      "transactionHash": "0xa1c556b2b34ef2fde8220eed96180a8196e9f0a07ae427ed2fb1c89e4c478c2f",
+      "blockNumber": 11
+    },
+    {
+      "name": "malformed hint count",
+      "layer": "direct-verifier",
+      "interface": "verify(bytes,bytes32,bytes)",
+      "expected": "reject",
+      "keyBytes": 38112,
+      "signatureBytes": 3309,
+      "messageBytes": 32,
+      "briefUriBytes": null,
+      "calldata": {
+        "bytes": 41604,
+        "zeroBytes": 10670,
+        "nonzeroBytes": 30934,
+        "intrinsicGas": 558624
+      },
+      "calldataKeccak256": "0x011c620f0b80f83b802e3898fa3671058df812be13e16f9c2aac5e7b4a5a5408",
+      "gasLimit": "8000000",
+      "gasUsed": "591467",
+      "executionGasNetOfRefunds": "32843",
+      "transactionStatus": 1,
+      "accepted": false,
+      "returnValue": "0xffffffff",
+      "error": null,
+      "traceError": null,
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 1,
+      "helperCalls": 0,
+      "transactionHash": "0x99ba543ba84f1a54c8081231b0440086a68ceff261786488f573b98e2a4fdf14",
+      "blockNumber": 11
+    },
+    {
+      "name": "different well-formed expanded key",
+      "layer": "direct-verifier",
+      "interface": "verify(bytes,bytes32,bytes)",
+      "expected": "reject",
+      "keyBytes": 38112,
+      "signatureBytes": 3309,
+      "messageBytes": 32,
+      "briefUriBytes": null,
+      "calldata": {
+        "bytes": 41604,
+        "zeroBytes": 10659,
+        "nonzeroBytes": 30945,
+        "intrinsicGas": 558756
+      },
+      "calldataKeccak256": "0x2b481716ef448f8b3d595f996fc222bd3c9bffad0f3d5f624b30eaab4bb6b8f9",
+      "gasLimit": "8000000",
+      "gasUsed": "1752399",
+      "executionGasNetOfRefunds": "1193643",
+      "transactionStatus": 1,
+      "accepted": false,
+      "returnValue": "0xffffffff",
+      "error": null,
+      "traceError": null,
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 1,
+      "helperCalls": 3,
+      "transactionHash": "0x0a69811eefdbcae3df58216ee94bb3bbc97db89354a442e7e79df4a3fdef0408",
+      "blockNumber": 11
+    },
+    {
+      "name": "key truncated by one byte",
+      "layer": "direct-verifier",
+      "interface": "verify(bytes,bytes32,bytes)",
+      "expected": "reject",
+      "keyBytes": 38111,
+      "signatureBytes": 3309,
+      "messageBytes": 32,
+      "briefUriBytes": null,
+      "calldata": {
+        "bytes": 41604,
+        "zeroBytes": 10671,
+        "nonzeroBytes": 30933,
+        "intrinsicGas": 558612
+      },
+      "calldataKeccak256": "0x3281019463860c7767824793510fdad33c6c8904c3f73117b299afe5978a0363",
+      "gasLimit": "8000000",
+      "gasUsed": "561867",
+      "executionGasNetOfRefunds": "3255",
+      "transactionStatus": 0,
+      "accepted": false,
+      "returnValue": null,
+      "error": "BadPubKeyBlob",
+      "traceError": "execution reverted",
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 1,
+      "helperCalls": 0,
+      "transactionHash": "0xf2a30100d1f8d363f5dc525d5d025810d240e6efdfc4bae44f715723b18bfe96",
+      "blockNumber": 11
+    },
+    {
+      "name": "key extended by one byte",
+      "layer": "direct-verifier",
+      "interface": "verify(bytes,bytes32,bytes)",
+      "expected": "reject",
+      "keyBytes": 38113,
+      "signatureBytes": 3309,
+      "messageBytes": 32,
+      "briefUriBytes": null,
+      "calldata": {
+        "bytes": 41636,
+        "zeroBytes": 10702,
+        "nonzeroBytes": 30934,
+        "intrinsicGas": 558752
+      },
+      "calldataKeccak256": "0xa1069f790a01830264a644cae0e6c37002dcd46553ef0b0a104f9a1dbb52b68c",
+      "gasLimit": "8000000",
+      "gasUsed": "562007",
+      "executionGasNetOfRefunds": "3255",
+      "transactionStatus": 0,
+      "accepted": false,
+      "returnValue": null,
+      "error": "BadPubKeyBlob",
+      "traceError": "execution reverted",
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 1,
+      "helperCalls": 0,
+      "transactionHash": "0x3d846f5ca6e96bac57116bb947910bd69f1c25bcb5c0537154a167919087b894",
+      "blockNumber": 11
+    },
+    {
+      "name": "exact-length zero key",
+      "layer": "direct-verifier",
+      "interface": "verify(bytes,bytes32,bytes)",
+      "expected": "reject",
+      "keyBytes": 38112,
+      "signatureBytes": 3309,
+      "messageBytes": 32,
+      "briefUriBytes": null,
+      "calldata": {
+        "bytes": 41604,
+        "zeroBytes": 38283,
+        "nonzeroBytes": 3321,
+        "intrinsicGas": 227268
+      },
+      "calldataKeccak256": "0x6b0bf2210be77a2ed1d22aae4d4ae57b3370b3cb7b1ca51fd6f13fc8c5cb2330",
+      "gasLimit": "8000000",
+      "gasUsed": "231793",
+      "executionGasNetOfRefunds": "4525",
+      "transactionStatus": 0,
+      "accepted": false,
+      "returnValue": null,
+      "error": "BadPubKeyBlob",
+      "traceError": "execution reverted",
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 1,
+      "helperCalls": 0,
+      "transactionHash": "0x52a21d99f63f9703c29686da5504ea61380c85dd2931db20fc1b169990a33eef",
+      "blockNumber": 11
+    },
+    {
+      "name": "256 KiB signature",
+      "layer": "direct-verifier",
+      "interface": "verify(bytes,bytes32,bytes)",
+      "expected": "reject",
+      "keyBytes": 38112,
+      "signatureBytes": 262144,
+      "messageBytes": 32,
+      "briefUriBytes": null,
+      "calldata": {
+        "bytes": 300420,
+        "zeroBytes": 11625,
+        "nonzeroBytes": 288795,
+        "intrinsicGas": 4688220
+      },
+      "calldataKeccak256": "0x024de46c1a37dd8b9047a622e7e008f81b5b5ee84a8eb825332a312d5ee8e615",
+      "gasLimit": "8000000",
+      "gasUsed": "4688813",
+      "executionGasNetOfRefunds": "593",
+      "transactionStatus": 1,
+      "accepted": false,
+      "returnValue": "0xffffffff",
+      "error": null,
+      "traceError": null,
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 1,
+      "helperCalls": 0,
+      "transactionHash": "0xfc74238ca367e2f35bac44d17c05d059b0380079605282d46b1d1f436807799c",
+      "blockNumber": 11
+    },
+    {
+      "name": "256 KiB key",
+      "layer": "direct-verifier",
+      "interface": "verify(bytes,bytes32,bytes)",
+      "expected": "reject",
+      "keyBytes": 262144,
+      "signatureBytes": 3309,
+      "messageBytes": 32,
+      "briefUriBytes": null,
+      "calldata": {
+        "bytes": 265636,
+        "zeroBytes": 1234,
+        "nonzeroBytes": 264402,
+        "intrinsicGas": 4256368
+      },
+      "calldataKeccak256": "0x0c5e03a83ab284d9506f3676a2b0e94515be2bcb7f3fcf6f551f95c0ea1b85dd",
+      "gasLimit": "8000000",
+      "gasUsed": "4259623",
+      "executionGasNetOfRefunds": "3255",
+      "transactionStatus": 0,
+      "accepted": false,
+      "returnValue": null,
+      "error": "BadPubKeyBlob",
+      "traceError": "execution reverted",
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 1,
+      "helperCalls": 0,
+      "transactionHash": "0xc0d89eb8c519249cae86a79629c5858dda9b6ae194070515ddf9a475f4021fd8",
+      "blockNumber": 11
+    },
+    {
+      "name": "32 KiB altered message",
+      "layer": "direct-verifier",
+      "interface": "verify(bytes,bytes,bytes,bytes)",
+      "expected": "reject-or-gas-limit",
+      "keyBytes": 38112,
+      "signatureBytes": 3309,
+      "messageBytes": 32768,
+      "briefUriBytes": null,
+      "calldata": {
+        "bytes": 74468,
+        "zeroBytes": 10931,
+        "nonzeroBytes": 63537,
+        "intrinsicGas": 1081316
+      },
+      "calldataKeccak256": "0x1274554bb8e8e68cbe943dcbc6dd7fbe2f218ee39e9aa6873aac0c561509b4cd",
+      "gasLimit": "8000000",
+      "gasUsed": "7905847",
+      "executionGasNetOfRefunds": "6824531",
+      "transactionStatus": 0,
+      "accepted": false,
+      "returnValue": null,
+      "error": "HelperCallFailed",
+      "traceError": "execution reverted",
+      "gasLimitExhausted": true,
+      "outOfGasCalls": 1,
+      "verifierCalls": 1,
+      "helperCalls": 2,
+      "transactionHash": "0xf9d0a63cfd7e13fe94681ddc0e612f775f3b47f93ca7b807ae2b6e7b04cec7d3",
+      "blockNumber": 11
+    },
+    {
+      "name": "64 KiB altered message",
+      "layer": "direct-verifier",
+      "interface": "verify(bytes,bytes,bytes,bytes)",
+      "expected": "reject-or-gas-limit",
+      "keyBytes": 38112,
+      "signatureBytes": 3309,
+      "messageBytes": 65536,
+      "briefUriBytes": null,
+      "calldata": {
+        "bytes": 107236,
+        "zeroBytes": 11052,
+        "nonzeroBytes": 96184,
+        "intrinsicGas": 1604152
+      },
+      "calldataKeccak256": "0x867c7713da083a88a60e231baf4081e97bc758c803505d6ee0ff40c01ad13b2d",
+      "gasLimit": "8000000",
+      "gasUsed": "7914755",
+      "executionGasNetOfRefunds": "6310603",
+      "transactionStatus": 0,
+      "accepted": false,
+      "returnValue": null,
+      "error": "HelperCallFailed",
+      "traceError": "execution reverted",
+      "gasLimitExhausted": true,
+      "outOfGasCalls": 1,
+      "verifierCalls": 1,
+      "helperCalls": 2,
+      "transactionHash": "0xff0247a3200bac89db9f45c2fd60e815b5a563414b8b8870780e0ee438e624c7",
+      "blockNumber": 11
+    },
+    {
+      "name": "128 KiB altered message",
+      "layer": "direct-verifier",
+      "interface": "verify(bytes,bytes,bytes,bytes)",
+      "expected": "reject-or-gas-limit",
+      "keyBytes": 38112,
+      "signatureBytes": 3309,
+      "messageBytes": 131072,
+      "briefUriBytes": null,
+      "calldata": {
+        "bytes": 172772,
+        "zeroBytes": 11327,
+        "nonzeroBytes": 161445,
+        "intrinsicGas": 2649428
+      },
+      "calldataKeccak256": "0xe51b9856e026728f043838687db1f241f03e843378d8e7464213d94499cd5048",
+      "gasLimit": "8000000",
+      "gasUsed": "7933335",
+      "executionGasNetOfRefunds": "5283907",
+      "transactionStatus": 0,
+      "accepted": false,
+      "returnValue": null,
+      "error": "HelperCallFailed",
+      "traceError": "execution reverted",
+      "gasLimitExhausted": true,
+      "outOfGasCalls": 1,
+      "verifierCalls": 1,
+      "helperCalls": 2,
+      "transactionHash": "0xbe8d5dd5e78d9d9ee3646210be99e2362f957732f103f536ae865705ecec3447",
+      "blockNumber": 11
+    },
+    {
+      "name": "valid delegated task",
+      "layer": "account",
+      "interface": "postTask",
+      "expected": "accept",
+      "keyBytes": 38112,
+      "signatureBytes": 3309,
+      "messageBytes": 32,
+      "briefUriBytes": 35,
+      "calldata": {
+        "bytes": 41892,
+        "zeroBytes": 10876,
+        "nonzeroBytes": 31016,
+        "intrinsicGas": 560760
+      },
+      "calldataKeccak256": "0x44374618f8fcec86444572ca4ba521a908ff52544f1142da1ad7ec809420703d",
+      "gasLimit": "8000000",
+      "gasUsed": "2078814",
+      "executionGasNetOfRefunds": "1518054",
+      "transactionStatus": 1,
+      "accepted": true,
+      "returnValue": null,
+      "error": null,
+      "traceError": null,
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 1,
+      "helperCalls": 3,
+      "transactionHash": "0x278bebe64935ac8e7fdbfac2cc86fe20fde98e0f9ed39ed29a865214d8b2050d",
+      "blockNumber": 11
+    },
+    {
+      "name": "empty signature precheck",
+      "layer": "account",
+      "interface": "postTask",
+      "expected": "BadSignature",
+      "keyBytes": 38112,
+      "signatureBytes": 0,
+      "messageBytes": 32,
+      "briefUriBytes": 35,
+      "calldata": {
+        "bytes": 38564,
+        "zeroBytes": 10828,
+        "nonzeroBytes": 27736,
+        "intrinsicGas": 508088
+      },
+      "calldataKeccak256": "0x99b917d861a461fea13d4b1654acb4a17530f20d476a202edbaaacb01dd10b1c",
+      "gasLimit": "8000000",
+      "gasUsed": "544564",
+      "executionGasNetOfRefunds": "36476",
+      "transactionStatus": 0,
+      "accepted": false,
+      "returnValue": null,
+      "error": "BadSignature",
+      "traceError": "execution reverted",
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 0,
+      "helperCalls": 0,
+      "transactionHash": "0x95260141c0478a7b3e1072ad9b0e9c6722b8454ea036947ac193381155d50633",
+      "blockNumber": 11
+    },
+    {
+      "name": "signature truncated by one byte precheck",
+      "layer": "account",
+      "interface": "postTask",
+      "expected": "BadSignature",
+      "keyBytes": 38112,
+      "signatureBytes": 3308,
+      "messageBytes": 32,
+      "briefUriBytes": 35,
+      "calldata": {
+        "bytes": 41892,
+        "zeroBytes": 10877,
+        "nonzeroBytes": 31015,
+        "intrinsicGas": 560748
+      },
+      "calldataKeccak256": "0x8a129b1e7c2a085b1cc563dbf75b44df9cbf5949de943beea384d1943273207d",
+      "gasLimit": "8000000",
+      "gasUsed": "597224",
+      "executionGasNetOfRefunds": "36476",
+      "transactionStatus": 0,
+      "accepted": false,
+      "returnValue": null,
+      "error": "BadSignature",
+      "traceError": "execution reverted",
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 0,
+      "helperCalls": 0,
+      "transactionHash": "0xfe8f2e47dee6ae446faf56c5769b46d2fd4a7d63e6f6bc2dfc0a0e556d6cd765",
+      "blockNumber": 11
+    },
+    {
+      "name": "signature extended by one byte precheck",
+      "layer": "account",
+      "interface": "postTask",
+      "expected": "BadSignature",
+      "keyBytes": 38112,
+      "signatureBytes": 3310,
+      "messageBytes": 32,
+      "briefUriBytes": 35,
+      "calldata": {
+        "bytes": 41892,
+        "zeroBytes": 10876,
+        "nonzeroBytes": 31016,
+        "intrinsicGas": 560760
+      },
+      "calldataKeccak256": "0xa5ff47b40e0f2f3366529cdd0a191aab4135d94a5bdf437a518b671c7955db06",
+      "gasLimit": "8000000",
+      "gasUsed": "597236",
+      "executionGasNetOfRefunds": "36476",
+      "transactionStatus": 0,
+      "accepted": false,
+      "returnValue": null,
+      "error": "BadSignature",
+      "traceError": "execution reverted",
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 0,
+      "helperCalls": 0,
+      "transactionHash": "0x950ac01a4b854a7f3083ee5843051d9fc4820051996a80265305dbcaa2858cb1",
+      "blockNumber": 11
+    },
+    {
+      "name": "exact-length changed challenge",
+      "layer": "account",
+      "interface": "postTask",
+      "expected": "BadSignature",
+      "keyBytes": 38112,
+      "signatureBytes": 3309,
+      "messageBytes": 32,
+      "briefUriBytes": 35,
+      "calldata": {
+        "bytes": 41892,
+        "zeroBytes": 10876,
+        "nonzeroBytes": 31016,
+        "intrinsicGas": 560760
+      },
+      "calldataKeccak256": "0x78244a2fc7d7628e8b6ab827f669b8c4b41cf4394d164551ed3befb6830bc332",
+      "gasLimit": "8000000",
+      "gasUsed": "1810846",
+      "executionGasNetOfRefunds": "1250086",
+      "transactionStatus": 0,
+      "accepted": false,
+      "returnValue": null,
+      "error": "BadSignature",
+      "traceError": "execution reverted",
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 1,
+      "helperCalls": 3,
+      "transactionHash": "0x6dc6041d90cad08b1a843fd0fc936d365b666341751fde04516fdd9544c2692e",
+      "blockNumber": 11
+    },
+    {
+      "name": "exact-length random signature",
+      "layer": "account",
+      "interface": "postTask",
+      "expected": "BadSignature",
+      "keyBytes": 38112,
+      "signatureBytes": 3309,
+      "messageBytes": 32,
+      "briefUriBytes": 35,
+      "calldata": {
+        "bytes": 41892,
+        "zeroBytes": 10850,
+        "nonzeroBytes": 31042,
+        "intrinsicGas": 561072
+      },
+      "calldataKeccak256": "0xae1dbf707d68460dd93ac83ab3a2da0cbf6a4555822caea5f78b4408f3b41ed5",
+      "gasLimit": "8000000",
+      "gasUsed": "653052",
+      "executionGasNetOfRefunds": "91980",
+      "transactionStatus": 0,
+      "accepted": false,
+      "returnValue": null,
+      "error": "BadSignature",
+      "traceError": "execution reverted",
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 1,
+      "helperCalls": 0,
+      "transactionHash": "0x218b65ee38f40a4ed7f40ffd1c9c2d4c7bb1d4cd7691a418de08a474d047143a",
+      "blockNumber": 11
+    },
+    {
+      "name": "different key precheck",
+      "layer": "account",
+      "interface": "postTask",
+      "expected": "BadKey",
+      "keyBytes": 38112,
+      "signatureBytes": 3309,
+      "messageBytes": 32,
+      "briefUriBytes": 35,
+      "calldata": {
+        "bytes": 41892,
+        "zeroBytes": 10865,
+        "nonzeroBytes": 31027,
+        "intrinsicGas": 560892
+      },
+      "calldataKeccak256": "0x679fd483b4d736ca643df0b078c9e6cf9379a8c28ca7c5abe9a7e14c1bc039a0",
+      "gasLimit": "8000000",
+      "gasUsed": "597346",
+      "executionGasNetOfRefunds": "36454",
+      "transactionStatus": 0,
+      "accepted": false,
+      "returnValue": null,
+      "error": "BadKey",
+      "traceError": "execution reverted",
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 0,
+      "helperCalls": 0,
+      "transactionHash": "0x8ea316e2ede05c74320c889324740c1f0959a04c373ed63e449999dc27583598",
+      "blockNumber": 11
+    },
+    {
+      "name": "key truncated by one byte precheck",
+      "layer": "account",
+      "interface": "postTask",
+      "expected": "BadKey",
+      "keyBytes": 38111,
+      "signatureBytes": 3309,
+      "messageBytes": 32,
+      "briefUriBytes": 35,
+      "calldata": {
+        "bytes": 41892,
+        "zeroBytes": 10877,
+        "nonzeroBytes": 31015,
+        "intrinsicGas": 560748
+      },
+      "calldataKeccak256": "0x866831902f8e523ec458b04dc7a2f286f94b06c48b8193e751940e903bb542ce",
+      "gasLimit": "8000000",
+      "gasUsed": "579644",
+      "executionGasNetOfRefunds": "18896",
+      "transactionStatus": 0,
+      "accepted": false,
+      "returnValue": null,
+      "error": "BadKey",
+      "traceError": "execution reverted",
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 0,
+      "helperCalls": 0,
+      "transactionHash": "0x22815a2480877653e8f2c950c4cc60703669150b17e12ac71675717e70682df0",
+      "blockNumber": 11
+    },
+    {
+      "name": "key extended by one byte precheck",
+      "layer": "account",
+      "interface": "postTask",
+      "expected": "BadKey",
+      "keyBytes": 38113,
+      "signatureBytes": 3309,
+      "messageBytes": 32,
+      "briefUriBytes": 35,
+      "calldata": {
+        "bytes": 41924,
+        "zeroBytes": 10908,
+        "nonzeroBytes": 31016,
+        "intrinsicGas": 560888
+      },
+      "calldataKeccak256": "0xc6941c865620424c61633cadb38a281273f62a8a1f056218fd31cc74fd9a6fec",
+      "gasLimit": "8000000",
+      "gasUsed": "579784",
+      "executionGasNetOfRefunds": "18896",
+      "transactionStatus": 0,
+      "accepted": false,
+      "returnValue": null,
+      "error": "BadKey",
+      "traceError": "execution reverted",
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 0,
+      "helperCalls": 0,
+      "transactionHash": "0xcaf031fcc9d9cdaa4103760770dc59fe5c25fdd8a7f52d26f0c26ef32256c7f2",
+      "blockNumber": 11
+    },
+    {
+      "name": "256 KiB signature precheck",
+      "layer": "account",
+      "interface": "postTask",
+      "expected": "BadSignature",
+      "keyBytes": 38112,
+      "signatureBytes": 262144,
+      "messageBytes": 32,
+      "briefUriBytes": 35,
+      "calldata": {
+        "bytes": 300708,
+        "zeroBytes": 11831,
+        "nonzeroBytes": 288877,
+        "intrinsicGas": 4690356
+      },
+      "calldataKeccak256": "0x10212766e3c8269bdff0085ce921bb84acae16041e16158b47ce8de3011fd978",
+      "gasLimit": "8000000",
+      "gasUsed": "4726832",
+      "executionGasNetOfRefunds": "36476",
+      "transactionStatus": 0,
+      "accepted": false,
+      "returnValue": null,
+      "error": "BadSignature",
+      "traceError": "execution reverted",
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 0,
+      "helperCalls": 0,
+      "transactionHash": "0xf04df4890d98ef1fe3fc04ea8b72effe591d0594474627f563f4bafe938aff84",
+      "blockNumber": 11
+    },
+    {
+      "name": "256 KiB key precheck",
+      "layer": "account",
+      "interface": "postTask",
+      "expected": "BadKey",
+      "keyBytes": 262144,
+      "signatureBytes": 3309,
+      "messageBytes": 32,
+      "briefUriBytes": 35,
+      "calldata": {
+        "bytes": 265924,
+        "zeroBytes": 1439,
+        "nonzeroBytes": 264485,
+        "intrinsicGas": 4258516
+      },
+      "calldataKeccak256": "0x237fdeb7d97521afa6142dda813f4c32d14232fcce89b7cb0eb7d81cb78c8e90",
+      "gasLimit": "8000000",
+      "gasUsed": "4277412",
+      "executionGasNetOfRefunds": "18896",
+      "transactionStatus": 0,
+      "accepted": false,
+      "returnValue": null,
+      "error": "BadKey",
+      "traceError": "execution reverted",
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 0,
+      "helperCalls": 0,
+      "transactionHash": "0x5591231dbb77f96ea106be6aa42e8bdad16657c396d1e66c9360eebf08802c8a",
+      "blockNumber": 11
+    },
+    {
+      "name": "altered brief hash",
+      "layer": "account",
+      "interface": "postTask",
+      "expected": "BadSignature",
+      "keyBytes": 38112,
+      "signatureBytes": 3309,
+      "messageBytes": 32,
+      "briefUriBytes": 35,
+      "calldata": {
+        "bytes": 41892,
+        "zeroBytes": 10876,
+        "nonzeroBytes": 31016,
+        "intrinsicGas": 560760
+      },
+      "calldataKeccak256": "0xa2e8418e84b76f814557555fc526c95b4557219433e6ff39b9c3811c763135ae",
+      "gasLimit": "8000000",
+      "gasUsed": "1811488",
+      "executionGasNetOfRefunds": "1250728",
+      "transactionStatus": 0,
+      "accepted": false,
+      "returnValue": null,
+      "error": "BadSignature",
+      "traceError": "execution reverted",
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 1,
+      "helperCalls": 3,
+      "transactionHash": "0x1032e1861a6780db3cba4d813d83e8e7078d9b1f3817b69bb831fcd5cc741be4",
+      "blockNumber": 11
+    },
+    {
+      "name": "128 KiB altered brief URI",
+      "layer": "account",
+      "interface": "postTask",
+      "expected": "BadSignature",
+      "keyBytes": 38112,
+      "signatureBytes": 3309,
+      "messageBytes": 32,
+      "briefUriBytes": 131072,
+      "calldata": {
+        "bytes": 172900,
+        "zeroBytes": 10845,
+        "nonzeroBytes": 162055,
+        "intrinsicGas": 2657260
+      },
+      "calldataKeccak256": "0x2a18558d6f6019e1d43c2498f29e5ea866776c8e206a11df34dc5509a7f06137",
+      "gasLimit": "8000000",
+      "gasUsed": "4030136",
+      "executionGasNetOfRefunds": "1372876",
+      "transactionStatus": 0,
+      "accepted": false,
+      "returnValue": null,
+      "error": "BadSignature",
+      "traceError": "execution reverted",
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 1,
+      "helperCalls": 3,
+      "transactionHash": "0xb29d1bfaa12f429e9db5107293d12d21d1c156495e2e6f8d2bf3fc30aef5ecb2",
+      "blockNumber": 11
+    },
+    {
+      "name": "per-post cap policy failure",
+      "layer": "account",
+      "interface": "postTask",
+      "expected": "CapExceeded",
+      "keyBytes": 38112,
+      "signatureBytes": 3309,
+      "messageBytes": 32,
+      "briefUriBytes": 35,
+      "calldata": {
+        "bytes": 41892,
+        "zeroBytes": 10876,
+        "nonzeroBytes": 31016,
+        "intrinsicGas": 560760
+      },
+      "calldataKeccak256": "0x6b849986d97530c5e51694016dcc73bbdcf8e347293de12a85c29158e085527e",
+      "gasLimit": "8000000",
+      "gasUsed": "577958",
+      "executionGasNetOfRefunds": "17198",
+      "transactionStatus": 0,
+      "accepted": false,
+      "returnValue": null,
+      "error": "CapExceeded",
+      "traceError": "execution reverted",
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 0,
+      "helperCalls": 0,
+      "transactionHash": "0x6d8e4e453547b44f907dda8d3eef4bb343d1077655b8ddaca1c1dcf49c300149",
+      "blockNumber": 11
+    },
+    {
+      "name": "nonce policy failure",
+      "layer": "account",
+      "interface": "postTask",
+      "expected": "BadNonce",
+      "keyBytes": 38112,
+      "signatureBytes": 3309,
+      "messageBytes": 32,
+      "briefUriBytes": 35,
+      "calldata": {
+        "bytes": 41892,
+        "zeroBytes": 10875,
+        "nonzeroBytes": 31017,
+        "intrinsicGas": 560772
+      },
+      "calldataKeccak256": "0xfdf9cef1e0676041debe704bd34cd6e8ab1744f06027854933ccbe1b800cee23",
+      "gasLimit": "8000000",
+      "gasUsed": "575761",
+      "executionGasNetOfRefunds": "14989",
+      "transactionStatus": 0,
+      "accepted": false,
+      "returnValue": null,
+      "error": "BadNonce",
+      "traceError": "execution reverted",
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 0,
+      "helperCalls": 0,
+      "transactionHash": "0x401e0ee538f3d170cde389794c9bc40ad24e6550794c3d5b41cf76e2891e2b45",
+      "blockNumber": 11
+    },
+    {
+      "name": "expiry policy failure",
+      "layer": "account",
+      "interface": "postTask",
+      "expected": "Expired",
+      "keyBytes": 38112,
+      "signatureBytes": 3309,
+      "messageBytes": 32,
+      "briefUriBytes": 35,
+      "calldata": {
+        "bytes": 41892,
+        "zeroBytes": 10876,
+        "nonzeroBytes": 31016,
+        "intrinsicGas": 560760
+      },
+      "calldataKeccak256": "0x3df30fc965b095123e0365cc726f0252bfefdaf5c795e3d3e02ae881ac7c17cf",
+      "gasLimit": "8000000",
+      "gasUsed": "573603",
+      "executionGasNetOfRefunds": "12843",
+      "transactionStatus": 0,
+      "accepted": false,
+      "returnValue": null,
+      "error": "Expired",
+      "traceError": "execution reverted",
+      "gasLimitExhausted": false,
+      "outOfGasCalls": 0,
+      "verifierCalls": 0,
+      "helperCalls": 0,
+      "transactionHash": "0x26f9c5d6e54911d60770f21926b9f6590c644e41f81014eb61604577046df371",
+      "blockNumber": 11
+    }
+  ],
+  "limitations": [
+    "Ephemeral Anvil Cancun measurements, not public-chain transactions, Nitro fees, calldata compression or settlement costs.",
+    "Mined receipt gas includes calldata intrinsic gas; executionGasNetOfRefunds subtracts the Cancun 21000 + 4/16-byte intrinsic charge and still reflects transaction refunds.",
+    "One fresh generated-key sample per listed input shape; observed maxima are not a proven worst-case bound. Every attempted measurement has an explicit 8000000 gas cap.",
+    "Direct-verifier invalid signatures can return a failure value with transaction status 1. accepted records the decoded result; status alone is not authorization.",
+    "Call traces distinguish account prechecks from verifier execution. gasLimitExhausted includes out-of-gas in nested calls under EIP-150; this is resource exhaustion, not a decoded signature rejection.",
+    "Snapshots intentionally revert each measurement afterward; recorded local transaction hashes are evidence of this run, not persistent chain records.",
+    "No operator keys, public RPC, signing-key files, core edits or independent security audit. Existing Keccak helper source-generator provenance gap remains."
+  ]
+}
