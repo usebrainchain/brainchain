@@ -1,0 +1,2463 @@
+{
+  "version": "brainchain.local-slh-sha2-192s-memory.v1",
+  "recordedAt": "2026-12-06T02:02:40.609Z",
+  "result": "passed",
+  "environment": "isolated nonforked Anvil; no public-chain broadcast",
+  "reference": {
+    "report": "reports/verifier.json",
+    "sha256": "3bde41a228b6def502181957e885ec8dc839d738c702902f33994309c4464a2c",
+    "runtimeCodeHash": "0x29ce2f2cd1edca6a1aa308b15d9b0cc7bd421f1926624a73d3d180524a0218d4",
+    "historicalFiles": [
+      {
+        "path": ".gitignore",
+        "bytes": 22,
+        "sha256": "af4ab05e427b8408f81adcadfbc042fc81f69e62cc750bece8b8bde1152886ee"
+      },
+      {
+        "path": "package-lock.json",
+        "bytes": 9713,
+        "sha256": "ce22e9a18435cc9a0465e9d137009f40fd41e4965b40c2b753c1998a8b471e10"
+      },
+      {
+        "path": "package.json",
+        "bytes": 399,
+        "sha256": "dfec0fb23ede0aec01fab346307d6ab2bc157f5c9eb26c765014deece94fcbeb"
+      },
+      {
+        "path": "prepare-vectors.mjs",
+        "bytes": 2474,
+        "sha256": "0e30352c008ebd6739c1073c66fa301b31ddaafdfcb7b60e9988ac8df37f006b"
+      },
+      {
+        "path": "probe.mjs",
+        "bytes": 24993,
+        "sha256": "0d338452812a1e1a5e0ab9de63262c4298be867911d072131ad479ddc32ffee7"
+      },
+      {
+        "path": "README.md",
+        "bytes": 5766,
+        "sha256": "422318e6729c03b004f5b1f180dd9a98211f40e43492ee24dafb229a26fa19a2"
+      },
+      {
+        "path": "reports/verifier.json",
+        "bytes": 142265,
+        "sha256": "3bde41a228b6def502181957e885ec8dc839d738c702902f33994309c4464a2c"
+      },
+      {
+        "path": "REVIEW.md",
+        "bytes": 3469,
+        "sha256": "c0940c00304b2a7d3021b50183d5b8bff6d46d96c3197d88e0383eea19a78d5a"
+      },
+      {
+        "path": "src/SlhDsaSha2192s.sol",
+        "bytes": 7716,
+        "sha256": "bb363ac5767b6c3412eef108de413e93643f3ebe90b288b0541e84ac964e599b"
+      },
+      {
+        "path": "transcript.mjs",
+        "bytes": 4355,
+        "sha256": "5fc9d20fbb157dc99f540ddc820af2e0c32e57dc21a61711a90e856700595b23"
+      },
+      {
+        "path": "transcript.test.mjs",
+        "bytes": 1862,
+        "sha256": "69ae69d7c1b170f52b27e6f03012e1eebdbec994e00187acda544566669a10d9"
+      },
+      {
+        "path": "upstream.json",
+        "bytes": 2507,
+        "sha256": "9216c77bdbe0288ef0f2bd3b99fef5a750a9c589ca1283c24217d5e0dc8fd393"
+      },
+      {
+        "path": "vectors.json",
+        "bytes": 584947,
+        "sha256": "a3f1ea7f80a1451a66dc70d9cd0cfc7b8e8f3cbd26e717280453e3bca6bc14c5"
+      },
+      {
+        "path": "vendor/scl/external/sha512/LibBytes.sol",
+        "bytes": 19617,
+        "sha256": "aa73aca6b1f1a7617ff908116cccd1233c3664bb0f25f90b7aef59d53cff16f7"
+      },
+      {
+        "path": "vendor/scl/external/sha512/Sha2Ext.sol",
+        "bytes": 7510,
+        "sha256": "6805690675019ff8e343da59d4cabfc6cc364b733a80cae7829caffdd0ceb19a"
+      },
+      {
+        "path": "vendor/scl/LICENSE",
+        "bytes": 1070,
+        "sha256": "3d1d72d138fe69058becf7fcbe0ae559bf58d35f2948f1e0e98f01aeb350aadb"
+      },
+      {
+        "path": "vendor/scl/src/hash/SCL_sha512.sol",
+        "bytes": 15126,
+        "sha256": "ddef880e6f70be39ac3ebb108a2a47dbdd892b6576c161be335f27dabfbff006"
+      }
+    ],
+    "preservedHistoricalFiles": [
+      {
+        "path": ".gitignore",
+        "bytes": 22,
+        "sha256": "af4ab05e427b8408f81adcadfbc042fc81f69e62cc750bece8b8bde1152886ee"
+      },
+      {
+        "path": "prepare-vectors.mjs",
+        "bytes": 2474,
+        "sha256": "0e30352c008ebd6739c1073c66fa301b31ddaafdfcb7b60e9988ac8df37f006b"
+      },
+      {
+        "path": "probe.mjs",
+        "bytes": 24993,
+        "sha256": "0d338452812a1e1a5e0ab9de63262c4298be867911d072131ad479ddc32ffee7"
+      },
+      {
+        "path": "README.md",
+        "bytes": 5766,
+        "sha256": "422318e6729c03b004f5b1f180dd9a98211f40e43492ee24dafb229a26fa19a2"
+      },
+      {
+        "path": "reports/verifier.json",
+        "bytes": 142265,
+        "sha256": "3bde41a228b6def502181957e885ec8dc839d738c702902f33994309c4464a2c"
+      },
+      {
+        "path": "REVIEW.md",
+        "bytes": 3469,
+        "sha256": "c0940c00304b2a7d3021b50183d5b8bff6d46d96c3197d88e0383eea19a78d5a"
+      },
+      {
+        "path": "src/SlhDsaSha2192s.sol",
+        "bytes": 7716,
+        "sha256": "bb363ac5767b6c3412eef108de413e93643f3ebe90b288b0541e84ac964e599b"
+      },
+      {
+        "path": "transcript.mjs",
+        "bytes": 4355,
+        "sha256": "5fc9d20fbb157dc99f540ddc820af2e0c32e57dc21a61711a90e856700595b23"
+      },
+      {
+        "path": "transcript.test.mjs",
+        "bytes": 1862,
+        "sha256": "69ae69d7c1b170f52b27e6f03012e1eebdbec994e00187acda544566669a10d9"
+      },
+      {
+        "path": "upstream.json",
+        "bytes": 2507,
+        "sha256": "9216c77bdbe0288ef0f2bd3b99fef5a750a9c589ca1283c24217d5e0dc8fd393"
+      },
+      {
+        "path": "vectors.json",
+        "bytes": 584947,
+        "sha256": "a3f1ea7f80a1451a66dc70d9cd0cfc7b8e8f3cbd26e717280453e3bca6bc14c5"
+      },
+      {
+        "path": "vendor/scl/external/sha512/LibBytes.sol",
+        "bytes": 19617,
+        "sha256": "aa73aca6b1f1a7617ff908116cccd1233c3664bb0f25f90b7aef59d53cff16f7"
+      },
+      {
+        "path": "vendor/scl/external/sha512/Sha2Ext.sol",
+        "bytes": 7510,
+        "sha256": "6805690675019ff8e343da59d4cabfc6cc364b733a80cae7829caffdd0ceb19a"
+      },
+      {
+        "path": "vendor/scl/LICENSE",
+        "bytes": 1070,
+        "sha256": "3d1d72d138fe69058becf7fcbe0ae559bf58d35f2948f1e0e98f01aeb350aadb"
+      },
+      {
+        "path": "vendor/scl/src/hash/SCL_sha512.sol",
+        "bytes": 15126,
+        "sha256": "ddef880e6f70be39ac3ebb108a2a47dbdd892b6576c161be335f27dabfbff006"
+      }
+    ],
+    "allExistingBytesPreservedDuringRun": true
+  },
+  "dependencyProfile": {
+    "name": "tmp-0.2.7",
+    "actualManifests": [
+      {
+        "path": "package-lock.json",
+        "bytes": 9307,
+        "sha256": "a13b13d551b30e6bb26fc0527aa77b37ea565b6e9c03ebcd9051b7bafbf2d3eb"
+      },
+      {
+        "path": "package.json",
+        "bytes": 459,
+        "sha256": "17a4c4dc63eb412f78ffa4d65e332f26247b769b2ffbfd19f4eab55554ce595b"
+      }
+    ],
+    "intentionalManifestChanges": [
+      {
+        "path": "package-lock.json",
+        "historical": {
+          "path": "package-lock.json",
+          "bytes": 9713,
+          "sha256": "ce22e9a18435cc9a0465e9d137009f40fd41e4965b40c2b753c1998a8b471e10"
+        },
+        "selected": {
+          "path": "package-lock.json",
+          "bytes": 9307,
+          "sha256": "a13b13d551b30e6bb26fc0527aa77b37ea565b6e9c03ebcd9051b7bafbf2d3eb"
+        },
+        "profileSource": "profiles/tmp-0.2.7/package-lock.json"
+      },
+      {
+        "path": "package.json",
+        "historical": {
+          "path": "package.json",
+          "bytes": 399,
+          "sha256": "dfec0fb23ede0aec01fab346307d6ab2bc157f5c9eb26c765014deece94fcbeb"
+        },
+        "selected": {
+          "path": "package.json",
+          "bytes": 459,
+          "sha256": "17a4c4dc63eb412f78ffa4d65e332f26247b769b2ffbfd19f4eab55554ce595b"
+        },
+        "profileSource": "profiles/tmp-0.2.7/package.json"
+      }
+    ],
+    "profileSources": [
+      {
+        "path": "profiles/tmp-0.2.7/package.json",
+        "bytes": 459,
+        "sha256": "17a4c4dc63eb412f78ffa4d65e332f26247b769b2ffbfd19f4eab55554ce595b"
+      },
+      {
+        "path": "profiles/tmp-0.2.7/package-lock.json",
+        "bytes": 9307,
+        "sha256": "a13b13d551b30e6bb26fc0527aa77b37ea565b6e9c03ebcd9051b7bafbf2d3eb"
+      }
+    ],
+    "installedDependencies": [
+      {
+        "package": "@noble/post-quantum",
+        "version": "0.7.1",
+        "packageSha256": "193687769e8bd4d6a098a1c7f78985c2eadf23b70f2005369eb986521b28927f"
+      },
+      {
+        "package": "ethers",
+        "version": "6.17.0",
+        "packageSha256": "d644d7df228197962e4ca19824b06e8d50dce0b5ee2aced63dcfc2a11ec7b90f"
+      },
+      {
+        "package": "solc",
+        "version": "0.8.28",
+        "packageSha256": "d9062b42d4e7861ba23849de567de0365e88fbc2c60994d2420096d602fb7693"
+      }
+    ],
+    "loadedModules": [
+      {
+        "specifier": "@noble/post-quantum/slh-dsa.js",
+        "path": "node_modules/@noble/post-quantum/slh-dsa.js",
+        "sha256": "95c9292df4c2b371f6547d63ebe933d50c058f8068543285c665f4b54e14abe5"
+      },
+      {
+        "specifier": "ethers",
+        "path": "node_modules/ethers/lib.esm/index.js",
+        "sha256": "586bc08ce4c6bdb64f2972f9284f9eca568b7211f33c387d5b83f63887ffc468"
+      },
+      {
+        "specifier": "solc",
+        "path": "node_modules/solc/index.js",
+        "sha256": "5621a3a6709de448b29177adc0729bbb3d7fecc3e089b4566270fdb828afe222"
+      }
+    ],
+    "installedTmp": {
+      "version": "0.2.7",
+      "packageSha256": "58dddc0fa17fbd6f4329189ffcd66d7c4a6c0487896accaf4e9853ba7462df2c"
+    },
+    "installedFileInventory": {
+      "entries": 2132,
+      "sha256": "9f988e58be2d5859c705bb08d0f23cc4079720552bb43e1875a2600318194eda"
+    }
+  },
+  "additions": [
+    {
+      "path": "memory-probe.mjs",
+      "bytes": 26506,
+      "sha256": "ce76edffe4d5c794214b70e115ded7a27ea365790188da10ac181127f0cfdbde"
+    },
+    {
+      "path": "memory-fixtures.mjs",
+      "bytes": 3175,
+      "sha256": "25f44823f9e66b06163cfbf618c1ad9ff46f9751a55f4d7883c9bb6e65a0db35"
+    },
+    {
+      "path": "src/SlhDsaSha2192sMemory.sol",
+      "bytes": 8359,
+      "sha256": "9616b8f8d4159fe16c344a78bcb52338201d7f01a0089d2578bca2bf5d3cf257"
+    },
+    {
+      "path": "src/MemoryComposition.sol",
+      "bytes": 2556,
+      "sha256": "8f33d18099dbbc587a0d2ea75364b94a1f3f3d4c653820c8214ece4f8d562859"
+    }
+  ],
+  "profile": {
+    "chainId": 31340,
+    "hardfork": "Cancun",
+    "anvilSha256": "ecbb4b717269b7d59602dbc3fe73927b7cb29cc56b7a5a3e00d89fef2c91cc18",
+    "blockGasLimit": 100000000,
+    "transactionGasLimit": 80000000,
+    "enlargedLocalEnvelope": true,
+    "gasPrice": "1000000000",
+    "calibration": {
+      "transactionHash": "0x2cfb504204cbb9025b937d96d9005d0d34d0edaf2330b0457b10004a09a96b43",
+      "blockHash": "0xccf7f6414e4b888dfcc7ae8b263d3f28784b98e986ee0a7208c919940e518cff",
+      "blockNumber": 1,
+      "gasUsed": 37384,
+      "signedGasLimit": 100000,
+      "status": 1
+    }
+  },
+  "compiler": {
+    "version": "0.8.28+commit.7893614a.Emscripten.clang",
+    "binarySha256": "9ef37cc1d2597ed6d2f706a960f449e33eb9eee920936cea77b11e6f43861970",
+    "referenceSettings": {
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "viaIR": false,
+      "evmVersion": "cancun",
+      "metadata": {
+        "bytecodeHash": "none",
+        "appendCBOR": false
+      },
+      "outputSelection": {
+        "src/SlhDsaSha2192s.sol": {
+          "SlhDsaSha2192s": [
+            "abi",
+            "evm.bytecode.object",
+            "evm.deployedBytecode.object"
+          ]
+        }
+      }
+    },
+    "variantSettings": {
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "viaIR": false,
+      "evmVersion": "cancun",
+      "metadata": {
+        "bytecodeHash": "none",
+        "appendCBOR": false
+      },
+      "outputSelection": {
+        "src/SlhDsaSha2192sMemory.sol": {
+          "SlhDsaSha2192sMemory": [
+            "abi",
+            "evm.bytecode.object",
+            "evm.deployedBytecode.object"
+          ]
+        },
+        "src/MemoryComposition.sol": {
+          "MemoryComposition": [
+            "abi",
+            "evm.bytecode.object",
+            "evm.deployedBytecode.object"
+          ]
+        }
+      }
+    }
+  },
+  "oracles": {
+    "node": "v24.14.0",
+    "noble": "0.7.1",
+    "openssl": {
+      "version": "OpenSSL 3.6.3 9 Jun 2026 (Library: OpenSSL 3.6.3 9 Jun 2026)",
+      "binarySha256": "103fc7706cf6646f226d96f29242d81890363499afc730e7ef1fadd64b3a123c",
+      "provider": "default",
+      "configuration": "OPENSSL_CONF=/dev/null; fixed locale"
+    },
+    "exactRetainedInputHashes": true,
+    "officialCases": 14,
+    "officialAccepted": 2,
+    "officialRejected": 12,
+    "genericCases": 35,
+    "adapterCases": 2
+  },
+  "allocatorDesign": [
+    "Only temporary allocations made after _f or _t entry are reclaimed, after digest bytes are captured as scalar stack values.",
+    "_h has an outer checkpoint covering its pair buffer. _t restores its inner checkpoint first; _h then restores its own.",
+    "Caller-owned Address objects, inputs, result structs, digest, FORS roots and WOTS endpoints precede checkpoints and remain allocated. This is not a loop-wide rewind or elimination of all allocation.",
+    "Rollback assembly is unannotated. Upstream SHA512 assembly, prefix bytes, hash algorithms and address semantics are unchanged."
+  ],
+  "builds": [
+    {
+      "name": "SlhDsaSha2192s",
+      "runtimeBytes": 7999,
+      "creationBytes": 8027,
+      "runtimeCodeHash": "0x29ce2f2cd1edca6a1aa308b15d9b0cc7bd421f1926624a73d3d180524a0218d4",
+      "creationCodeHash": "0x3107850063fc4a342972f6ae85ee5b1e390a452e86f2dff627560d923c31b79f",
+      "compilerInputSha256": "016dae8f0a89df45c761d6e1a9e8b69e2847c8339fd7dafca364a2574caeacc9",
+      "warnings": [],
+      "deployment": {
+        "transactionHash": "0x98c63158c5ef16f461590600ac521ef34496de9a2469a75945b6f1a3d434d136",
+        "blockHash": "0xb6df5c3eb7c858a42a4c216787737e94ba24a32d8a3f6384c41f1917e2667027",
+        "blockNumber": 2,
+        "gasUsed": 1782721,
+        "signedGasLimit": 10000000,
+        "status": 1
+      }
+    },
+    {
+      "name": "SlhDsaSha2192sMemory",
+      "runtimeBytes": 8037,
+      "creationBytes": 8065,
+      "runtimeCodeHash": "0xad163ded6efb7d9556c1dbed49dd0e5e5a002d78462d066b611d8c5c10fe2016",
+      "creationCodeHash": "0xe1f9bf1ad48debdbd08dbbe5832f357780889d6cdf1d848e3857685226c24b5e",
+      "compilerInputSha256": "945c7e3fb1cdb9c45c83987d308b79c3410ef4621e2dffed2dd950d05de86d80",
+      "warnings": [],
+      "deployment": {
+        "transactionHash": "0xc459d2240d7c2e7e476973308c3a154fcba79a4a256859bc1a04c59876f938a2",
+        "blockHash": "0x32ee4e0ecdaffb7df2008c5729fbd50897afdfdf97e077cbdec87f3c9d1c1731",
+        "blockNumber": 3,
+        "gasUsed": 1790971,
+        "signedGasLimit": 10000000,
+        "status": 1
+      }
+    },
+    {
+      "name": "MemoryComposition",
+      "runtimeBytes": 9543,
+      "creationBytes": 9571,
+      "runtimeCodeHash": "0x7cecea0b5c076bb2e5b0f6e066fb5ae51638a73d2d8466e6339820ca3d60414b",
+      "creationCodeHash": "0xfb6cfb5ff8fb0fc2f8410e4691d702b5b8c4a0ee62b160779e5e23ac6989fbb2",
+      "compilerInputSha256": "945c7e3fb1cdb9c45c83987d308b79c3410ef4621e2dffed2dd950d05de86d80",
+      "warnings": [],
+      "deployment": {
+        "transactionHash": "0x39813e1c573776d3ea083e7a4870287dbc60d2adf3536d005bfec0dcb11c98e1",
+        "blockHash": "0x0307278f82ab75ef80404db21c8d209cf09d6d3525985a9b7e235175c95b2e66",
+        "blockNumber": 4,
+        "gasUsed": 2116597,
+        "signedGasLimit": 10000000,
+        "status": 1
+      }
+    }
+  ],
+  "compositions": [
+    {
+      "inputBytes": 0,
+      "inputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "dirtyPadding": false,
+      "expected": {
+        "first": "0x64852f884c0e13dbff51f4d612aef3a21616d55f728ca305",
+        "pair": "0x27e8e790ffb1aa4fcc3395d39d3f97c41f322cc4fa01de29",
+        "chain": "0xb1a86b7f429c61f3666c96e3cb6eecb80d13fc9c14925482",
+        "zeroInput": "0x822620dfc59e467b8fb5c9a9fe609a82a54dd2b1eb220349",
+        "live": "0x8824820c867adaae475bc612ad74622294143d50171d99219328eac9e081d31b",
+        "zeroHash": "0xad3228b676f7d3cd4284a5443f17f1962b36e491b30a40b2405849e597ba5fb5"
+      },
+      "checks": {
+        "allDigestOraclesMatch": true,
+        "liveMemoryUnchanged": true,
+        "zeroSlotPreserved": true,
+        "allocatorRestoredPerHelper": true,
+        "newlyAllocatedZeroBytesCorrect": true
+      },
+      "checkpoint": "4544",
+      "finalPointer": "4640",
+      "transactionHash": "0x9d3c717f508d6d4ed8ab633e7ca8b5a18cc6470c03abc312ad58696a8a7e750c",
+      "blockHash": "0x5c3d63402dab9f636e50504ec5003a17d29fe99894e45fd83d8427fbeef29fbf",
+      "blockNumber": 5,
+      "gasUsed": 517249,
+      "signedGasLimit": 5000000,
+      "status": 1
+    },
+    {
+      "inputBytes": 1,
+      "inputSha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+      "dirtyPadding": true,
+      "expected": {
+        "first": "0xf61acb73028925c3086a2e3c67867592226281eae48e0ef9",
+        "pair": "0xe1838907400df6a208a5e3f33a0f954fd36a7e351a1f988c",
+        "chain": "0x2a6bf9f55bb2c4ce3decabb829855d480469b797ba715771",
+        "zeroInput": "0x822620dfc59e467b8fb5c9a9fe609a82a54dd2b1eb220349",
+        "live": "0x9090d95893c01e02a28230e4c494fa0d22ceec856a40c72dc4c13a3166089b41",
+        "zeroHash": "0xad3228b676f7d3cd4284a5443f17f1962b36e491b30a40b2405849e597ba5fb5"
+      },
+      "checks": {
+        "allDigestOraclesMatch": true,
+        "liveMemoryUnchanged": true,
+        "zeroSlotPreserved": true,
+        "allocatorRestoredPerHelper": true,
+        "newlyAllocatedZeroBytesCorrect": true
+      },
+      "checkpoint": "4672",
+      "finalPointer": "4768",
+      "transactionHash": "0xc69071a1eea8a1e26770b9483c82e2283a0f52f80d39c44d29e458133d30268b",
+      "blockHash": "0x8488b45b55f5d486b977d1b16a6d6947d0aff3eaadb55876e54ef56dfedaaa4f",
+      "blockNumber": 6,
+      "gasUsed": 517476,
+      "signedGasLimit": 5000000,
+      "status": 1
+    },
+    {
+      "inputBytes": 23,
+      "inputSha256": "f6a954a68555187d88cd9a026940d15ab2a7e24c7517d21ceeb028e93c96f318",
+      "dirtyPadding": true,
+      "expected": {
+        "first": "0x3c334d95990adc6071cbad3cc8b1d67917ace53697d09cec",
+        "pair": "0xa10d655f7f27a446c4edf206acff175e8f813407c1980f2e",
+        "chain": "0x8f5c1fdac790bd160a958a14e9e3475e6022b56a2458c1cf",
+        "zeroInput": "0x822620dfc59e467b8fb5c9a9fe609a82a54dd2b1eb220349",
+        "live": "0x957984002aa231fa76acb9fbcc5c4efa9a2913bd450ecd651f9d7b7e5ba8d451",
+        "zeroHash": "0xad3228b676f7d3cd4284a5443f17f1962b36e491b30a40b2405849e597ba5fb5"
+      },
+      "checks": {
+        "allDigestOraclesMatch": true,
+        "liveMemoryUnchanged": true,
+        "zeroSlotPreserved": true,
+        "allocatorRestoredPerHelper": true,
+        "newlyAllocatedZeroBytesCorrect": true
+      },
+      "checkpoint": "4672",
+      "finalPointer": "4768",
+      "transactionHash": "0x16611135cfecc2c2bd4b1432b3a48a4ee9c243d2d464e0a387eb0d4992cb2b1f",
+      "blockHash": "0xd384ab474e02924aec93b571e18306297c2addba8d9c520bbb2f1e0c8b8875b7",
+      "blockNumber": 7,
+      "gasUsed": 517813,
+      "signedGasLimit": 5000000,
+      "status": 1
+    },
+    {
+      "inputBytes": 24,
+      "inputSha256": "1d64add2a6388367c9bc2d1f1b384b069a6ef382cdaaa89771dd103e28613a25",
+      "dirtyPadding": true,
+      "expected": {
+        "first": "0xbbde06447807d0374e14129a48aea39e1d8dfb09afd1d284",
+        "pair": "0x903bc835168cec6c9c79eedf64150f85a9d6e9d9a1961070",
+        "chain": "0xbfac30e3c5f600e8e0b9c0c169348f34637af950606f7db2",
+        "zeroInput": "0x822620dfc59e467b8fb5c9a9fe609a82a54dd2b1eb220349",
+        "live": "0x9c956bc296b722b46424463097853134bd1a0c89279d4b6365782f6a0ba84ab7",
+        "zeroHash": "0xad3228b676f7d3cd4284a5443f17f1962b36e491b30a40b2405849e597ba5fb5"
+      },
+      "checks": {
+        "allDigestOraclesMatch": true,
+        "liveMemoryUnchanged": true,
+        "zeroSlotPreserved": true,
+        "allocatorRestoredPerHelper": true,
+        "newlyAllocatedZeroBytesCorrect": true
+      },
+      "checkpoint": "4672",
+      "finalPointer": "4768",
+      "transactionHash": "0x3834f4ff320da7a8a078a1785e6a9fac8cd2e3883c1bfe1a9a64323e0dda0afc",
+      "blockHash": "0x8deaa60927d6d5366936ac5c8bd0689f57fcb3f4d2218c98f2b34975f0c73c76",
+      "blockNumber": 8,
+      "gasUsed": 517825,
+      "signedGasLimit": 5000000,
+      "status": 1
+    },
+    {
+      "inputBytes": 25,
+      "inputSha256": "b729ce724d9a48d3884dbfcbee1d3793d922b29fa9d639e7290af4978263772b",
+      "dirtyPadding": true,
+      "expected": {
+        "first": "0x67df07fd7f36c457ca9827bb8233d460f30a29ed600d59cc",
+        "pair": "0x3f4818dfb7e470836cdc2f9baea15377a045cdc911821af0",
+        "chain": "0xc346a3961d4bcac94cf05db5986d74e746e2183b04c57b3c",
+        "zeroInput": "0x822620dfc59e467b8fb5c9a9fe609a82a54dd2b1eb220349",
+        "live": "0x36f4f3badaa656c9787c9136911ae3ed19d6e12512dd5e7ceb2f8b6d66f568e0",
+        "zeroHash": "0xad3228b676f7d3cd4284a5443f17f1962b36e491b30a40b2405849e597ba5fb5"
+      },
+      "checks": {
+        "allDigestOraclesMatch": true,
+        "liveMemoryUnchanged": true,
+        "zeroSlotPreserved": true,
+        "allocatorRestoredPerHelper": true,
+        "newlyAllocatedZeroBytesCorrect": true
+      },
+      "checkpoint": "4672",
+      "finalPointer": "4768",
+      "transactionHash": "0x123012b8e525442d4a9050488c2bccbbb8283388a5d97154bd03a52afdfa6c2c",
+      "blockHash": "0xbee308ee00f1369ba0937e64f644af1fdbf13c6b4bfd96c42b24fba2920090ff",
+      "blockNumber": 9,
+      "gasUsed": 517837,
+      "signedGasLimit": 5000000,
+      "status": 1
+    },
+    {
+      "inputBytes": 31,
+      "inputSha256": "4f23c2ca8c5c962e50cd31e221bfb6d0adca19111dca8e0c62598ff146dd19c4",
+      "dirtyPadding": true,
+      "expected": {
+        "first": "0x8182072c9336d83e66e9990225ad3073ae74d0dcf3c5ba94",
+        "pair": "0x264a2c8c717224247b172bc4f7a2ea2af38a8039fbe24402",
+        "chain": "0xbdf5d58e8888817f3592c822f45b3f1aad016a42c174848f",
+        "zeroInput": "0x822620dfc59e467b8fb5c9a9fe609a82a54dd2b1eb220349",
+        "live": "0x9a3672b231207c76ad79811b93bf4b9f9632a56b53063d3023b1a1546a946efe",
+        "zeroHash": "0xad3228b676f7d3cd4284a5443f17f1962b36e491b30a40b2405849e597ba5fb5"
+      },
+      "checks": {
+        "allDigestOraclesMatch": true,
+        "liveMemoryUnchanged": true,
+        "zeroSlotPreserved": true,
+        "allocatorRestoredPerHelper": true,
+        "newlyAllocatedZeroBytesCorrect": true
+      },
+      "checkpoint": "4672",
+      "finalPointer": "4768",
+      "transactionHash": "0x39fee9cb7235a44e350b053ebf80739c9f862d9aaf08e78eed0731e191e550ab",
+      "blockHash": "0x41f7d3b1e1e75067a8bbf3ce86d5b493d72c7de58649ea32c5f717c7996769ed",
+      "blockNumber": 10,
+      "gasUsed": 517909,
+      "signedGasLimit": 5000000,
+      "status": 1
+    },
+    {
+      "inputBytes": 32,
+      "inputSha256": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
+      "dirtyPadding": false,
+      "expected": {
+        "first": "0x513890f9652deb37c1b8ea536a6ac28667ccd344915756bf",
+        "pair": "0x7348f490822109859ef2cbc064151836f2ed50830499710a",
+        "chain": "0x87cef05798435694764c78778d7964b1ab4e7d4367028421",
+        "zeroInput": "0x822620dfc59e467b8fb5c9a9fe609a82a54dd2b1eb220349",
+        "live": "0x921162e7edac92bbc74e337b3173012e8ff178f6b1ef63be6418ab3a14ea7131",
+        "zeroHash": "0xad3228b676f7d3cd4284a5443f17f1962b36e491b30a40b2405849e597ba5fb5"
+      },
+      "checks": {
+        "allDigestOraclesMatch": true,
+        "liveMemoryUnchanged": true,
+        "zeroSlotPreserved": true,
+        "allocatorRestoredPerHelper": true,
+        "newlyAllocatedZeroBytesCorrect": true
+      },
+      "checkpoint": "4672",
+      "finalPointer": "4768",
+      "transactionHash": "0xc3c5d187318353a2f070e90253bd5bad9e979449f42ba8fb7f970d656afc40c0",
+      "blockHash": "0x1b3e99c3a05511944d57be293719a2958811325b00f6d943dab4d3b4425e1437",
+      "blockNumber": 11,
+      "gasUsed": 517897,
+      "signedGasLimit": 5000000,
+      "status": 1
+    },
+    {
+      "inputBytes": 33,
+      "inputSha256": "5d8fcfefa9aeeb711fb8ed1e4b7d5c8a9bafa46e8e76e68aa18adce5a10df6ab",
+      "dirtyPadding": true,
+      "expected": {
+        "first": "0x6ce0e25709135501ffdd98883a7deec89d7c2dd555ecbfce",
+        "pair": "0xbb429332ff6de422a59816a876346481ec702d730f5d066a",
+        "chain": "0x5d0c92ac5cafad67f9227ad0b31da1ab9c38a3a257f0c8bf",
+        "zeroInput": "0x822620dfc59e467b8fb5c9a9fe609a82a54dd2b1eb220349",
+        "live": "0xd7ed0921942a828a0dd2b055de5386161a9502b6519479abfca2d8fae67c57ab",
+        "zeroHash": "0xad3228b676f7d3cd4284a5443f17f1962b36e491b30a40b2405849e597ba5fb5"
+      },
+      "checks": {
+        "allDigestOraclesMatch": true,
+        "liveMemoryUnchanged": true,
+        "zeroSlotPreserved": true,
+        "allocatorRestoredPerHelper": true,
+        "newlyAllocatedZeroBytesCorrect": true
+      },
+      "checkpoint": "4800",
+      "finalPointer": "4896",
+      "transactionHash": "0xfff54e9d6932d62e9e32fd1f8cf4106ecfcc3bf367ca130c4b6e86c9bb2a308e",
+      "blockHash": "0xa63eac930f247575064ad2146a8684dc84192800bec19ca8dbe4eb312538af4a",
+      "blockNumber": 12,
+      "gasUsed": 518125,
+      "signedGasLimit": 5000000,
+      "status": 1
+    },
+    {
+      "inputBytes": 48,
+      "inputSha256": "4dbdc2b2b62cb00749785bc84202236dbc3777d74660611b8e58812f0cfde6c3",
+      "dirtyPadding": true,
+      "expected": {
+        "first": "0x70e3d9382fda100f80f84944781797b47dc3570edf8ec64d",
+        "pair": "0xf5f143736e57b9632486c2c68a8743288901f6a1c515527f",
+        "chain": "0xb5010b356b5460d325e27989e30f8a4775972d6c23418d0c",
+        "zeroInput": "0x822620dfc59e467b8fb5c9a9fe609a82a54dd2b1eb220349",
+        "live": "0xe097a085cbf2db2b0b013513bce2b070434f8df6a28e99e485b4b807ecfb4d52",
+        "zeroHash": "0xad3228b676f7d3cd4284a5443f17f1962b36e491b30a40b2405849e597ba5fb5"
+      },
+      "checks": {
+        "allDigestOraclesMatch": true,
+        "liveMemoryUnchanged": true,
+        "zeroSlotPreserved": true,
+        "allocatorRestoredPerHelper": true,
+        "newlyAllocatedZeroBytesCorrect": true
+      },
+      "checkpoint": "4800",
+      "finalPointer": "4896",
+      "transactionHash": "0xaa9473f9cbcce68d4e5840d3a06641c57ea948ca24e5cd59054ae85cac591684",
+      "blockHash": "0x5b099ab49eef86e2a766c05bc0a123e956f53ecb533cd0279a4dbaca177cfcd8",
+      "blockNumber": 13,
+      "gasUsed": 518378,
+      "signedGasLimit": 5000000,
+      "status": 1
+    },
+    {
+      "inputBytes": 63,
+      "inputSha256": "29af2686fd53374a36b0846694cc342177e428d1647515f078784d69cdb9e488",
+      "dirtyPadding": true,
+      "expected": {
+        "first": "0xfb624de689ce1d63b6dd3ea204df8b66b810be925126091c",
+        "pair": "0x86f2b475c3d9b12dd95b253f74641fc0ef4a55b05da49abe",
+        "chain": "0x8cefed7f3b13942db8c085cb041648d534a5fec90cb6b40e",
+        "zeroInput": "0x822620dfc59e467b8fb5c9a9fe609a82a54dd2b1eb220349",
+        "live": "0x564ad7b1ee7fdd6ad3b38be0c6603a74279d33b5998596d7fe45122829d22c7b",
+        "zeroHash": "0xad3228b676f7d3cd4284a5443f17f1962b36e491b30a40b2405849e597ba5fb5"
+      },
+      "checks": {
+        "allDigestOraclesMatch": true,
+        "liveMemoryUnchanged": true,
+        "zeroSlotPreserved": true,
+        "allocatorRestoredPerHelper": true,
+        "newlyAllocatedZeroBytesCorrect": true
+      },
+      "checkpoint": "4800",
+      "finalPointer": "4896",
+      "transactionHash": "0x4cf0e5c53677902227089bcf818519c770b9d64ebc608f891e38b021e302a007",
+      "blockHash": "0x57068d3ae043e14b09bfbccacc0f0a0877f4e4dd396da386c59bd4a498061f81",
+      "blockNumber": 14,
+      "gasUsed": 518558,
+      "signedGasLimit": 5000000,
+      "status": 1
+    },
+    {
+      "inputBytes": 64,
+      "inputSha256": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+      "dirtyPadding": false,
+      "expected": {
+        "first": "0x4b592d1e5f65e811af2f5ee2818365251b15d651de35e511",
+        "pair": "0xe2078ac1bca33bd935be12dc0c1bf703e286272bcf70e7d2",
+        "chain": "0x282bf2eff98d6d8a5250ac87ea08925b5c0ce21282e90d55",
+        "zeroInput": "0x822620dfc59e467b8fb5c9a9fe609a82a54dd2b1eb220349",
+        "live": "0x428d752499e1f77c9b5252daeab4cebc2daeb391a52bc965b6ec59a2b7931de9",
+        "zeroHash": "0xad3228b676f7d3cd4284a5443f17f1962b36e491b30a40b2405849e597ba5fb5"
+      },
+      "checks": {
+        "allDigestOraclesMatch": true,
+        "liveMemoryUnchanged": true,
+        "zeroSlotPreserved": true,
+        "allocatorRestoredPerHelper": true,
+        "newlyAllocatedZeroBytesCorrect": true
+      },
+      "checkpoint": "4800",
+      "finalPointer": "4896",
+      "transactionHash": "0xbe1f225d439854842caf6a554a66712fe78f25d1abd591bcd77a163d6d9cf121",
+      "blockHash": "0x303fc288c94f0def90d75449293bd3d1725402b048197ca57967d1c30f337cff",
+      "blockNumber": 15,
+      "gasUsed": 518546,
+      "signedGasLimit": 5000000,
+      "status": 1
+    },
+    {
+      "inputBytes": 65,
+      "inputSha256": "4bfd2c8b6f1eec7a2afeb48b934ee4b2694182027e6d0fc075074f2fabb31781",
+      "dirtyPadding": true,
+      "expected": {
+        "first": "0x2d465cc2626cfa43149d038b14aa27e32a2094af2b429fe1",
+        "pair": "0x0d9bbac782ebba1fa650bcd6634391208d81bf9511114ad4",
+        "chain": "0xa6221a91e3fff9888cb461330f3c39306c3074b79f2974b4",
+        "zeroInput": "0x822620dfc59e467b8fb5c9a9fe609a82a54dd2b1eb220349",
+        "live": "0x56e2fb53c2e3c93f1893aba099daf3839a7b6430503963507ccf709c9f5075f7",
+        "zeroHash": "0xad3228b676f7d3cd4284a5443f17f1962b36e491b30a40b2405849e597ba5fb5"
+      },
+      "checks": {
+        "allDigestOraclesMatch": true,
+        "liveMemoryUnchanged": true,
+        "zeroSlotPreserved": true,
+        "allocatorRestoredPerHelper": true,
+        "newlyAllocatedZeroBytesCorrect": true
+      },
+      "checkpoint": "4928",
+      "finalPointer": "5024",
+      "transactionHash": "0xd126e41ddb19fe095a304e751a773c37d50974a6ce2f723b997634a57bd98c58",
+      "blockHash": "0x4521957fb5ca5657add332e91ee4c5b435b4d7205b57e9b763384b5951ebc19a",
+      "blockNumber": 16,
+      "gasUsed": 518773,
+      "signedGasLimit": 5000000,
+      "status": 1
+    },
+    {
+      "inputBytes": 127,
+      "inputSha256": "92ca0fa6651ee2f97b884b7246a562fa71250fedefe5ebf270d31c546bfea976",
+      "dirtyPadding": true,
+      "expected": {
+        "first": "0x47973cf3a367b661d905d6ed38142959491e7b04d8ade5e8",
+        "pair": "0xf314404fdbdc298a14c3c76f0d30520d4df364fdd3c9ad9c",
+        "chain": "0xc8a766e686dfab6b0297c865751e371ea2f548d38a5c8987",
+        "zeroInput": "0x822620dfc59e467b8fb5c9a9fe609a82a54dd2b1eb220349",
+        "live": "0x3e9051b88725b9018f3145b9c76fd254b64169bc252cc7a8a5d863e525cda7ea",
+        "zeroHash": "0xad3228b676f7d3cd4284a5443f17f1962b36e491b30a40b2405849e597ba5fb5"
+      },
+      "checks": {
+        "allDigestOraclesMatch": true,
+        "liveMemoryUnchanged": true,
+        "zeroSlotPreserved": true,
+        "allocatorRestoredPerHelper": true,
+        "newlyAllocatedZeroBytesCorrect": true
+      },
+      "checkpoint": "5056",
+      "finalPointer": "5152",
+      "transactionHash": "0x4d07aee84718f59353563a9c7406a6661f0bd94ab3285dd7939223894d8715a1",
+      "blockHash": "0x87099fc6423b315dfee02a5d0d2a7df5ea35f5a1ed9191f6ce32410769490db6",
+      "blockNumber": 17,
+      "gasUsed": 561679,
+      "signedGasLimit": 5000000,
+      "status": 1
+    },
+    {
+      "inputBytes": 128,
+      "inputSha256": "471fb943aa23c511f6f72f8d1652d9c880cfa392ad80503120547703e56a2be5",
+      "dirtyPadding": false,
+      "expected": {
+        "first": "0x51b47ba76062f5383a35cdbf7e9fcaa8ed0407db45287278",
+        "pair": "0x818cd35eefccc50ef81e053456d965749c244a0a64f2a619",
+        "chain": "0x847380fd4e5e16e7a82f781e7d9fc445d6ec233c19b2b6c2",
+        "zeroInput": "0x822620dfc59e467b8fb5c9a9fe609a82a54dd2b1eb220349",
+        "live": "0x906224844f86f5ff1c6fd30cd8789e6b0d2f64e29ec35ee406384f08d08461a3",
+        "zeroHash": "0xad3228b676f7d3cd4284a5443f17f1962b36e491b30a40b2405849e597ba5fb5"
+      },
+      "checks": {
+        "allDigestOraclesMatch": true,
+        "liveMemoryUnchanged": true,
+        "zeroSlotPreserved": true,
+        "allocatorRestoredPerHelper": true,
+        "newlyAllocatedZeroBytesCorrect": true
+      },
+      "checkpoint": "5056",
+      "finalPointer": "5152",
+      "transactionHash": "0xc849e51fd47c1f160a3fb3ea0470abc7b1cf2db1a9a7ab4f9c88efa361b6073e",
+      "blockHash": "0xe12c0233b97de0f65c74c3c05cfe832bf674f0515e1bd8c2c6c7148e32363de6",
+      "blockNumber": 18,
+      "gasUsed": 561667,
+      "signedGasLimit": 5000000,
+      "status": 1
+    },
+    {
+      "inputBytes": 129,
+      "inputSha256": "5099c6a56203f9687f7d33f4bfdf576d31dc91f6b695ecea38b2770c87631135",
+      "dirtyPadding": true,
+      "expected": {
+        "first": "0xc86a9927125dc532a94dd6daf6632642e04061c90001b7cd",
+        "pair": "0x7dcdb63993b661aeb03680c49c1e84d3bc6ff05c24f8102b",
+        "chain": "0xc0502240de4b892118b53cc3a28e3b98fc756ed25fa2673f",
+        "zeroInput": "0x822620dfc59e467b8fb5c9a9fe609a82a54dd2b1eb220349",
+        "live": "0xea6b759834bd0cf00a4ae8e6dc087a603e5cbcd4c585eaf752bd32bafccfdb3b",
+        "zeroHash": "0xad3228b676f7d3cd4284a5443f17f1962b36e491b30a40b2405849e597ba5fb5"
+      },
+      "checks": {
+        "allDigestOraclesMatch": true,
+        "liveMemoryUnchanged": true,
+        "zeroSlotPreserved": true,
+        "allocatorRestoredPerHelper": true,
+        "newlyAllocatedZeroBytesCorrect": true
+      },
+      "checkpoint": "5184",
+      "finalPointer": "5280",
+      "transactionHash": "0x32cc449372a13bb13bbd3cc562a2e2bee25fc2dac6c867c6e5b290b1e4f23522",
+      "blockHash": "0x1179892284bace4fe90e0cb6afd7708665c24ec70c11348848ad5851f614b6b1",
+      "blockNumber": 19,
+      "gasUsed": 561895,
+      "signedGasLimit": 5000000,
+      "status": 1
+    },
+    {
+      "inputBytes": 407,
+      "inputSha256": "a8d0b5556a6a702fb048f12f08fadba1020f010675f25f5c5948da8450e0ec0e",
+      "dirtyPadding": true,
+      "expected": {
+        "first": "0x07b846c783309b81d238a2fcbfd7a91c5dad746137640842",
+        "pair": "0xc4d3dc846d3bc3a549585598f9743fe4ad53b71b5a9e1b5c",
+        "chain": "0x4c874ecf5abb63dac6615a05fd4d666f49e30a16dd1250a0",
+        "zeroInput": "0x822620dfc59e467b8fb5c9a9fe609a82a54dd2b1eb220349",
+        "live": "0x778535679bf4b65b46a5e13e47982d40232b2cfe008d392989fc4635759b65f0",
+        "zeroHash": "0xad3228b676f7d3cd4284a5443f17f1962b36e491b30a40b2405849e597ba5fb5"
+      },
+      "checks": {
+        "allDigestOraclesMatch": true,
+        "liveMemoryUnchanged": true,
+        "zeroSlotPreserved": true,
+        "allocatorRestoredPerHelper": true,
+        "newlyAllocatedZeroBytesCorrect": true
+      },
+      "checkpoint": "6208",
+      "finalPointer": "6304",
+      "transactionHash": "0x1c04287b1b9f399c8376c96bc124894a4253cd7aec0d2e4bb752c1638f149de1",
+      "blockHash": "0x2a4977aaa10d38d66e328c3619bea035ddc0c737b9d17704bd2a583b5e252b88",
+      "blockNumber": 20,
+      "gasUsed": 651128,
+      "signedGasLimit": 5000000,
+      "status": 1
+    },
+    {
+      "inputBytes": 408,
+      "inputSha256": "fb06aac178ab50060df8e79a0f99334ff0b2db896a2e297c4852386181ca8e36",
+      "dirtyPadding": true,
+      "expected": {
+        "first": "0x28f4bb83db5f3779fcb376b10fca5cb28903762e30e9a6de",
+        "pair": "0x2c24e5993c4b92fbb2955e99fbd37c1bea0f75eab674f445",
+        "chain": "0xf601e7cd5bf2257f93ae225a385c131520227e24706dd534",
+        "zeroInput": "0x822620dfc59e467b8fb5c9a9fe609a82a54dd2b1eb220349",
+        "live": "0x0511de7acebdc8632588f120e97e50a4e331617d8259a3a9884431f6b3fad103",
+        "zeroHash": "0xad3228b676f7d3cd4284a5443f17f1962b36e491b30a40b2405849e597ba5fb5"
+      },
+      "checks": {
+        "allDigestOraclesMatch": true,
+        "liveMemoryUnchanged": true,
+        "zeroSlotPreserved": true,
+        "allocatorRestoredPerHelper": true,
+        "newlyAllocatedZeroBytesCorrect": true
+      },
+      "checkpoint": "6208",
+      "finalPointer": "6304",
+      "transactionHash": "0xd4b4346630cb28718b6fc865ac4154f9f2d18c14b90fc39c9acc84c165d65382",
+      "blockHash": "0x98d23d643a4cb117636c9fac5280dd11be9b94032831ef01c2c5ce9b2aac56f5",
+      "blockNumber": 21,
+      "gasUsed": 651140,
+      "signedGasLimit": 5000000,
+      "status": 1
+    },
+    {
+      "inputBytes": 409,
+      "inputSha256": "ad0525386cefca32ba2a8ff91d09f95dfdf72f1ed76811e63a72ed5a851bc156",
+      "dirtyPadding": true,
+      "expected": {
+        "first": "0xd56557555a68653b5023a360c147b53259d8c3015576b118",
+        "pair": "0x835bc4b2ceb5a2f3efb0613c2de6aef09a223b9cc8889b16",
+        "chain": "0x0a349d69011a3ba25952f7040d19fdffea2027b65856c6b1",
+        "zeroInput": "0x822620dfc59e467b8fb5c9a9fe609a82a54dd2b1eb220349",
+        "live": "0x7f11d37d36536cb3ca54833a13454d4e861e7a82955c1359d844a13faec702f8",
+        "zeroHash": "0xad3228b676f7d3cd4284a5443f17f1962b36e491b30a40b2405849e597ba5fb5"
+      },
+      "checks": {
+        "allDigestOraclesMatch": true,
+        "liveMemoryUnchanged": true,
+        "zeroSlotPreserved": true,
+        "allocatorRestoredPerHelper": true,
+        "newlyAllocatedZeroBytesCorrect": true
+      },
+      "checkpoint": "6208",
+      "finalPointer": "6304",
+      "transactionHash": "0xece0156e42e44e2dc5666504bffd3a41430a4baec284163dd3cbdafde4763001",
+      "blockHash": "0xc7193d40e4de22c31c532466e2b4c8144311325277bc2df0b562139c3a71d0e7",
+      "blockNumber": 22,
+      "gasUsed": 651152,
+      "signedGasLimit": 5000000,
+      "status": 1
+    },
+    {
+      "inputBytes": 1223,
+      "inputSha256": "ca045702bdeb16ca43199b5b94b6c3b7b1181b9d294e037aad7bb37807d01734",
+      "dirtyPadding": true,
+      "expected": {
+        "first": "0x5be8d612367bd4a8d9be08b2180419d3d97397f008409303",
+        "pair": "0x2a9c1c8e057f6bf2f067cebcdbde0cc2eec89d2097bf247f",
+        "chain": "0x8fc7ae85b8622fdf68f915a96b6d7af86646a65558b90f97",
+        "zeroInput": "0x822620dfc59e467b8fb5c9a9fe609a82a54dd2b1eb220349",
+        "live": "0x9a7bdc9ffbe228371f92f34ef3c302848c9ba23b12fe4e739aff3dadf672f262",
+        "zeroHash": "0xad3228b676f7d3cd4284a5443f17f1962b36e491b30a40b2405849e597ba5fb5"
+      },
+      "checks": {
+        "allDigestOraclesMatch": true,
+        "liveMemoryUnchanged": true,
+        "zeroSlotPreserved": true,
+        "allocatorRestoredPerHelper": true,
+        "newlyAllocatedZeroBytesCorrect": true
+      },
+      "checkpoint": "9536",
+      "finalPointer": "9632",
+      "transactionHash": "0x4e6e450cc400e9ca914b153c39cc01efc930b74bcd3ac5884a4834b9550a6802",
+      "blockHash": "0x5884ddacd66472725a23a2a96fb35213014b6e51f662bbff6cd9377068b620ad",
+      "blockNumber": 23,
+      "gasUsed": 918863,
+      "signedGasLimit": 5000000,
+      "status": 1
+    },
+    {
+      "inputBytes": 1224,
+      "inputSha256": "4e8613956730533b4851348db268e3edf90727bd833e53deb394984fa81cff6e",
+      "dirtyPadding": true,
+      "expected": {
+        "first": "0xe2603aa629314f511f726601c65c753a1d68e7bd00e44a2e",
+        "pair": "0xc31068e40bdc0066059f1230d54191b3ee1eb33279bf54c7",
+        "chain": "0x44d5351bddf54a9aad09f426206cbfa4b6d2104f6e08f59b",
+        "zeroInput": "0x822620dfc59e467b8fb5c9a9fe609a82a54dd2b1eb220349",
+        "live": "0x7320c2543f3d96bf6b77c94c3729a1ab2550a99c8c90d7d0c86cd950e60e6578",
+        "zeroHash": "0xad3228b676f7d3cd4284a5443f17f1962b36e491b30a40b2405849e597ba5fb5"
+      },
+      "checks": {
+        "allDigestOraclesMatch": true,
+        "liveMemoryUnchanged": true,
+        "zeroSlotPreserved": true,
+        "allocatorRestoredPerHelper": true,
+        "newlyAllocatedZeroBytesCorrect": true
+      },
+      "checkpoint": "9536",
+      "finalPointer": "9632",
+      "transactionHash": "0x98832ffaf791cb5293a5dd0ea9905bcf7b9ca9cf61912bfa3789c319c6b73706",
+      "blockHash": "0x4f24e18b61997f7d96b1c21e6403829dbeb269491d3a5b4dfe0b3a9e095de6b4",
+      "blockNumber": 24,
+      "gasUsed": 918875,
+      "signedGasLimit": 5000000,
+      "status": 1
+    }
+  ],
+  "results": [
+    {
+      "name": "NIST-281",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "52c8a5cc5c23aa237d1eee1cc3e6b576d8557f038ab41791860593166a8f8e46",
+        "signature": "9fc37007a5ae70709ea676162068589725d6746704f72391b8aa3e349ac16f1a",
+        "message": "6ffc1c0265eb7b8caffdc882a281ecdf01525cfbeb2a9ef58a7d07f42e852e89",
+        "context": "f5a244b39f3b95958317013f62b5e6fb1ea9a43045edf584c58c8d4cbbe4192d"
+      },
+      "reference": {
+        "transactionHash": "0x7d723ab047d1349785e534b4a9b24ddd01febb7547891c779ecabce5cbd07840",
+        "blockHash": "0xd2530d58a13e5c9591785e5bd2b2f53087a776c4f949e2ef9e2096b129d43657",
+        "blockNumber": 25,
+        "gasUsed": 318905,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 18788,
+          "intrinsicGas": 317492
+        },
+        "executionGasNetOfRefunds": 1413
+      },
+      "variant": {
+        "transactionHash": "0x5d92f07c6c58152ee15474c5bfa6c639baecabc8627e33915b710f942700ae1d",
+        "blockHash": "0x5a9c74a6cc154bbfbcea7e87f0c80b8c6a510ee4dd6e3b55212d82738d266cfe",
+        "blockNumber": 26,
+        "gasUsed": 318905,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 18788,
+          "intrinsicGas": 317492
+        },
+        "executionGasNetOfRefunds": 1413
+      },
+      "gasSaved": 0,
+      "percentageSaved": 0
+    },
+    {
+      "name": "NIST-282",
+      "method": "verifyPure",
+      "expected": true,
+      "inputSha256": {
+        "key": "08366384546232f0523b1aca3a9c2fd075934eef86aaf1ec0d08fc0adea0ec43",
+        "signature": "bc810df6323d029497044ef50ed3b47ca9e803705083c85aa448d8c6ddd19deb",
+        "message": "15f603c5b6173f7d2da0d76385c25f0c62a285cd8d13b740ac85648627aee1ac",
+        "context": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "reference": {
+        "transactionHash": "0x3025ab672ecf7a6cea637abe5a7ae9bff96db26af350fb4ea32afbc40d08f6b2",
+        "blockHash": "0x13d1dd79be7994ae2d415995b86a97f2aca119c3e1693a07051dfe02f29e3678",
+        "blockNumber": 27,
+        "gasUsed": 42032757,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 24740,
+          "intrinsicGas": 412424
+        },
+        "executionGasNetOfRefunds": 41620333
+      },
+      "variant": {
+        "transactionHash": "0x856b9e8ec0a839311d996afcf502d8a9a2565142541842ec943f90cc852a4b92",
+        "blockHash": "0x23644b074427485f6fa3b41ce68e01bfaef0567b9bc94181fad8f0ae99bdf676",
+        "blockNumber": 28,
+        "gasUsed": 38973887,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 24740,
+          "intrinsicGas": 412424
+        },
+        "executionGasNetOfRefunds": 38561463
+      },
+      "gasSaved": 3058870,
+      "percentageSaved": 7.277347997896022
+    },
+    {
+      "name": "NIST-283",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "e3e79db9f9afd3a64e296f8ff8fc1fcf7e37c01995103f0dcf6aaf69911bed2b",
+        "signature": "b7625e2acddf15a005ab4eb8126e32eb44784db0185e7ffe745f99ea3ef82889",
+        "message": "6e4ef3746eb8dda3b96b492c8da242ce2ae921fb48ef4244b20994d26eecb4a9",
+        "context": "d7224dd25c64494b255f78f6177d6dde1dc92b7df2480710324abcbec6735e13"
+      },
+      "reference": {
+        "transactionHash": "0x8255f985ba70b80d6921c378aeae5b5c8ddc971b4ff2bc2255b457f44fec18c0",
+        "blockHash": "0x528128193daedc3c06542d59f4a156d35749906e4e89e7917cd7c0f00f0a6efb",
+        "blockNumber": 29,
+        "gasUsed": 40527901,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 20196,
+          "intrinsicGas": 339660
+        },
+        "executionGasNetOfRefunds": 40188241
+      },
+      "variant": {
+        "transactionHash": "0xed01852833d79eb8af52203a3d3b839fb2a3ba3af88f13ef74e1323831b66e38",
+        "blockHash": "0xa142807a06c113b07567d48547d73b05026dad391ce2b33631c9c7a4ce8fa4c7",
+        "blockNumber": 30,
+        "gasUsed": 37456123,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 20196,
+          "intrinsicGas": 339660
+        },
+        "executionGasNetOfRefunds": 37116463
+      },
+      "gasSaved": 3071778,
+      "percentageSaved": 7.579415474786123
+    },
+    {
+      "name": "NIST-284",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "a1a76c8065221c4ca306ef90578b8d871853d733c89bc8d0c57c45391e73bc09",
+        "signature": "72d71ba2a84fc805535d70b7e83c8b1376fe1a180c4709fb7cdf85c17d330b62",
+        "message": "b4ae2610cd34167d9b5e047e6d34d6fe1840c7b14cd5baa0eddd9a187275b63f",
+        "context": "56506a570b6a2f2e034167a708913a6b45e050e0a891101bf88c9dc88053e08d"
+      },
+      "reference": {
+        "transactionHash": "0x0d6983ead559b6c66099148f79065f96282f12e91c19805011864f2fa40ea91e",
+        "blockHash": "0xd095ad83bb4ece44be025728f3bd421c1b4bb3afa5ab108e947852a70dfd68f6",
+        "blockNumber": 31,
+        "gasUsed": 41124312,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 21380,
+          "intrinsicGas": 358508
+        },
+        "executionGasNetOfRefunds": 40765804
+      },
+      "variant": {
+        "transactionHash": "0x05a21a19af9fc5fec97319d641293acad1a1f3380a851c0b3609684894d27238",
+        "blockHash": "0xfefc09d3a450e72f838e8d69499cd9f567a0dd46a25d85f5e9ef9e97753f0acf",
+        "blockNumber": 32,
+        "gasUsed": 37959953,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 21380,
+          "intrinsicGas": 358508
+        },
+        "executionGasNetOfRefunds": 37601445
+      },
+      "gasSaved": 3164359,
+      "percentageSaved": 7.694618696599715
+    },
+    {
+      "name": "NIST-285",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "ae21a9b4d46ae2acc61066f7a630901ee25244cabf86d4cceb6ddc9ca90c9ffe",
+        "signature": "0c46d69f49aada17ba1042c6eabbbc600226d4831289e364d0f0c7776571bc26",
+        "message": "089d98b5f415d78c1b20afe78ecb6397d1ef8cc1478bfbc943ff6834bd82ca20",
+        "context": "5afdbd50b04e57328b8cc2659c70a510d0cb8325e088ffc27fd1a125c05ffbc3"
+      },
+      "reference": {
+        "transactionHash": "0x730c332b26a65791b9f230e8cdd7312b699e87882e7a1eb298c75696e3efc07f",
+        "blockHash": "0xd178e6203163cc53a81ec61b931fba6f8b31e0d87079336a5b45326bbe57d0f3",
+        "blockNumber": 33,
+        "gasUsed": 389317,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 23236,
+          "intrinsicGas": 387904
+        },
+        "executionGasNetOfRefunds": 1413
+      },
+      "variant": {
+        "transactionHash": "0xc0a8c577c6db1549afc54e37d831265cdae786765369add097ef52309bcfc148",
+        "blockHash": "0x31a55940c7c5c1d9ab254a095a5e248a8eb8474cd85586fcae67fda8fffe6375",
+        "blockNumber": 34,
+        "gasUsed": 389317,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 23236,
+          "intrinsicGas": 387904
+        },
+        "executionGasNetOfRefunds": 1413
+      },
+      "gasSaved": 0,
+      "percentageSaved": 0
+    },
+    {
+      "name": "NIST-286",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "d8ffab1b1ad1cfe176aeaa53e858b658a6b9b7e06a86df46390ee9d15058e696",
+        "signature": "f158aefa58fe5a63c0718bfe6b2da0d49093f93a9f1abe0c50a82199558a9ba5",
+        "message": "b08e5580e5dc1fb62ad367e7a122d166c4fd494502c9e0939800e23a57ec1fa7",
+        "context": "023358a87e5208b3d92a7273f6edf9024935c45cd1c9d61b25aea5f9af44aa1d"
+      },
+      "reference": {
+        "transactionHash": "0xc41070049fe3e55fdab7b638503270ce057b80b73722e51b8c3e4a8c8f275510",
+        "blockHash": "0x7b58e1f27a28d05f4b8015af28e0dc0cccf696bb0c02369ef5d7019616a49d12",
+        "blockNumber": 35,
+        "gasUsed": 40830759,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 20324,
+          "intrinsicGas": 341612
+        },
+        "executionGasNetOfRefunds": 40489147
+      },
+      "variant": {
+        "transactionHash": "0x2970c6e3899e8bd1f2c1e46e201adff1bc591761c98d44deef77da309201eee7",
+        "blockHash": "0x7c91fc8dea198ef29c5e405e9c063d07f3be19fb4f871ae9152c7388cb1dc0e8",
+        "blockNumber": 36,
+        "gasUsed": 37620888,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 20324,
+          "intrinsicGas": 341612
+        },
+        "executionGasNetOfRefunds": 37279276
+      },
+      "gasSaved": 3209871,
+      "percentageSaved": 7.861404192853726
+    },
+    {
+      "name": "NIST-287",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "7255ba6e1ecc056611570b042181c81d68665f23a2d2906accec138c72599b73",
+        "signature": "341f07c2fef70f1693325a900458fa41a6849a3dcfb29e98b71f72d80ce3439c",
+        "message": "8f690bbcf6ef14eb4bcba56f2389dd99d1c1e699e35f02372cafaea1180fd29c",
+        "context": "ef41aadcbe5adfa94a4dc5276875f8f17b70f91710cad9273362ec2e08a9beef"
+      },
+      "reference": {
+        "transactionHash": "0x52af55c3bdd939860021dd22a8dc739c6fc9611a5e3316ab07c2cb96a5ac877f",
+        "blockHash": "0xfaf344a8bbba67eec83dcb42034b3233428930a3a51ab748df65d37a36c6d0c5",
+        "blockNumber": 37,
+        "gasUsed": 42663905,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 24548,
+          "intrinsicGas": 409220
+        },
+        "executionGasNetOfRefunds": 42254685
+      },
+      "variant": {
+        "transactionHash": "0xc22b8096937cbf9891dcd9ae921bd9f0ab0a32ec2b0d2bd0724871782c60b4d4",
+        "blockHash": "0x5c9d63ced3e59d429ae85edd7c70ceca72155b12703e2758a41b9ea69fe9452c",
+        "blockNumber": 38,
+        "gasUsed": 39274102,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 24548,
+          "intrinsicGas": 409220
+        },
+        "executionGasNetOfRefunds": 38864882
+      },
+      "gasSaved": 3389803,
+      "percentageSaved": 7.945365057417974
+    },
+    {
+      "name": "NIST-288",
+      "method": "verifyPure",
+      "expected": true,
+      "inputSha256": {
+        "key": "b3dbeea4d5f3f51f7bbeb3921983c5efcd53af4fcc9b8cd264f85f3399da7a6e",
+        "signature": "183f88870b5a453eb1a82ab60955e1ae170fddc2df302b5217cc3c78f38ff066",
+        "message": "9a7b7b3a5d50781b4f4768cd7ce223168f6b449b78ad6ac594db5788c3b805d1",
+        "context": "979fe0f9a9219a7b329199a91a9d50a9a3a2bf9cdba2b31a503b7922b39e5593"
+      },
+      "reference": {
+        "transactionHash": "0x701a9a392bb0ef7ee61c018456ad994304b0675eb66f7c98ca0725aee2dc6052",
+        "blockHash": "0x9f1ae80061618acfc4a1cc5a0441333d74de588803c8426d6061aad2315c4d5f",
+        "blockNumber": 39,
+        "gasUsed": 39411390,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16676,
+          "intrinsicGas": 283400
+        },
+        "executionGasNetOfRefunds": 39127990
+      },
+      "variant": {
+        "transactionHash": "0x30145f52a892c4413c019dffc3e734bffcc2df9b007f856546048aebb92f1f72",
+        "blockHash": "0x2115fadde9100f3d567d04833e871d2e50374e91f177172cecfcc5f8bccbbebe",
+        "blockNumber": 40,
+        "gasUsed": 36290221,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16676,
+          "intrinsicGas": 283400
+        },
+        "executionGasNetOfRefunds": 36006821
+      },
+      "gasSaved": 3121169,
+      "percentageSaved": 7.919459323814765
+    },
+    {
+      "name": "NIST-289",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "7f5be90fd75ce1171520305d4c4aafee0be6c827a2d6552705ac8882d520d415",
+        "signature": "3a8ead579952db7d29321e86ff7eeda951c308a0cca12f10113034968642472a",
+        "message": "ba12b70fee93c5a21a16d5f9802e96c1a8f034e1174f71c1c3074be034b3d6c6",
+        "context": "caf3961fb321131c5bf96e10f5bcdc7c450caa2cd58a3cd903f89af98fe12c54"
+      },
+      "reference": {
+        "transactionHash": "0xf0822cf8bf95889b1a7e90bbe907ac59222bf60c0fbb86894d5f3bc070917c2b",
+        "blockHash": "0x29aa3a9b042c54ee0d7f38f643a26e0bbc94dda414290cfffbb1a11483b2ecd3",
+        "blockNumber": 41,
+        "gasUsed": 40690725,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 21060,
+          "intrinsicGas": 353424
+        },
+        "executionGasNetOfRefunds": 40337301
+      },
+      "variant": {
+        "transactionHash": "0x131eeb45e93c02559d528d3de521cd951b3162c2305f55a73d6fb5111cb905d8",
+        "blockHash": "0xe890737b05e804242f1f966d43ea45b8ec05b3dd6995e634dbc46459a9dbacaa",
+        "blockNumber": 42,
+        "gasUsed": 37665101,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 21060,
+          "intrinsicGas": 353424
+        },
+        "executionGasNetOfRefunds": 37311677
+      },
+      "gasSaved": 3025624,
+      "percentageSaved": 7.435660092072579
+    },
+    {
+      "name": "NIST-290",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "d67d73447f1cf107a255ed029657777a9796475fa0e0f34630b15b0d6e55149a",
+        "signature": "bf2a4a89c501bbfe057d6b90a7a6bbcaaa40ac642b3f7a8cb9108b9b00e681bf",
+        "message": "1b44993e0d2b1956c7211d54b17603502d763851d3525368203c99d6d58d7f39",
+        "context": "da851cc901475f421fe8ec4695b217444b721f77b6ccc50a9135c58f05a37568"
+      },
+      "reference": {
+        "transactionHash": "0xb76a8510a75d4cbda6a94bf8464b0dc441ecff0cc081c26350348bc857da8402",
+        "blockHash": "0x803cd7ff7284a9e06b8d4983510f4fdbf0b0577adda34e45459b18f5512d652c",
+        "blockNumber": 43,
+        "gasUsed": 41616911,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 22436,
+          "intrinsicGas": 375632
+        },
+        "executionGasNetOfRefunds": 41241279
+      },
+      "variant": {
+        "transactionHash": "0x1ef65c4613a4ea4eff34113c5182384870515f49f05f66e8cdbed33f0ec2834d",
+        "blockHash": "0x385d1f3abf56d8e9d59e7dbf21f073fdadb376e3c66f5429df3d67b496562744",
+        "blockNumber": 44,
+        "gasUsed": 38387311,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 22436,
+          "intrinsicGas": 375632
+        },
+        "executionGasNetOfRefunds": 38011679
+      },
+      "gasSaved": 3229600,
+      "percentageSaved": 7.760306861794716
+    },
+    {
+      "name": "NIST-291",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "5eeb798d9d8e67abdc6b9e0b0e6cac539eeae5f1c287712d82256d2ffd1a202f",
+        "signature": "d7957e905b625a90ae8d902aaf2d4509794a2d827c41ff33556224f020b4f856",
+        "message": "48789be5e8a8d44c60db04a159c0851d29dae1da8d8efb96c68d55b21362db33",
+        "context": "e71e18525eeee6e8c81a8b1e0c2cb1d726eeac3dbd8108b9d8dcddd367fe49f3"
+      },
+      "reference": {
+        "transactionHash": "0x738b83bc5226ce01a88aa65ec40e06064d6d177ca3a2ad54c387a9dba20d06b8",
+        "blockHash": "0xb4148fc2c338630d73a1d40c962303e6c3c258a7d28d4317adb959da54755ebe",
+        "blockNumber": 45,
+        "gasUsed": 41121642,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 20932,
+          "intrinsicGas": 351496
+        },
+        "executionGasNetOfRefunds": 40770146
+      },
+      "variant": {
+        "transactionHash": "0xc356ec32d665ce4dae874246716435b7794f4b49fe5735873cf97d9d3292fc0a",
+        "blockHash": "0xd2f33bb1c0f557ee517d94f6f473a0c6fcc88d2d6e1e9a5aa7b89833685abe26",
+        "blockNumber": 46,
+        "gasUsed": 37878338,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 20932,
+          "intrinsicGas": 351496
+        },
+        "executionGasNetOfRefunds": 37526842
+      },
+      "gasSaved": 3243304,
+      "percentageSaved": 7.887097504520855
+    },
+    {
+      "name": "NIST-292",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "13dbc83219d269fb66491cc8ddb18a738f30370eb266c26296b354941bba6db2",
+        "signature": "066c13717104c8a2642adbee41d3b1c637c323d21948604aeff3c8282ff6fe97",
+        "message": "33ff6847cc1d023f8e2912d79b0ee08354dab88514e9ef4df9940ee410a388bd",
+        "context": "944aa331ec5090350b1659a2d8aad1266697a8ad6a6a9ed69b99ccda38b32453"
+      },
+      "reference": {
+        "transactionHash": "0x03fd135a3b98f96801e843e25dd19d94d9a2878d9f12ed97b86c675c62276349",
+        "blockHash": "0x72f007c768fb2088bd975a7bffcd67356a097cce60e73cb595097284b768d66a",
+        "blockNumber": 47,
+        "gasUsed": 401701,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 24004,
+          "intrinsicGas": 400288
+        },
+        "executionGasNetOfRefunds": 1413
+      },
+      "variant": {
+        "transactionHash": "0x4e8b084f9405f30e11978ddd53fcf3c9cccf15d5550fb212615d4cffd739a121",
+        "blockHash": "0x8a8226b9b4a3bdabd6200e772432badb097525af782b78f56e532ed4b5e158f1",
+        "blockNumber": 48,
+        "gasUsed": 401701,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 24004,
+          "intrinsicGas": 400288
+        },
+        "executionGasNetOfRefunds": 1413
+      },
+      "gasSaved": 0,
+      "percentageSaved": 0
+    },
+    {
+      "name": "NIST-293",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "eef0d6cb4b0ca36a59d2c5579a4e19a0158ebc1c65cc6a89c3f84eba804178cb",
+        "signature": "9266623f66c80914ae5eb6680f4576b492866266b92a26f25057e8642510f0d1",
+        "message": "1a484c54ed558ae17de00e4c3f71def593b1dc8bd101a982d44514bf335ddee6",
+        "context": "0e0605d308443784d916ac049a63cc2f4d341b5e04cddbacb91160eae1b65e06"
+      },
+      "reference": {
+        "transactionHash": "0x07fb519a05788dee2de31e2e1d19623052f5e637bc27a91fd1b06a5352dd8f59",
+        "blockHash": "0xaa0ab827dc371c9174cd303a73f2d01ec4a5d25356f876721a3ef688c5bf9bc0",
+        "blockNumber": 49,
+        "gasUsed": 300445,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 17668,
+          "intrinsicGas": 299032
+        },
+        "executionGasNetOfRefunds": 1413
+      },
+      "variant": {
+        "transactionHash": "0xb8dde7d82d6144294f7e620622cf293fd7468b7d427689f3356b2c2fe98467a9",
+        "blockHash": "0x0b682b82f456e17b5bcbb3d02e8cf83b444cf5076a4164101296f45eaac52486",
+        "blockNumber": 50,
+        "gasUsed": 300445,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 17668,
+          "intrinsicGas": 299032
+        },
+        "executionGasNetOfRefunds": 1413
+      },
+      "gasSaved": 0,
+      "percentageSaved": 0
+    },
+    {
+      "name": "NIST-294",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "90dbc2e6d9e2b278eb9ddef939f4198849295a0d640fbb4d30cecde6e239549c",
+        "signature": "40301dc18655a3c2d000fca59e04f282f5f3b163c62bd90ae41a04ee5c7291a3",
+        "message": "997b510e03c0036bcb6f315dd2ba548756b079c08209bcb8c6a99cf8b0d49b83",
+        "context": "9e82be46f84072d1b390093301aa1114bc7fb83ce030645413e9eb932b75bd34"
+      },
+      "reference": {
+        "transactionHash": "0xd5b69ac86bcf4f20e3940ea9d8a8d247b95412bf6cf1642bb426605ec4358e1d",
+        "blockHash": "0x480a3703cb53160a87037124fd08bae84141a2984752e909c1846e3c7fd2ef8f",
+        "blockNumber": 51,
+        "gasUsed": 40207726,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 19396,
+          "intrinsicGas": 327040
+        },
+        "executionGasNetOfRefunds": 39880686
+      },
+      "variant": {
+        "transactionHash": "0xd633ee9e3958a611a617c80bb76f5ad9a6c4d4473f4e85d48e19982afff77c9a",
+        "blockHash": "0x5cf7e59d3d68b33d05f45035138ffff7505c9433677f7e85a674f786a122f0dd",
+        "blockNumber": 52,
+        "gasUsed": 37143099,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 19396,
+          "intrinsicGas": 327040
+        },
+        "executionGasNetOfRefunds": 36816059
+      },
+      "gasSaved": 3064627,
+      "percentageSaved": 7.621985386589632
+    },
+    {
+      "name": "fresh fixed-context 32-byte payload",
+      "method": "verifyPure",
+      "expected": true,
+      "inputSha256": {
+        "key": "7aa7ea9cac10b1c56729b00e8f5feda14f8dc0b5693bd59c09039cb42290666f",
+        "signature": "941a8df158cdfea1a89df26f7e0b7148eea54897bdbbfe9fa90e19303fc85fea",
+        "message": "a00b72a49c55b547b462a15bd2e3c28b3ba991b177119134f4bae36f819fb811",
+        "context": "d25d3deeb63cdbfb882dbaad7a44e8504f551a91ea4913ec1bbbb0f511a67249"
+      },
+      "reference": {
+        "transactionHash": "0xed6520e12a10ae68c047560f38f391b075c822d52cd92523a34e7067be6edb1d",
+        "blockHash": "0xd364624c4a012719ccea67b590b609538c1eb82361142b7645e19619347a765a",
+        "blockNumber": 53,
+        "gasUsed": 38708124,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16644,
+          "intrinsicGas": 283188
+        },
+        "executionGasNetOfRefunds": 38424936
+      },
+      "variant": {
+        "transactionHash": "0x7227a994d206fbd3215085cef8a2d3495f15ed46e38c16f042b1445b42f70507",
+        "blockHash": "0xfd3ba2fa6ba538111dac0fd43cc7649b27144aea1ffd03bf9effd103c79635b2",
+        "blockNumber": 54,
+        "gasUsed": 35906307,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16644,
+          "intrinsicGas": 283188
+        },
+        "executionGasNetOfRefunds": 35623119
+      },
+      "gasSaved": 2801817,
+      "percentageSaved": 7.238317723690252
+    },
+    {
+      "name": "valid255-byte context",
+      "method": "verifyPure",
+      "expected": true,
+      "inputSha256": {
+        "key": "7aa7ea9cac10b1c56729b00e8f5feda14f8dc0b5693bd59c09039cb42290666f",
+        "signature": "ba6380a20c2842c1cc4957bcf8ec6f979b6ffeb3813789d9fdabd52a4ef271d4",
+        "message": "a00b72a49c55b547b462a15bd2e3c28b3ba991b177119134f4bae36f819fb811",
+        "context": "a437e5e8f4be9c13851f645cc1aed50914e02d80c028e7b5b92fabf5eed25107"
+      },
+      "reference": {
+        "transactionHash": "0x69d945b8a44c5a5f48f4838276654b76a029bfab6bef7c4f96fb55252a38c4c1",
+        "blockHash": "0xc44221d7fd3614bf69b3f6f559c53f7e9346b57b8e0c5ec8c5c254caf1f5bf3e",
+        "blockNumber": 55,
+        "gasUsed": 39639362,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16836,
+          "intrinsicGas": 286548
+        },
+        "executionGasNetOfRefunds": 39352814
+      },
+      "variant": {
+        "transactionHash": "0x8c47d70d83102d1111a759b621f02dc01d5abef0e5f1b56411aaa22982717d29",
+        "blockHash": "0xb8e913549f784a8f480d035d90aa73876e99c0ca32ed3d0e3080c9402ba0a102",
+        "blockNumber": 56,
+        "gasUsed": 36433852,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16836,
+          "intrinsicGas": 286548
+        },
+        "executionGasNetOfRefunds": 36147304
+      },
+      "gasSaved": 3205510,
+      "percentageSaved": 8.086684139870869
+    },
+    {
+      "name": "changed message",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "7aa7ea9cac10b1c56729b00e8f5feda14f8dc0b5693bd59c09039cb42290666f",
+        "signature": "941a8df158cdfea1a89df26f7e0b7148eea54897bdbbfe9fa90e19303fc85fea",
+        "message": "1a416e8c5925fbe768bc4f97c1cfa44486ccd185a0b1f43039ae09f2fa43bca8",
+        "context": "d25d3deeb63cdbfb882dbaad7a44e8504f551a91ea4913ec1bbbb0f511a67249"
+      },
+      "reference": {
+        "transactionHash": "0xc4bf8e7d195ba63a6ddc62cc81631dcb5a11c5fca5b4298eb23fa62c7a127979",
+        "blockHash": "0x041de95e86ac830698f038037759db0ab9fb34d3ab143e443b2c1b887f46f327",
+        "blockNumber": 57,
+        "gasUsed": 39710370,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16644,
+          "intrinsicGas": 283188
+        },
+        "executionGasNetOfRefunds": 39427182
+      },
+      "variant": {
+        "transactionHash": "0x3e76fda7ca78390660b20635c43d208ceb104380e6eb5ca3b7a9f27127e080d2",
+        "blockHash": "0x720b9c9d64f10c291937da4b81862bddfc7d37d5d42cb7012071b517790c8513",
+        "blockNumber": 58,
+        "gasUsed": 36451289,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16644,
+          "intrinsicGas": 283188
+        },
+        "executionGasNetOfRefunds": 36168101
+      },
+      "gasSaved": 3259081,
+      "percentageSaved": 8.207128263977394
+    },
+    {
+      "name": "changed context",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "7aa7ea9cac10b1c56729b00e8f5feda14f8dc0b5693bd59c09039cb42290666f",
+        "signature": "941a8df158cdfea1a89df26f7e0b7148eea54897bdbbfe9fa90e19303fc85fea",
+        "message": "a00b72a49c55b547b462a15bd2e3c28b3ba991b177119134f4bae36f819fb811",
+        "context": "27e514552cc73011910871d537a06ed56c22c25d89020959ca3c1061a82e5843"
+      },
+      "reference": {
+        "transactionHash": "0xccca9084c93b8c71001cb617354ea7734cbef0785cd477345d3fe062ba11eba7",
+        "blockHash": "0x2480aa6149a1dd1a5632e2baef170425b34400206aa91e47bc6b23dff2b9f550",
+        "blockNumber": 59,
+        "gasUsed": 39470588,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16644,
+          "intrinsicGas": 283188
+        },
+        "executionGasNetOfRefunds": 39187400
+      },
+      "variant": {
+        "transactionHash": "0x8892ced38d347566b6f98d66466ffbf0c08a22bddc15b3822876084c72993dfb",
+        "blockHash": "0x62953f58cd2774192d717aa772b0e96de2965a82d5a7aa1be637b943a29b27af",
+        "blockNumber": 60,
+        "gasUsed": 36322296,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16644,
+          "intrinsicGas": 283188
+        },
+        "executionGasNetOfRefunds": 36039108
+      },
+      "gasSaved": 3148292,
+      "percentageSaved": 7.976298706267056
+    },
+    {
+      "name": "changed public seed",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "4a5424029d0e9d2946c8ad0764fbe7f22a4e1c35a89c540e066cf47e90b6c54d",
+        "signature": "941a8df158cdfea1a89df26f7e0b7148eea54897bdbbfe9fa90e19303fc85fea",
+        "message": "a00b72a49c55b547b462a15bd2e3c28b3ba991b177119134f4bae36f819fb811",
+        "context": "d25d3deeb63cdbfb882dbaad7a44e8504f551a91ea4913ec1bbbb0f511a67249"
+      },
+      "reference": {
+        "transactionHash": "0x1e22749e95155c621dfdbf95818ee2fc6cc6cdba9d8e14038c90cb43506be14b",
+        "blockHash": "0x17a1ee32d69d824c979f9499e1157b4cea9fcb7cc1316c51a565c94e22ea157b",
+        "blockNumber": 61,
+        "gasUsed": 39174362,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16644,
+          "intrinsicGas": 283188
+        },
+        "executionGasNetOfRefunds": 38891174
+      },
+      "variant": {
+        "transactionHash": "0x58e54aa6e6a1f7153ef095b3235688039aa9ab12549775a719dd229e1e30f016",
+        "blockHash": "0x6ae803802f8d28cbc005dcd553b070b6827d3c520cfb645d7f31f5230dff16db",
+        "blockNumber": 62,
+        "gasUsed": 36161684,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16644,
+          "intrinsicGas": 283188
+        },
+        "executionGasNetOfRefunds": 35878496
+      },
+      "gasSaved": 3012678,
+      "percentageSaved": 7.690432839723083
+    },
+    {
+      "name": "changed signature R",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "7aa7ea9cac10b1c56729b00e8f5feda14f8dc0b5693bd59c09039cb42290666f",
+        "signature": "641a6b9953ffbba9888855fe6408df11c6eec7d7340497bd8efc19893e82428b",
+        "message": "a00b72a49c55b547b462a15bd2e3c28b3ba991b177119134f4bae36f819fb811",
+        "context": "d25d3deeb63cdbfb882dbaad7a44e8504f551a91ea4913ec1bbbb0f511a67249"
+      },
+      "reference": {
+        "transactionHash": "0x738395fcf50f18267bd46248d6848a22280fdb17c38dbf06f8e3879ce2dfcdad",
+        "blockHash": "0x025b81c0e9cb233caabde5458dda115c0441645fbaae0132dea6ded249e4e3cb",
+        "blockNumber": 63,
+        "gasUsed": 38882007,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16644,
+          "intrinsicGas": 283188
+        },
+        "executionGasNetOfRefunds": 38598819
+      },
+      "variant": {
+        "transactionHash": "0xe65b6bcf49ac68c0c9d963eb415582957031d4ac1e147b35b1dd4eab227a32d2",
+        "blockHash": "0x8c5a891092ddbc78322815c5e4b52068615425914777c823fbae44eeea9767a6",
+        "blockNumber": 64,
+        "gasUsed": 36001952,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16644,
+          "intrinsicGas": 283188
+        },
+        "executionGasNetOfRefunds": 35718764
+      },
+      "gasSaved": 2880055,
+      "percentageSaved": 7.407166507634238
+    },
+    {
+      "name": "changed FORS secret",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "7aa7ea9cac10b1c56729b00e8f5feda14f8dc0b5693bd59c09039cb42290666f",
+        "signature": "4591cfa1bfb18c0816ee91516e79a399f96b28fed42cf9072cbc924774096ddc",
+        "message": "a00b72a49c55b547b462a15bd2e3c28b3ba991b177119134f4bae36f819fb811",
+        "context": "d25d3deeb63cdbfb882dbaad7a44e8504f551a91ea4913ec1bbbb0f511a67249"
+      },
+      "reference": {
+        "transactionHash": "0x0c30c76c79670f7edc3ef5f2060030bd539b13fedc6369cdcf1788c295d59291",
+        "blockHash": "0x399c12c016f686798fa5179214631f86a79e1d96489d37a77a5da86bb6eec38e",
+        "blockNumber": 65,
+        "gasUsed": 39770535,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16644,
+          "intrinsicGas": 283188
+        },
+        "executionGasNetOfRefunds": 39487347
+      },
+      "variant": {
+        "transactionHash": "0xe4a9bfb120458574d08c710915af0a7638a8e506c97d2501709abcd997ec7282",
+        "blockHash": "0x769a005ff8d2267ccabae6306c55f4934ef5d730f495d80c08df492aded47dac",
+        "blockNumber": 66,
+        "gasUsed": 36483457,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16644,
+          "intrinsicGas": 283188
+        },
+        "executionGasNetOfRefunds": 36200269
+      },
+      "gasSaved": 3287078,
+      "percentageSaved": 8.265108829941564
+    },
+    {
+      "name": "changed WOTS value",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "7aa7ea9cac10b1c56729b00e8f5feda14f8dc0b5693bd59c09039cb42290666f",
+        "signature": "d3c59650db0d866afcd58db20feab22c3b69f708df08c15587ae17b4dd416043",
+        "message": "a00b72a49c55b547b462a15bd2e3c28b3ba991b177119134f4bae36f819fb811",
+        "context": "d25d3deeb63cdbfb882dbaad7a44e8504f551a91ea4913ec1bbbb0f511a67249"
+      },
+      "reference": {
+        "transactionHash": "0x7f7daf3465fd43e976b91ef88f96b2ba31369f5e67555d3f9011dbd41c759beb",
+        "blockHash": "0x9b11867b602d3999f19f9fc208917cc03fb0fb31cd536677e389f5a923b68f5f",
+        "blockNumber": 67,
+        "gasUsed": 38308249,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16644,
+          "intrinsicGas": 283188
+        },
+        "executionGasNetOfRefunds": 38025061
+      },
+      "variant": {
+        "transactionHash": "0x364847fc7a1a973b40b63f3c84234c55f47dc7d047329f484db951cd77168ff7",
+        "blockHash": "0xc97a341cfc5e88fa81c2740bece34fc36d7e0ea5ba0c7767b3daa20c2219193d",
+        "blockNumber": 68,
+        "gasUsed": 35684628,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16644,
+          "intrinsicGas": 283188
+        },
+        "executionGasNetOfRefunds": 35401440
+      },
+      "gasSaved": 2623621,
+      "percentageSaved": 6.848710313019005
+    },
+    {
+      "name": "changed XMSS authentication node",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "7aa7ea9cac10b1c56729b00e8f5feda14f8dc0b5693bd59c09039cb42290666f",
+        "signature": "94936ce54f7cebed226c18a5e5c2698b1459619e29fc33eb09507a043505b2d6",
+        "message": "a00b72a49c55b547b462a15bd2e3c28b3ba991b177119134f4bae36f819fb811",
+        "context": "d25d3deeb63cdbfb882dbaad7a44e8504f551a91ea4913ec1bbbb0f511a67249"
+      },
+      "reference": {
+        "transactionHash": "0x11780660c2cc2f9d754fdcec970cc65e2efe669c6f21aebe95f0ef7771495ad4",
+        "blockHash": "0xd10268244e0e720aae589e970b269d7270784aa01e0f9df14e6be60549d8c1e9",
+        "blockNumber": 69,
+        "gasUsed": 39590000,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16644,
+          "intrinsicGas": 283188
+        },
+        "executionGasNetOfRefunds": 39306812
+      },
+      "variant": {
+        "transactionHash": "0xa27e6726c4e55558572f0abc9116e0b56ad52e183a86e089de7b66896977f29e",
+        "blockHash": "0x319321d5fb92f6df6d399869431b5659dc2f98a1b83ab16f70223af02519fb1f",
+        "blockNumber": 70,
+        "gasUsed": 36386554,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16644,
+          "intrinsicGas": 283188
+        },
+        "executionGasNetOfRefunds": 36103366
+      },
+      "gasSaved": 3203446,
+      "percentageSaved": 8.09155342258146
+    },
+    {
+      "name": "changed public root",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "9c619e5808ba0db39d8c04d116f6f0cb34497c184acd59afa006bbab255cb0b6",
+        "signature": "941a8df158cdfea1a89df26f7e0b7148eea54897bdbbfe9fa90e19303fc85fea",
+        "message": "a00b72a49c55b547b462a15bd2e3c28b3ba991b177119134f4bae36f819fb811",
+        "context": "d25d3deeb63cdbfb882dbaad7a44e8504f551a91ea4913ec1bbbb0f511a67249"
+      },
+      "reference": {
+        "transactionHash": "0x3309c989db0dce3f70330d28bb0bfad2b4c2fd6ee02c2d209e7433abff4910b9",
+        "blockHash": "0x47f2a3edb9f3c595eec2d73c71f73614cbc2f91b4088a35315a314a7c3a91e7c",
+        "blockNumber": 71,
+        "gasUsed": 39952251,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16644,
+          "intrinsicGas": 283188
+        },
+        "executionGasNetOfRefunds": 39669063
+      },
+      "variant": {
+        "transactionHash": "0xb84e744c7c5310ccbf4703a39bd8172ecbfaabc548e7dbe1b61765b12e6eec98",
+        "blockHash": "0x2c87c0cf7af878c18ca92fa00ec4a16f1996c55b60d88971b4ccac50abdf810c",
+        "blockNumber": 72,
+        "gasUsed": 36580646,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16644,
+          "intrinsicGas": 283188
+        },
+        "executionGasNetOfRefunds": 36297458
+      },
+      "gasSaved": 3371605,
+      "percentageSaved": 8.4390864484707
+    },
+    {
+      "name": "double Pure framing",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "7aa7ea9cac10b1c56729b00e8f5feda14f8dc0b5693bd59c09039cb42290666f",
+        "signature": "941a8df158cdfea1a89df26f7e0b7148eea54897bdbbfe9fa90e19303fc85fea",
+        "message": "27d57ae30ce5359c5013d5cb8f0a692e869eedbcb904be6e0175fb5e140df5c6",
+        "context": "d25d3deeb63cdbfb882dbaad7a44e8504f551a91ea4913ec1bbbb0f511a67249"
+      },
+      "reference": {
+        "transactionHash": "0x95ae8fb48896ebd956d9bbe12fd067be11669e00b4d4269783edd48d0c0cd0ac",
+        "blockHash": "0x3b83ec3919e84c68ba9d03c131e08187b4b84dc1b34ad4ba26bdc4f97150a1bf",
+        "blockNumber": 73,
+        "gasUsed": 38883466,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16708,
+          "intrinsicGas": 283900
+        },
+        "executionGasNetOfRefunds": 38599566
+      },
+      "variant": {
+        "transactionHash": "0xd8b949ca58e98ed214cfe2be8c8d983e2200f8d8fb3f57db9a5be16683b4556f",
+        "blockHash": "0x7848c150811b9c128d727e142c67378ccfb6b3cde1c9bd81ba5c2cda41f70eb3",
+        "blockNumber": 74,
+        "gasUsed": 36003034,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16708,
+          "intrinsicGas": 283900
+        },
+        "executionGasNetOfRefunds": 35719134
+      },
+      "gasSaved": 2880432,
+      "percentageSaved": 7.407858136926373
+    },
+    {
+      "name": "short key",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "9df6199e1fccb84458a8e5526b860a8e8eea4b0f3aeab1b5ad68fea456830170",
+        "signature": "941a8df158cdfea1a89df26f7e0b7148eea54897bdbbfe9fa90e19303fc85fea",
+        "message": "a00b72a49c55b547b462a15bd2e3c28b3ba991b177119134f4bae36f819fb811",
+        "context": "d25d3deeb63cdbfb882dbaad7a44e8504f551a91ea4913ec1bbbb0f511a67249"
+      },
+      "reference": {
+        "transactionHash": "0x3eb71c5ff95324b138a461d29b8c4efd998c1118bd583f647acf5b241dc176c4",
+        "blockHash": "0x09134ae9de02caa494f19c7d876d485d3d4aeade8dc08d0804dfde1c40fa8806",
+        "blockNumber": 75,
+        "gasUsed": 284575,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16644,
+          "intrinsicGas": 283176
+        },
+        "executionGasNetOfRefunds": 1399
+      },
+      "variant": {
+        "transactionHash": "0x40fdc45abcc34af7ef20024b5da0acf8dc9676d48ba1596a4f9a276e197baa83",
+        "blockHash": "0x86e41dba31fb9204f52d17d90aaea20a564d5277fcc48b3d2c49a9fe8c564e78",
+        "blockNumber": 76,
+        "gasUsed": 284575,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16644,
+          "intrinsicGas": 283176
+        },
+        "executionGasNetOfRefunds": 1399
+      },
+      "gasSaved": 0,
+      "percentageSaved": 0
+    },
+    {
+      "name": "extended key",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "457aaed6f0ec35570a1cf22391b6e362f2ffa32fee5555305cc27c3cdaa7db77",
+        "signature": "941a8df158cdfea1a89df26f7e0b7148eea54897bdbbfe9fa90e19303fc85fea",
+        "message": "a00b72a49c55b547b462a15bd2e3c28b3ba991b177119134f4bae36f819fb811",
+        "context": "d25d3deeb63cdbfb882dbaad7a44e8504f551a91ea4913ec1bbbb0f511a67249"
+      },
+      "reference": {
+        "transactionHash": "0xa09c2652b5e667cc47e3d5299699f3659fa9f45716b48b5f6d6e502ceeb7a434",
+        "blockHash": "0x5714c2491ddff8b5f32b746977e408afb90ac72e768899bb3e8873f809bcb080",
+        "blockNumber": 77,
+        "gasUsed": 284587,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16644,
+          "intrinsicGas": 283188
+        },
+        "executionGasNetOfRefunds": 1399
+      },
+      "variant": {
+        "transactionHash": "0x44b463e21ea5ae9b403fd48985163f0bc3f7ee0bfef480ed162404f9faf925a7",
+        "blockHash": "0x5890e0fe3da6b91a964c86de26d768dc8c35c2e9557415e99155df7ae84ce9a8",
+        "blockNumber": 78,
+        "gasUsed": 284587,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16644,
+          "intrinsicGas": 283188
+        },
+        "executionGasNetOfRefunds": 1399
+      },
+      "gasSaved": 0,
+      "percentageSaved": 0
+    },
+    {
+      "name": "short signature",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "7aa7ea9cac10b1c56729b00e8f5feda14f8dc0b5693bd59c09039cb42290666f",
+        "signature": "675d7a350c392752ae0dd811a9e2c5b440d2781bab35e5597089aa2a34a8cfa6",
+        "message": "a00b72a49c55b547b462a15bd2e3c28b3ba991b177119134f4bae36f819fb811",
+        "context": "d25d3deeb63cdbfb882dbaad7a44e8504f551a91ea4913ec1bbbb0f511a67249"
+      },
+      "reference": {
+        "transactionHash": "0x7af6c420d922ee71fb8bd7ec2744517b3676c3d9d227bec1dbb33e343b803f16",
+        "blockHash": "0x971e6c65a912dddeb58edf3b218fe067d785c87a939962c5e05b686445a837a4",
+        "blockNumber": 79,
+        "gasUsed": 284589,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16644,
+          "intrinsicGas": 283176
+        },
+        "executionGasNetOfRefunds": 1413
+      },
+      "variant": {
+        "transactionHash": "0xb8091da7283e05d76f530384c052c44eb93980b0d2d4aafbce96bdaabae94dfa",
+        "blockHash": "0x3eea6072c7e13f88a8d3523cbb59e7fce712b9e3a2e13ab5bbbcb0acdeacecc0",
+        "blockNumber": 80,
+        "gasUsed": 284589,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16644,
+          "intrinsicGas": 283176
+        },
+        "executionGasNetOfRefunds": 1413
+      },
+      "gasSaved": 0,
+      "percentageSaved": 0
+    },
+    {
+      "name": "extended signature",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "7aa7ea9cac10b1c56729b00e8f5feda14f8dc0b5693bd59c09039cb42290666f",
+        "signature": "9ff0c48e60257b839a8f95eb8fd07541f6a26881ce62d17e22e04a466929c49a",
+        "message": "a00b72a49c55b547b462a15bd2e3c28b3ba991b177119134f4bae36f819fb811",
+        "context": "d25d3deeb63cdbfb882dbaad7a44e8504f551a91ea4913ec1bbbb0f511a67249"
+      },
+      "reference": {
+        "transactionHash": "0x98af4ad1a996b2f6c7a4a6699ecb109efecd6b50ad1602d90c6672dad6d72eb5",
+        "blockHash": "0xf662e6f83e055ba2ee569a23b6ebc5647058d04cc9bf5d915a7fd44f82c5e0dc",
+        "blockNumber": 81,
+        "gasUsed": 284729,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16676,
+          "intrinsicGas": 283316
+        },
+        "executionGasNetOfRefunds": 1413
+      },
+      "variant": {
+        "transactionHash": "0x0622ae3c851f810029cfacaa8ecb03f41993ff8cbf9beb41b654e57b456b50ba",
+        "blockHash": "0x6f414d1cda176a9e371a07f040b4e60a4b239fadf1b84694924e7f7f7f0201bd",
+        "blockNumber": 82,
+        "gasUsed": 284729,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16676,
+          "intrinsicGas": 283316
+        },
+        "executionGasNetOfRefunds": 1413
+      },
+      "gasSaved": 0,
+      "percentageSaved": 0
+    },
+    {
+      "name": "oversized context",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "7aa7ea9cac10b1c56729b00e8f5feda14f8dc0b5693bd59c09039cb42290666f",
+        "signature": "941a8df158cdfea1a89df26f7e0b7148eea54897bdbbfe9fa90e19303fc85fea",
+        "message": "a00b72a49c55b547b462a15bd2e3c28b3ba991b177119134f4bae36f819fb811",
+        "context": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1"
+      },
+      "reference": {
+        "transactionHash": "0x5ce0b479f539bfb877b673f73ba5d0d887a4d660a48d2d046d320246ff615d83",
+        "blockHash": "0x825a6c7293a1b46b9f5fef13d06bd11067a70bb89d0e490bbc62fb6867d4ea21",
+        "blockNumber": 83,
+        "gasUsed": 284936,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16836,
+          "intrinsicGas": 283512
+        },
+        "executionGasNetOfRefunds": 1424
+      },
+      "variant": {
+        "transactionHash": "0x9343272b1e39755e0e1ee997e2817abc3ce2cee8dde3757e885d8fcab6497516",
+        "blockHash": "0x6cf9b2f19a6f4f93cd168bb6072e0cffc9604b53c1bac74b9845eab021b386cf",
+        "blockNumber": 84,
+        "gasUsed": 284936,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16836,
+          "intrinsicGas": 283512
+        },
+        "executionGasNetOfRefunds": 1424
+      },
+      "gasSaved": 0,
+      "percentageSaved": 0
+    },
+    {
+      "name": "oversized message",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "7aa7ea9cac10b1c56729b00e8f5feda14f8dc0b5693bd59c09039cb42290666f",
+        "signature": "941a8df158cdfea1a89df26f7e0b7148eea54897bdbbfe9fa90e19303fc85fea",
+        "message": "b1fb0079828ab653919011a9f8cfdd3704387eb08e1dc971155b33c03e0da1ef",
+        "context": "d25d3deeb63cdbfb882dbaad7a44e8504f551a91ea4913ec1bbbb0f511a67249"
+      },
+      "reference": {
+        "transactionHash": "0xd9e6f9eb7513919e07661cbb6ad227990c118dacb69ed0a56efaed4209fcebae",
+        "blockHash": "0xe16e0265aa88b02bf094d1f09f31063c33ae5ebaba28bf30cc4850ba4a451acb",
+        "blockNumber": 85,
+        "gasUsed": 317019,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 24836,
+          "intrinsicGas": 315584
+        },
+        "executionGasNetOfRefunds": 1435
+      },
+      "variant": {
+        "transactionHash": "0x62a63badc2e6612ad3273e09f35f20074238c585fec4908186a252e621046ac0",
+        "blockHash": "0x656c61233337f8c32a4ebae52996345e75e34c178151860f573a3d8cbc3a5628",
+        "blockNumber": 86,
+        "gasUsed": 317019,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 24836,
+          "intrinsicGas": 315584
+        },
+        "executionGasNetOfRefunds": 1435
+      },
+      "gasSaved": 0,
+      "percentageSaved": 0
+    },
+    {
+      "name": "128 KiB key rejected before memory copy",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "3f2d4db28a65f20104b452d76d08e6bb4fcb8626487add9210e55162d62c37f4",
+        "signature": "941a8df158cdfea1a89df26f7e0b7148eea54897bdbbfe9fa90e19303fc85fea",
+        "message": "a00b72a49c55b547b462a15bd2e3c28b3ba991b177119134f4bae36f819fb811",
+        "context": "d25d3deeb63cdbfb882dbaad7a44e8504f551a91ea4913ec1bbbb0f511a67249"
+      },
+      "reference": {
+        "transactionHash": "0x4aead8e715dbef2b527344fa17aac9e0e8de20263ff7e35e0bfb18fb6f01ae06",
+        "blockHash": "0x72038bd590da9f40a34e2588014fac8496d6278b14e580c362ea00b7318b9806",
+        "blockNumber": 87,
+        "gasUsed": 2380943,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 147652,
+          "intrinsicGas": 2379544
+        },
+        "executionGasNetOfRefunds": 1399
+      },
+      "variant": {
+        "transactionHash": "0xe33b28450ba0f50bf2f99b2729cb71d4d33a62592c222bf788e0a838d7253b4d",
+        "blockHash": "0xf0a7482554cc56c78991dab61a56023b7a40ae46f7ae72ba2ff6815cef8b3e5f",
+        "blockNumber": 88,
+        "gasUsed": 2380943,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 147652,
+          "intrinsicGas": 2379544
+        },
+        "executionGasNetOfRefunds": 1399
+      },
+      "gasSaved": 0,
+      "percentageSaved": 0
+    },
+    {
+      "name": "128 KiB signature rejected before memory copy",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "7aa7ea9cac10b1c56729b00e8f5feda14f8dc0b5693bd59c09039cb42290666f",
+        "signature": "3f2d4db28a65f20104b452d76d08e6bb4fcb8626487add9210e55162d62c37f4",
+        "message": "a00b72a49c55b547b462a15bd2e3c28b3ba991b177119134f4bae36f819fb811",
+        "context": "d25d3deeb63cdbfb882dbaad7a44e8504f551a91ea4913ec1bbbb0f511a67249"
+      },
+      "reference": {
+        "transactionHash": "0xd9ab4e0bf30c47b5ef49e668f556af8aee5ce8120591ae4099346a5da6d4d464",
+        "blockHash": "0xe2e3df7a341de3b9cc733fdec79ff68d6637ecd12f4e05a1555c07edfade1618",
+        "blockNumber": 89,
+        "gasUsed": 2122829,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 131492,
+          "intrinsicGas": 2121416
+        },
+        "executionGasNetOfRefunds": 1413
+      },
+      "variant": {
+        "transactionHash": "0xffd959d7d1ab3dfac8bf52601d35929e8cfe45f7a9676fcb4871880616c37dca",
+        "blockHash": "0xfbdcbfc74324a8759018aa29ec045058d0169e50da7c739c7341654dcf5949f1",
+        "blockNumber": 90,
+        "gasUsed": 2122829,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 131492,
+          "intrinsicGas": 2121416
+        },
+        "executionGasNetOfRefunds": 1413
+      },
+      "gasSaved": 0,
+      "percentageSaved": 0
+    },
+    {
+      "name": "128 KiB message rejected before memory copy",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "7aa7ea9cac10b1c56729b00e8f5feda14f8dc0b5693bd59c09039cb42290666f",
+        "signature": "941a8df158cdfea1a89df26f7e0b7148eea54897bdbbfe9fa90e19303fc85fea",
+        "message": "3f2d4db28a65f20104b452d76d08e6bb4fcb8626487add9210e55162d62c37f4",
+        "context": "d25d3deeb63cdbfb882dbaad7a44e8504f551a91ea4913ec1bbbb0f511a67249"
+      },
+      "reference": {
+        "transactionHash": "0xc86125ac886a2833cd11de31cb1bfa4eb4f158614ea04cef9dd371ba2d6dc49c",
+        "blockHash": "0x85a7840ea35e66f949a2265442ec7b41c6c37aaaa72d6d0ce3d890758d38ec4d",
+        "blockNumber": 91,
+        "gasUsed": 2381275,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 147684,
+          "intrinsicGas": 2379840
+        },
+        "executionGasNetOfRefunds": 1435
+      },
+      "variant": {
+        "transactionHash": "0x6f841f8cf796c31b89e8f6a7ba19d3336deb6b94704bbfdfa41c184c0d5c4ccf",
+        "blockHash": "0x767563d5ca4f17d43074821543bd78a62c373de33082e4e98c72b80900d9a96b",
+        "blockNumber": 92,
+        "gasUsed": 2381275,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 147684,
+          "intrinsicGas": 2379840
+        },
+        "executionGasNetOfRefunds": 1435
+      },
+      "gasSaved": 0,
+      "percentageSaved": 0
+    },
+    {
+      "name": "128 KiB context rejected before memory copy",
+      "method": "verifyPure",
+      "expected": false,
+      "inputSha256": {
+        "key": "7aa7ea9cac10b1c56729b00e8f5feda14f8dc0b5693bd59c09039cb42290666f",
+        "signature": "941a8df158cdfea1a89df26f7e0b7148eea54897bdbbfe9fa90e19303fc85fea",
+        "message": "a00b72a49c55b547b462a15bd2e3c28b3ba991b177119134f4bae36f819fb811",
+        "context": "3f2d4db28a65f20104b452d76d08e6bb4fcb8626487add9210e55162d62c37f4"
+      },
+      "reference": {
+        "transactionHash": "0x64db64675c962fcaefc0af60e8097574756de8f755c70a962fa642c5bee6a117",
+        "blockHash": "0x2d2f2a69057c5527b2f174f4a3649247110a8511a6c2fce69063f1d923f0ccc9",
+        "blockNumber": 93,
+        "gasUsed": 2381064,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 147652,
+          "intrinsicGas": 2379640
+        },
+        "executionGasNetOfRefunds": 1424
+      },
+      "variant": {
+        "transactionHash": "0x5e760eb2606478f3139e1747496604ed6ac2bf17f5685f38dec35b6430e9a315",
+        "blockHash": "0xc8c7f5283fea66fe5ecd5bc02ed3bb998ecfc4d4114d2189f779399d5971936a",
+        "blockNumber": 94,
+        "gasUsed": 2381064,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 147652,
+          "intrinsicGas": 2379640
+        },
+        "executionGasNetOfRefunds": 1424
+      },
+      "gasSaved": 0,
+      "percentageSaved": 0
+    },
+    {
+      "name": "fixed-context valid",
+      "method": "verifyDigest",
+      "expected": true,
+      "inputSha256": {
+        "key": "7aa7ea9cac10b1c56729b00e8f5feda14f8dc0b5693bd59c09039cb42290666f",
+        "signature": "941a8df158cdfea1a89df26f7e0b7148eea54897bdbbfe9fa90e19303fc85fea",
+        "message": "a00b72a49c55b547b462a15bd2e3c28b3ba991b177119134f4bae36f819fb811",
+        "context": "d25d3deeb63cdbfb882dbaad7a44e8504f551a91ea4913ec1bbbb0f511a67249"
+      },
+      "reference": {
+        "transactionHash": "0x20f50b7bc49ee433989ade5b31694819621d616e3d49e97f423f00844fc0c087",
+        "blockHash": "0x26ea397ddec94919a23642b0281103a8d3e31e5f6cad8f338c2888e145d4b0b6",
+        "blockNumber": 95,
+        "gasUsed": 38706094,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16452,
+          "intrinsicGas": 281904
+        },
+        "executionGasNetOfRefunds": 38424190
+      },
+      "variant": {
+        "transactionHash": "0x5232dbed16f4f10acd8aaab7d4734a48a2f99cb1a5f75704b9732bfbce260d8a",
+        "blockHash": "0xa6d236265b500c2dbf191f84e884311e73ad5bba37969b08f0cc64d7cdcbe7bb",
+        "blockNumber": 96,
+        "gasUsed": 35904277,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16452,
+          "intrinsicGas": 281904
+        },
+        "executionGasNetOfRefunds": 35622373
+      },
+      "gasSaved": 2801817,
+      "percentageSaved": 7.238697348278025
+    },
+    {
+      "name": "wrong-context signature",
+      "method": "verifyDigest",
+      "expected": false,
+      "inputSha256": {
+        "key": "7aa7ea9cac10b1c56729b00e8f5feda14f8dc0b5693bd59c09039cb42290666f",
+        "signature": "ba6380a20c2842c1cc4957bcf8ec6f979b6ffeb3813789d9fdabd52a4ef271d4",
+        "message": "a00b72a49c55b547b462a15bd2e3c28b3ba991b177119134f4bae36f819fb811",
+        "context": "d25d3deeb63cdbfb882dbaad7a44e8504f551a91ea4913ec1bbbb0f511a67249"
+      },
+      "reference": {
+        "transactionHash": "0x7bec70e47720f87a21dfa84af56a88e3cad32a4c93963c7cb14e8ca0d6d720d6",
+        "blockHash": "0x7cb74d2bdd84dbd950963740db71a1e57a870d85ec2493210623a2ecf23fcc87",
+        "blockNumber": 97,
+        "gasUsed": 38938030,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16452,
+          "intrinsicGas": 281880
+        },
+        "executionGasNetOfRefunds": 38656150
+      },
+      "variant": {
+        "transactionHash": "0xf2644093fdecdfd4cfc601435160cf567b859a38f697f2df45c086a922d3af63",
+        "blockHash": "0x3956704ae06be99e551a808616c81141d7b717432ecde57e65e6728125d06a93",
+        "blockNumber": 98,
+        "gasUsed": 36031656,
+        "signedGasLimit": 80000000,
+        "status": 1,
+        "calldata": {
+          "bytes": 16452,
+          "intrinsicGas": 281880
+        },
+        "executionGasNetOfRefunds": 35749776
+      },
+      "gasSaved": 2906374,
+      "percentageSaved": 7.464101291205538
+    }
+  ],
+  "fixedFixtureComparison": {
+    "referenceGas": 38706094,
+    "variantGas": 35904277,
+    "gasSaved": 2801817,
+    "percentageSaved": 7.238697348278025
+  },
+  "limitations": [
+    "Unaudited allocation experiment with the same reviewed public inputs. Passing transcript and composition tests is not a proof of memory safety or production readiness.",
+    "The declared 80M transaction and 100M block limits are enlarged local settings, not public network caps. No public RPC, operator keys, public transactions or deployed account changes are involved.",
+    "Memory high-water use is unmeasured. Free-pointer restoration does not shrink EVM memory or reclaim caller allocations; it permits later temporary allocations to reuse an earlier range.",
+    "All hash algorithms and one-shot seed prefixes are unchanged. Prefix-state reuse, broader allocator redesign and account integration remain separate work.",
+    "Gas differences are actual receipt observations for identical calldata/runtime profiles, not a worst-case bound, Nitro fee estimate or suite-selection conclusion.",
+    "The selected profile permits only its exact manifest pins. Every other enumerated historical file remains byte-identical; the enumerated historical, addition and profile files plus installed dependency bytes/links are checked before and after the run. Patched-profile manifest differences are recorded explicitly."
+  ]
+}

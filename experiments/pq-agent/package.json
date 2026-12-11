@@ -1,0 +1,30 @@
+{
+  "name": "@brainchain/pq-agent-testnet",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "build": "forge build --sizes",
+    "test": "node --test test/*.test.mjs && forge test",
+    "rehearse": "node scripts/rehearse.mjs",
+    "deploy:testnet": "node scripts/deploy.mjs",
+    "preflight:testnet": "node scripts/preflight.mjs",
+    "verify:testnet": "node scripts/verify-deployment.mjs",
+    "relay:testnet": "node scripts/relay.mjs",
+    "exercise:testnet": "node scripts/exercise-testnet.mjs",
+    "export:evidence": "node scripts/export-evidence.mjs",
+    "key": "node scripts/key.mjs",
+    "intent": "node scripts/intent.mjs",
+    "receipt:sign": "node scripts/sign-receipt.mjs",
+    "test:vectors": "cd lib/ethdilithium && node js/test_mldsa65.js"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.4.0",
+    "@noble/post-quantum": "0.7.1",
+    "ethers": "6.17.0"
+  },
+  "overrides": {
+    "ws": "8.23.0"
+  }
+}

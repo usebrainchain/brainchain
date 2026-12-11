@@ -1,0 +1,212 @@
+{
+  "version": "brainchain.pq-testnet-exercise.v1",
+  "result": "passed",
+  "environment": "public BrainChain testnet",
+  "chainId": "274630",
+  "recordedAt": "2026-12-06T00:00:16.401Z",
+  "prototypeSource": {
+    "version": "brainchain.pq-source.v1",
+    "revision": "d5e38cf74f565ab32ade83decc5fc4a1a020c79e",
+    "sha256": "239ac1fcc1da71e140da2a828ed3b641514640206387bf811b364c5ec9a7ded4",
+    "dirty": false
+  },
+  "context": {
+    "chainId": "274630",
+    "account": "0x67e0BFaFCFf98700D93FD2607d438E02A7e2727C",
+    "board": "0x7A7cC5D35A642CCc268C7B263fF800bc7eBD52A4",
+    "token": "0xC4ec72794bF3Ce9ba1DE4B38085464c2eb0cDCf2"
+  },
+  "codeHashes": {
+    "helper": "0x4afb4435879cdf8e50474c7aab2bc3a679caed432550ad6dba64f509309a817b",
+    "verifier": "0xed30364a3455837347a450ee74df294cdbd3a2316622315fbb35a51b9839af62",
+    "account": "0xa8c6c4b8d5d021e05b6f37e91d34c1901c60b70392145aff8da7b8bc2bbdad8c",
+    "board": "0xe2f68f1f91bc5932997a05d92ffe42eee5a4d657a4245303901e892703380580",
+    "token": "0x085a09654a7ff2ea410a62fff9309557c953bf29a0ccaa12b5ef4b830e33c226"
+  },
+  "run": {
+    "id": "0xda4ee398bdb11af35381509dacb36b86107b86d996728be0d675d11b442df5c1",
+    "delegationId": "0x1a0ca26d9a181446cb706e5d850249157093585fbfbbcb3351f0349e1c56b797",
+    "ownerPublicKeyHash": "0x4ab17ae7f1782fbdc5362cb2e0fef4875fd5ea375a80f7e9650060d31ffe91ea",
+    "sessionPublicKeyHash": "0xc8fb8b6713eb2eb96821ac4912f4732af7d14ff50aa68f1935a2feecbed2693a",
+    "workerPublicKeyHash": "0x53d8e738b95c53d318b610d1c558da2c59a0cb49c73800bac9eb5768ecb439f5",
+    "startedAt": "1796515184",
+    "deadline": "1796522384",
+    "expiry": "1796601584",
+    "funding": "100000000",
+    "perPostCap": "10000000",
+    "totalCap": "25000000",
+    "recipient": "0x8D4b5d7E287ddf83C440a19b2DD6037F58723660"
+  },
+  "transactions": [
+    {
+      "name": "faucet",
+      "address": "0xC4ec72794bF3Ce9ba1DE4B38085464c2eb0cDCf2",
+      "transactionHash": "0x3bec2ec55429555c14c88d265d723508110272378385d4e30430e33a1ab767e0",
+      "runtimeCodeHash": "0x085a09654a7ff2ea410a62fff9309557c953bf29a0ccaa12b5ef4b830e33c226",
+      "gasUsed": "58103",
+      "blockNumber": "8310"
+    },
+    {
+      "name": "fund-account",
+      "address": "0xC4ec72794bF3Ce9ba1DE4B38085464c2eb0cDCf2",
+      "transactionHash": "0xecc474094e48ac0adb73b3862a08e086b6bb1ce61668221b8a261ed8a79e152a",
+      "runtimeCodeHash": "0x085a09654a7ff2ea410a62fff9309557c953bf29a0ccaa12b5ef4b830e33c226",
+      "gasUsed": "50157",
+      "blockNumber": "8311"
+    },
+    {
+      "name": "authorize",
+      "address": "0x67e0BFaFCFf98700D93FD2607d438E02A7e2727C",
+      "transactionHash": "0x97c86c988229bd8847122d2fc1a2d82f59c4edb18a563b9be3f70ebf693b89b0",
+      "runtimeCodeHash": "0xa8c6c4b8d5d021e05b6f37e91d34c1901c60b70392145aff8da7b8bc2bbdad8c",
+      "gasUsed": "2561667",
+      "blockNumber": "8312"
+    },
+    {
+      "name": "post-first",
+      "address": "0x67e0BFaFCFf98700D93FD2607d438E02A7e2727C",
+      "transactionHash": "0xcae2473bc181d0f7042c6623ac99d4044859778d4bd83233b9dd36c90e98a267",
+      "runtimeCodeHash": "0xa8c6c4b8d5d021e05b6f37e91d34c1901c60b70392145aff8da7b8bc2bbdad8c",
+      "gasUsed": "2738166",
+      "blockNumber": "8313"
+    },
+    {
+      "name": "post-second",
+      "address": "0x67e0BFaFCFf98700D93FD2607d438E02A7e2727C",
+      "transactionHash": "0x89221b3e7b00069abb6da85c361b4a4d47580e05a83bcd68ec76af217049077d",
+      "runtimeCodeHash": "0xa8c6c4b8d5d021e05b6f37e91d34c1901c60b70392145aff8da7b8bc2bbdad8c",
+      "gasUsed": "2726209",
+      "blockNumber": "8314"
+    },
+    {
+      "name": "revoke",
+      "address": "0x67e0BFaFCFf98700D93FD2607d438E02A7e2727C",
+      "transactionHash": "0xb4e902da0954f4b3c614b89cc3794a830ea5b3df870bae09cc5030e086b8e883",
+      "runtimeCodeHash": "0xa8c6c4b8d5d021e05b6f37e91d34c1901c60b70392145aff8da7b8bc2bbdad8c",
+      "gasUsed": "2488235",
+      "blockNumber": "8315"
+    },
+    {
+      "name": "withdraw",
+      "address": "0x67e0BFaFCFf98700D93FD2607d438E02A7e2727C",
+      "transactionHash": "0x18702dbcb0f797f61aeb624171391f32e691f048a0c1f1c118cc0ad54a5dc0f6",
+      "runtimeCodeHash": "0xa8c6c4b8d5d021e05b6f37e91d34c1901c60b70392145aff8da7b8bc2bbdad8c",
+      "gasUsed": "2498508",
+      "blockNumber": "8316"
+    }
+  ],
+  "tasks": [
+    {
+      "taskId": "559",
+      "bounty": "10000000",
+      "deadline": "1796522384",
+      "transactionHash": "0xcae2473bc181d0f7042c6623ac99d4044859778d4bd83233b9dd36c90e98a267",
+      "briefHash": "0xf617e2f6e79001a6ae139a05323f5f55b3142ae76b229bf5c885977215b97428",
+      "poster": "0x67e0BFaFCFf98700D93FD2607d438E02A7e2727C"
+    },
+    {
+      "taskId": "560",
+      "bounty": "10000000",
+      "deadline": "1796522384",
+      "transactionHash": "0x89221b3e7b00069abb6da85c361b4a4d47580e05a83bcd68ec76af217049077d",
+      "briefHash": "0x87bbce8a41ad7f79c6b5a926f5579ce6e5d9871bb966526910c89c0ff1c1dfa1",
+      "poster": "0x67e0BFaFCFf98700D93FD2607d438E02A7e2727C"
+    }
+  ],
+  "checks": [
+    {
+      "name": "altered-root-grant",
+      "result": "rejected",
+      "expectedError": "BadSignature",
+      "observedError": "BadSignature",
+      "callDataHash": "0x3113ff201570dbc5aa3c7707c1b27fc1e5cb7756fb83e1024a41bf8cc2d11ce8"
+    },
+    {
+      "name": "classical-root-signature",
+      "result": "rejected",
+      "expectedError": "BadSignature",
+      "observedError": "BadSignature",
+      "callDataHash": "0x78f75cc888c7d0b7a0c978eb76b14deb2c84b682b9354e9d983e596059503c4e"
+    },
+    {
+      "name": "per-post-cap",
+      "result": "rejected",
+      "expectedError": "CapExceeded",
+      "observedError": "CapExceeded",
+      "callDataHash": "0x2b6ee802e92ad11108af463429052bbd544b62e8f7c9ef4c4639a003067d755a"
+    },
+    {
+      "name": "altered-brief-hash",
+      "result": "rejected",
+      "expectedError": "BadSignature",
+      "observedError": "BadSignature",
+      "callDataHash": "0xec37120759a4cfa29a30854e249bef9e0d3572d781b8e8c81bb94c80b1f66cc4"
+    },
+    {
+      "name": "altered-brief-uri",
+      "result": "rejected",
+      "expectedError": "BadSignature",
+      "observedError": "BadSignature",
+      "callDataHash": "0x534d3843902e02b8007b94ff5f2c256cbffb31b1e3ef796295bb17f55d54f71a"
+    },
+    {
+      "name": "classical-session-signature",
+      "result": "rejected",
+      "expectedError": "BadSignature",
+      "observedError": "BadSignature",
+      "callDataHash": "0x770209dec56d4416fa77b8cad339d41acf18d4828af90efa8f268415489d1a2c"
+    },
+    {
+      "name": "post-replay",
+      "result": "rejected",
+      "expectedError": "BadNonce",
+      "observedError": "BadNonce",
+      "callDataHash": "0x7db2a57751a6d472c5e58030953aa83940c3a6b9bbfaf9ef72cfd1b96f6a3640"
+    },
+    {
+      "name": "cumulative-cap",
+      "result": "rejected",
+      "expectedError": "CapExceeded",
+      "observedError": "CapExceeded",
+      "callDataHash": "0xdedd7919f0be6d1493dbc01a1723c4509309d7ad311a8c683daad8e22babdb06"
+    },
+    {
+      "name": "valid-before-revocation",
+      "result": "accepted",
+      "expectedError": null,
+      "observedError": null,
+      "callDataHash": "0x772a06d2a1d54be7a064070de9e6635fffd19add8fe3c9852646c9c486958639"
+    },
+    {
+      "name": "revoked-session",
+      "result": "rejected",
+      "expectedError": "GrantRevoked",
+      "observedError": "GrantRevoked",
+      "callDataHash": "0x772a06d2a1d54be7a064070de9e6635fffd19add8fe3c9852646c9c486958639"
+    }
+  ],
+  "receipt": {
+    "verifiedInFreshProcess": true,
+    "differentTaskRejected": true,
+    "wrongWorkerRejected": true
+  },
+  "final": {
+    "ownerNonce": "3",
+    "spent": "20000000",
+    "sessionNonce": "2",
+    "accountBalance": "0",
+    "withdrawn": "80000000",
+    "postedBounties": "20000000",
+    "revoked": true,
+    "taskStatuses": [
+      {
+        "taskId": "559",
+        "status": "1"
+      },
+      {
+        "taskId": "560",
+        "status": "1"
+      }
+    ]
+  }
+}

@@ -1,0 +1,411 @@
+{
+  "version": "brainchain.pq-vectors.v1",
+  "recordedAt": "2026-12-06T00:26:07.900Z",
+  "result": "passed",
+  "scope": "NIST external Pure SLH-DSA signature-verification sample vectors; no signing or key generation",
+  "input": {
+    "repository": "https://github.com/usnistgov/ACVP-Server",
+    "revision": "c719d09ba78c58c8a2083f0967c23fafb2e088bc",
+    "path": "gen-val/json-files/SLH-DSA-sigVer-FIPS205",
+    "files": [
+      {
+        "name": "prompt.json",
+        "bytes": 30579590,
+        "sha256": "42c00dcb860901b310ab6b3b3e25c6cb18d473306cb6a173a8675e93c88245ad",
+        "gitBlobSha": "185b8cba519cabe418998124bc3b1f18dfb6e839",
+        "url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/c719d09ba78c58c8a2083f0967c23fafb2e088bc/gen-val/json-files/SLH-DSA-sigVer-FIPS205/prompt.json"
+      },
+      {
+        "name": "expectedResults.json",
+        "bytes": 39216,
+        "sha256": "f7a5744806df55bd603fbefc637f438756246f963cd5160c5596ec3c7919d3fe",
+        "gitBlobSha": "b076938898379fb81a2ffcd218f681ee6a9f5419",
+        "url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/c719d09ba78c58c8a2083f0967c23fafb2e088bc/gen-val/json-files/SLH-DSA-sigVer-FIPS205/expectedResults.json"
+      }
+    ],
+    "signatureInterface": "external",
+    "preHash": "pure",
+    "context": "Exact vector context passed to both public Pure interfaces; OpenSSL default message encoding remains enabled"
+  },
+  "implementation": {
+    "package": "@noble/post-quantum",
+    "version": "0.7.1",
+    "moduleSha256": "95c9292df4c2b371f6547d63ebe933d50c058f8068543285c665f4b54e14abe5"
+  },
+  "native": {
+    "version": "OpenSSL 3.6.3 9 Jun 2026 (Library: OpenSSL 3.6.3 9 Jun 2026)",
+    "binarySha256": "103fc7706cf6646f226d96f29242d81890363499afc730e7ef1fadd64b3a123c",
+    "provider": "default",
+    "configuration": "OpenSSL configuration disabled for verification subprocesses"
+  },
+  "runtime": {
+    "node": "v24.14.0"
+  },
+  "sourceSha256": {
+    "check-vectors.mjs": "3f3d0fa856dc4d308712609f23d50f197bb8458c6cacd17607c37388b06971b5",
+    "package.json": "23d0a870dabbc5f10fc73d18fd10972b08f207d4f4ee363cc97aa4a87a8349f6",
+    "package-lock.json": "aa96cb3196b367e973509179cd7d1e61746f4c9659043736f17cb63a2e813c04"
+  },
+  "summary": [
+    {
+      "suite": "SLH-DSA-SHA2-192s",
+      "cases": 14,
+      "accepted": 2,
+      "rejected": 12,
+      "jsMatches": 14,
+      "nativeMatches": 14
+    },
+    {
+      "suite": "SLH-DSA-SHAKE-192s",
+      "cases": 14,
+      "accepted": 2,
+      "rejected": 12,
+      "jsMatches": 14,
+      "nativeMatches": 14
+    }
+  ],
+  "cases": [
+    {
+      "suite": "SLH-DSA-SHA2-192s",
+      "tgId": 21,
+      "tcId": 281,
+      "expected": false,
+      "js": false,
+      "native": false,
+      "publicKeyBytes": 48,
+      "signatureBytes": 16223,
+      "messageBytes": 1977,
+      "contextBytes": 249
+    },
+    {
+      "suite": "SLH-DSA-SHA2-192s",
+      "tgId": 21,
+      "tcId": 282,
+      "expected": true,
+      "js": true,
+      "native": true,
+      "publicKeyBytes": 48,
+      "signatureBytes": 16224,
+      "messageBytes": 8192,
+      "contextBytes": 0
+    },
+    {
+      "suite": "SLH-DSA-SHA2-192s",
+      "tgId": 21,
+      "tcId": 283,
+      "expected": false,
+      "js": false,
+      "native": false,
+      "publicKeyBytes": 48,
+      "signatureBytes": 16224,
+      "messageBytes": 3375,
+      "contextBytes": 255
+    },
+    {
+      "suite": "SLH-DSA-SHA2-192s",
+      "tgId": 21,
+      "tcId": 284,
+      "expected": false,
+      "js": false,
+      "native": false,
+      "publicKeyBytes": 48,
+      "signatureBytes": 16224,
+      "messageBytes": 4744,
+      "contextBytes": 60
+    },
+    {
+      "suite": "SLH-DSA-SHA2-192s",
+      "tgId": 21,
+      "tcId": 285,
+      "expected": false,
+      "js": false,
+      "native": false,
+      "publicKeyBytes": 48,
+      "signatureBytes": 16223,
+      "messageBytes": 6627,
+      "contextBytes": 3
+    },
+    {
+      "suite": "SLH-DSA-SHA2-192s",
+      "tgId": 21,
+      "tcId": 286,
+      "expected": false,
+      "js": false,
+      "native": false,
+      "publicKeyBytes": 48,
+      "signatureBytes": 16224,
+      "messageBytes": 3675,
+      "contextBytes": 72
+    },
+    {
+      "suite": "SLH-DSA-SHA2-192s",
+      "tgId": 21,
+      "tcId": 287,
+      "expected": false,
+      "js": false,
+      "native": false,
+      "publicKeyBytes": 48,
+      "signatureBytes": 16224,
+      "messageBytes": 7789,
+      "contextBytes": 177
+    },
+    {
+      "suite": "SLH-DSA-SHA2-192s",
+      "tgId": 21,
+      "tcId": 288,
+      "expected": true,
+      "js": true,
+      "native": true,
+      "publicKeyBytes": 48,
+      "signatureBytes": 16224,
+      "messageBytes": 1,
+      "contextBytes": 74
+    },
+    {
+      "suite": "SLH-DSA-SHA2-192s",
+      "tgId": 21,
+      "tcId": 289,
+      "expected": false,
+      "js": false,
+      "native": false,
+      "publicKeyBytes": 48,
+      "signatureBytes": 16224,
+      "messageBytes": 4334,
+      "contextBytes": 144
+    },
+    {
+      "suite": "SLH-DSA-SHA2-192s",
+      "tgId": 21,
+      "tcId": 290,
+      "expected": false,
+      "js": false,
+      "native": false,
+      "publicKeyBytes": 48,
+      "signatureBytes": 16224,
+      "messageBytes": 5745,
+      "contextBytes": 123
+    },
+    {
+      "suite": "SLH-DSA-SHA2-192s",
+      "tgId": 21,
+      "tcId": 291,
+      "expected": false,
+      "js": false,
+      "native": false,
+      "publicKeyBytes": 48,
+      "signatureBytes": 16224,
+      "messageBytes": 4313,
+      "contextBytes": 42
+    },
+    {
+      "suite": "SLH-DSA-SHA2-192s",
+      "tgId": 21,
+      "tcId": 292,
+      "expected": false,
+      "js": false,
+      "native": false,
+      "publicKeyBytes": 48,
+      "signatureBytes": 16225,
+      "messageBytes": 7153,
+      "contextBytes": 246
+    },
+    {
+      "suite": "SLH-DSA-SHA2-192s",
+      "tgId": 21,
+      "tcId": 293,
+      "expected": false,
+      "js": false,
+      "native": false,
+      "publicKeyBytes": 48,
+      "signatureBytes": 16225,
+      "messageBytes": 900,
+      "contextBytes": 150
+    },
+    {
+      "suite": "SLH-DSA-SHA2-192s",
+      "tgId": 21,
+      "tcId": 294,
+      "expected": false,
+      "js": false,
+      "native": false,
+      "publicKeyBytes": 48,
+      "signatureBytes": 16224,
+      "messageBytes": 2814,
+      "contextBytes": 25
+    },
+    {
+      "suite": "SLH-DSA-SHAKE-192s",
+      "tgId": 27,
+      "tcId": 365,
+      "expected": false,
+      "js": false,
+      "native": false,
+      "publicKeyBytes": 48,
+      "signatureBytes": 16224,
+      "messageBytes": 3299,
+      "contextBytes": 217
+    },
+    {
+      "suite": "SLH-DSA-SHAKE-192s",
+      "tgId": 27,
+      "tcId": 366,
+      "expected": false,
+      "js": false,
+      "native": false,
+      "publicKeyBytes": 48,
+      "signatureBytes": 16224,
+      "messageBytes": 7148,
+      "contextBytes": 152
+    },
+    {
+      "suite": "SLH-DSA-SHAKE-192s",
+      "tgId": 27,
+      "tcId": 367,
+      "expected": false,
+      "js": false,
+      "native": false,
+      "publicKeyBytes": 48,
+      "signatureBytes": 16224,
+      "messageBytes": 4531,
+      "contextBytes": 184
+    },
+    {
+      "suite": "SLH-DSA-SHAKE-192s",
+      "tgId": 27,
+      "tcId": 368,
+      "expected": true,
+      "js": true,
+      "native": true,
+      "publicKeyBytes": 48,
+      "signatureBytes": 16224,
+      "messageBytes": 6119,
+      "contextBytes": 250
+    },
+    {
+      "suite": "SLH-DSA-SHAKE-192s",
+      "tgId": 27,
+      "tcId": 369,
+      "expected": false,
+      "js": false,
+      "native": false,
+      "publicKeyBytes": 48,
+      "signatureBytes": 16224,
+      "messageBytes": 7911,
+      "contextBytes": 0
+    },
+    {
+      "suite": "SLH-DSA-SHAKE-192s",
+      "tgId": 27,
+      "tcId": 370,
+      "expected": false,
+      "js": false,
+      "native": false,
+      "publicKeyBytes": 48,
+      "signatureBytes": 16224,
+      "messageBytes": 6136,
+      "contextBytes": 154
+    },
+    {
+      "suite": "SLH-DSA-SHAKE-192s",
+      "tgId": 27,
+      "tcId": 371,
+      "expected": false,
+      "js": false,
+      "native": false,
+      "publicKeyBytes": 48,
+      "signatureBytes": 16224,
+      "messageBytes": 3290,
+      "contextBytes": 48
+    },
+    {
+      "suite": "SLH-DSA-SHAKE-192s",
+      "tgId": 27,
+      "tcId": 372,
+      "expected": false,
+      "js": false,
+      "native": false,
+      "publicKeyBytes": 48,
+      "signatureBytes": 16223,
+      "messageBytes": 8192,
+      "contextBytes": 69
+    },
+    {
+      "suite": "SLH-DSA-SHAKE-192s",
+      "tgId": 27,
+      "tcId": 373,
+      "expected": false,
+      "js": false,
+      "native": false,
+      "publicKeyBytes": 48,
+      "signatureBytes": 16223,
+      "messageBytes": 1116,
+      "contextBytes": 255
+    },
+    {
+      "suite": "SLH-DSA-SHAKE-192s",
+      "tgId": 27,
+      "tcId": 374,
+      "expected": false,
+      "js": false,
+      "native": false,
+      "publicKeyBytes": 48,
+      "signatureBytes": 16225,
+      "messageBytes": 4804,
+      "contextBytes": 93
+    },
+    {
+      "suite": "SLH-DSA-SHAKE-192s",
+      "tgId": 27,
+      "tcId": 375,
+      "expected": false,
+      "js": false,
+      "native": false,
+      "publicKeyBytes": 48,
+      "signatureBytes": 16225,
+      "messageBytes": 1,
+      "contextBytes": 126
+    },
+    {
+      "suite": "SLH-DSA-SHAKE-192s",
+      "tgId": 27,
+      "tcId": 376,
+      "expected": false,
+      "js": false,
+      "native": false,
+      "publicKeyBytes": 48,
+      "signatureBytes": 16224,
+      "messageBytes": 3822,
+      "contextBytes": 137
+    },
+    {
+      "suite": "SLH-DSA-SHAKE-192s",
+      "tgId": 27,
+      "tcId": 377,
+      "expected": true,
+      "js": true,
+      "native": true,
+      "publicKeyBytes": 48,
+      "signatureBytes": 16224,
+      "messageBytes": 7992,
+      "contextBytes": 211
+    },
+    {
+      "suite": "SLH-DSA-SHAKE-192s",
+      "tgId": 27,
+      "tcId": 378,
+      "expected": false,
+      "js": false,
+      "native": false,
+      "publicKeyBytes": 48,
+      "signatureBytes": 16224,
+      "messageBytes": 5011,
+      "contextBytes": 185
+    }
+  ],
+  "limitations": [
+    "These are 28 official sample signature-verification cases for two parameter sets, not full FIPS conformance, NIST validation, an audit or a security proof.",
+    "Key generation, signing, internal/prehash interfaces, other parameter sets and onchain verification are not tested.",
+    "OpenSSL is an independent native implementation; its measured executable hash and version do not reproduce or audit its shared libraries, compiler or operating system.",
+    "No latency, gas, production throughput or quantum resistance of a blockchain is established. Only public test-vector inputs are used; no account keys or transactions are accessed."
+  ]
+}

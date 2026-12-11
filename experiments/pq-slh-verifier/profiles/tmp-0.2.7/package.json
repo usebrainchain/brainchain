@@ -1,0 +1,23 @@
+{
+  "name": "@brainchain/pq-slh-verifier",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "prepare:vectors": "node prepare-vectors.mjs",
+    "probe": "node probe.mjs",
+    "test": "node --test transcript.test.mjs"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "0.7.1",
+    "ethers": "6.17.0",
+    "solc": "0.8.28"
+  },
+  "overrides": {
+    "ws": "8.23.0",
+    "tmp": "0.2.7"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "modified": false,
+  "files": [
+    {
+      "path": "vendor/scl/src/hash/SCL_sha512.sol",
+      "repository": "https://github.com/get-smooth/crypto-lib",
+      "revision": "5d261bd33446a6eb974f4478e36ff7dacf924120",
+      "upstreamPath": "src/hash/SCL_sha512.sol",
+      "url": "https://raw.githubusercontent.com/get-smooth/crypto-lib/5d261bd33446a6eb974f4478e36ff7dacf924120/src/hash/SCL_sha512.sol",
+      "bytes": 15126,
+      "sha256": "ddef880e6f70be39ac3ebb108a2a47dbdd892b6576c161be335f27dabfbff006",
+      "gitBlobSha": "853ff6ea852e37965e9e36713d46fdc9506c9d7e"
+    },
+    {
+      "path": "vendor/scl/external/sha512/Sha2Ext.sol",
+      "repository": "https://github.com/get-smooth/crypto-lib",
+      "revision": "5d261bd33446a6eb974f4478e36ff7dacf924120",
+      "upstreamPath": "external/sha512/Sha2Ext.sol",
+      "url": "https://raw.githubusercontent.com/get-smooth/crypto-lib/5d261bd33446a6eb974f4478e36ff7dacf924120/external/sha512/Sha2Ext.sol",
+      "bytes": 7510,
+      "sha256": "6805690675019ff8e343da59d4cabfc6cc364b733a80cae7829caffdd0ceb19a",
+      "gitBlobSha": "00212fa3905fbbdbdcb1b5a7d062ffed4c247022"
+    },
+    {
+      "path": "vendor/scl/external/sha512/LibBytes.sol",
+      "repository": "https://github.com/get-smooth/crypto-lib",
+      "revision": "5d261bd33446a6eb974f4478e36ff7dacf924120",
+      "upstreamPath": "external/sha512/LibBytes.sol",
+      "url": "https://raw.githubusercontent.com/get-smooth/crypto-lib/5d261bd33446a6eb974f4478e36ff7dacf924120/external/sha512/LibBytes.sol",
+      "bytes": 19617,
+      "sha256": "aa73aca6b1f1a7617ff908116cccd1233c3664bb0f25f90b7aef59d53cff16f7",
+      "gitBlobSha": "db3abc775b3ac69ee04613a71f805419153de363"
+    },
+    {
+      "path": "vendor/scl/LICENSE",
+      "repository": "https://github.com/get-smooth/crypto-lib",
+      "revision": "5d261bd33446a6eb974f4478e36ff7dacf924120",
+      "upstreamPath": "LICENSE",
+      "url": "https://raw.githubusercontent.com/get-smooth/crypto-lib/5d261bd33446a6eb974f4478e36ff7dacf924120/LICENSE",
+      "bytes": 1070,
+      "sha256": "3d1d72d138fe69058becf7fcbe0ae559bf58d35f2948f1e0e98f01aeb350aadb",
+      "gitBlobSha": "d5d90a60002c50f2500cb2605a7877d2253a117b"
+    },
+    {
+      "path": "vendor/pq-mldsa/src/libraries/Keccak.sol",
+      "repository": "https://github.com/shaibuafeez/pq-mldsa-verifier",
+      "revision": "6518ba2ed1cdcb73a3cc592188240599e61f260b",
+      "upstreamPath": "src/libraries/Keccak.sol",
+      "url": "https://raw.githubusercontent.com/shaibuafeez/pq-mldsa-verifier/6518ba2ed1cdcb73a3cc592188240599e61f260b/src/libraries/Keccak.sol",
+      "bytes": 11381,
+      "sha256": "2ec8b2c9523d2bf6bd4cc8f41e6b836d4d7e3a63420008b8a203fd7c7c3a145d",
+      "gitBlobSha": "9429c4941bcee7bf50bea1020a9be6bd9ccf25b3"
+    }
+  ],
+  "licensing": [
+    "SCL source/root license are MIT; LibBytes retains its ZeroEx Apache-2.0 notice despite its upstream MIT SPDX line. All original notices are preserved verbatim.",
+    "Keccak.sol declares MIT through SPDX; the pinned repository README also declares MIT and contains no separate LICENSE file."
+  ],
+  "status": "Unaudited research candidates; exact source bytes retained without algorithm changes."
+}

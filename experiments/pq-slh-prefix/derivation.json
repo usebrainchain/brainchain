@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "suite": "SLH-DSA-SHA2-192s",
+  "sources": [
+    {
+      "path": "src/Sha512Prefix.sol",
+      "derivedFrom": "vendor/scl/src/hash/SCL_sha512.sol",
+      "upstreamRevision": "5d261bd33446a6eb974f4478e36ff7dacf924120",
+      "upstreamSha256": "ddef880e6f70be39ac3ebb108a2a47dbdd892b6576c161be335f27dabfbff006",
+      "changes": [
+        "Expose raw compression of exactly one constructed 128-byte seed block.",
+        "Initialize working words from two packed chaining-state words.",
+        "Finalize suffixes with the full prefix-plus-suffix bit length.",
+        "Return cached state only after reclaiming seed temporaries.",
+        "Use unannotated derived assembly; compression constants, schedule, rounds and feed-forward are unchanged."
+      ]
+    },
+    {
+      "path": "src/SlhDsaSha2192sPrefix.sol",
+      "derivedFrom": "baseline/src/SlhDsaSha2192sMemory.sol",
+      "upstreamSha256": "9616b8f8d4159fe16c344a78bcb52338201d7f01a0089d2578bca2bf5d3cf257",
+      "changes": [
+        "Carry seed and cached SHA-512 compression state together through FORS and XMSS.",
+        "Reuse the read-only cached state for H and T only.",
+        "Keep F, Hmsg, parameters, Pure framing, address encoding and pre-copy guards unchanged."
+      ]
+    }
+  ],
+  "state": {
+    "prefixBytes": 128,
+    "packedWords": 2,
+    "wordBits": 256,
+    "chainingWords": 8,
+    "chainingWordBits": 64,
+    "maximumSuffixBytes": 8192,
+    "cachedFinalizedDigest": false
+  },
+  "licenses": "Original vendor files and license notices are preserved byte-for-byte; the derived compression core retains the MIT license.",
+  "primarySources": [
+    "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf",
+    "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf"
+  ]
+}
