@@ -6,6 +6,7 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
 import {DecisionLog} from "../DecisionLog.sol";
+import {TaskBoard} from "../TaskBoard.sol";
 
 interface IDecisionExecutor {
     function changeThresholdBps() external view returns (uint16);
@@ -19,6 +20,8 @@ interface IDecisionExecutor {
 /// about the call after it, and each decision settles one proposal. A proposal
 /// Jev never decides on in time is returned after the window. One call has at
 /// most one open proposal, so a decision inside the window is that proposal's.
+/// Allow-listing a worker is that worker's own application: nobody else can
+/// propose it, so nobody else can hold its slot. Anyone can propose a revocation.
 contract ProposalBonds is ReentrancyGuard {
     using SafeERC20 for IERC20;
 
@@ -52,6 +55,8 @@ contract ProposalBonds is ReentrancyGuard {
     error Decided();
     error BadConfig();
     error AlreadyProposed(uint256 id);
+    error NotOwnApplication();
+    error NotExactCall();
 
     event Proposed(
         uint256 indexed id, address indexed proposer, address indexed target, bytes data, uint128 bond, string uri
@@ -104,6 +109,7 @@ contract ProposalBonds is ReentrancyGuard {
         returns (uint256 id)
     {
         if (target == address(0)) revert ZeroAddress();
+        if (data.length >= 4 && bytes4(data[:4]) == TaskBoard.setWorkerAllowed.selector) _checkAllowListing(data);
         bytes32 subject = executor.changeSubject(target, data);
         if (openProposal[subject] != 0) revert AlreadyProposed(openProposal[subject]);
         id = ++count;
@@ -174,6 +180,19 @@ contract ProposalBonds is ReentrancyGuard {
         id = decisions.latestOf(p.subject, DecisionLog.Kind.Change);
         while (id > p.proposedAfter && decisions.get(id).recordedAt > p.deadline) id = decisions.previousOf(id);
         return id > p.proposedAfter ? id : 0;
+    }
+
+    /// @dev Jev decides an allow-list call only in its exact encoding: setWorkerAllowed(proposer, true), the
+    /// worker's own application, or setWorkerAllowed(account, false) from anyone. Every other form is refused, so
+    /// trailing bytes or bits above the address cannot carry an allow for someone else. The selector is matched on
+    /// any target: the board is the only one of the executor's targets that has it, and the check does not wait
+    /// for the executor to be bound to its board.
+    function _checkAllowListing(bytes calldata data) private view {
+        if (data.length != 68) revert NotExactCall();
+        uint256 account = uint256(bytes32(data[4:36]));
+        uint256 allowed = uint256(bytes32(data[36:68]));
+        if (account >> 160 != 0 || allowed > 1) revert NotExactCall();
+        if (allowed == 1 && address(uint160(account)) != msg.sender) revert NotOwnApplication();
     }
 
     function _setConfig(uint128 bond_, uint64 decideWithin_) private {

@@ -30,6 +30,10 @@ Found in our own review of set 3.6.0 on 28 November 2026, and not yet deployed. 
 - `DecisionLog`: `previousOf(id)` names the decision of the same kind about the same subject that each decision followed.
 - `RewardDistributor`: `publish` refuses a root already published, whatever became of its round (`AlreadyPublished(round)`), and `roundOf(root)` names that round. Before, a retried publish of the same list let every leaf claim twice.
 
+Reported to us on 7 November 2026, and not yet deployed. Tests in `test/ApplicationBinding.t.sol`.
+
+- `ProposalBonds`: allow-listing a worker is that worker's own application. `propose` refuses `setWorkerAllowed(account, true)` from anyone but `account` (`NotOwnApplication`), and refuses an allow-list call in any form other than its exact encoding: trailing bytes, bits above the address, or a flag other than 0 or 1 (`NotExactCall`). Anyone can still propose an exact revocation. Before, anyone could bond another worker's application and hold it for the whole decision window. The brain decides only a worker's own application, so the proposal expired and its bond came back, ready to be used again.
+
 ### Changed
 
 - Deploy scripts check more before they finish. `DeployTestnet` runs only on chain 274630 and checks a reused admin timelock. `DeployRewards` checks its inputs and the deployed wiring, and refuses a treasury without code. `DeployMainnet` lists `WATCHER` and checks the board thresholds and windows, the executor's threshold, timelock and house caps, the stake and bond settings, and that the watcher is not zero, the deploying key or the brain. `DeployProofIndex` requires an owner with code.
