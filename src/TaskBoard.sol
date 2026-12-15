@@ -4,6 +4,8 @@ pragma solidity ^0.8.24;
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+import {EIP712} from "@openzeppelin/contracts/utils/cryptography/EIP712.sol";
 
 import {DecisionLog} from "./DecisionLog.sol";
 import {ModelRegistry} from "./ModelRegistry.sol";
@@ -17,7 +19,14 @@ import {PayoutPreferences} from "./PayoutPreferences.sol";
 /// under the terms in force when it was posted, and pays the account that
 /// submitted the work. The side a ruling goes against may appeal it once, with
 /// a bond, for a second ruling by Jev on the full record.
-contract TaskBoard is ReentrancyGuard {
+///
+/// A rule-graded task pins, when it is posted, the hash of the statement the
+/// Lean check holds a delivered file to. Its grade is the check's verdict, so
+/// any account may be hired for it without a stake, and it pays only once the
+/// verdict signer has signed a pass for that task, that worker and the exact
+/// result it submitted. The brain decides; the signer's verdict is the second
+/// key, and the admin alone names the signer.
+contract TaskBoard is ReentrancyGuard, EIP712 {
     using SafeERC20 for IERC20;
 
     enum Status {
@@ -75,6 +84,12 @@ contract TaskBoard is ReentrancyGuard {
         uint64 barRaisedAfter;
         /// The board's paused time when the current window opened; the window is held for the pause since.
         uint64 pausedBefore;
+        /// Rule-graded tasks: the hash of the statement the Lean check holds the result to, fixed at post; else zero.
+        bytes32 statementHash;
+        /// The hired worker's stake is held for this task, and released when it settles.
+        bool held;
+        /// The verdict signer signed a pass for this task, its worker and the result it submitted.
+        bool verified;
     }
 
     /// @notice A task's appeal terms, fixed when it was posted, and its ruling
@@ -133,6 +148,11 @@ contract TaskBoard is ReentrancyGuard {
     error NotPoster();
     error BadThreshold();
     error NotAppellant();
+    error NotAdmin();
+    error NoVerdictSigner();
+    error BadStatement();
+    error BadVerdict();
+    error NoVerdict();
 
     event Posted(
         uint256 indexed id, address indexed poster, uint128 bounty, uint64 deadline, bytes32 briefHash, string briefURI
@@ -160,8 +180,15 @@ contract TaskBoard is ReentrancyGuard {
     event OwnerSet(address indexed owner);
     event GuardianSet(address indexed guardian);
     event WorkerAllowedSet(address indexed account, bool allowed);
+    event RuleGraded(uint256 indexed id, bytes32 indexed statementHash);
+    event VerdictProven(uint256 indexed id, address indexed worker, address indexed signer);
+    event VerdictSignerSet(address indexed signer);
 
     bytes32 private constant YES = bytes32(uint256(1));
+    /// @notice The Lean check's verdict on a delivered result, as the verdict signer signs it (EIP-712, under this
+    /// board's domain). `proofHash` is the result hash the worker submitted: the keccak256 of the Lean file checked.
+    bytes32 public constant VERDICT_TYPEHASH =
+        keccak256("Verdict(uint256 taskId,address worker,bytes32 proofHash,bytes32 statementHash,bool accepted)");
 
     uint16 public constant MAX_FEE_BPS = 1_000;
     uint64 public constant MAX_WINDOW = 7 days;
@@ -204,6 +231,9 @@ contract TaskBoard is ReentrancyGuard {
     /// is not enough: anyone can stake, and without it a compromised brain key
     /// could hire an address it staked itself and take a bounty.
     mapping(address => bool) public workerAllowed;
+    /// @notice The key whose signed pass a rule-graded task needs to pay. Only the admin, the timelock that owns the
+    /// DecisionLog and names the brain key, sets it: the brain never chooses the key that checks it.
+    address public verdictSigner;
 
     constructor(
         IERC20 token_,
@@ -213,7 +243,7 @@ contract TaskBoard is ReentrancyGuard {
         address owner_,
         address guardian_,
         Config memory config_
-    ) {
+    ) EIP712("BrainChain TaskBoard", "1") {
         if (
             address(token_) == address(0) || address(decisions_) == address(0) || address(models_) == address(0)
                 || owner_ == address(0) || guardian_ == address(0)
@@ -241,6 +271,29 @@ contract TaskBoard is ReentrancyGuard {
         nonReentrant
         returns (uint256 id)
     {
+        return _post(bounty, deadline, briefHash, bytes32(0), briefURI);
+    }
+
+    /// @notice Posts a task the Lean check grades. `statementHash` names the statement the check holds a delivered
+    /// file to, and the brief must pin the same one; nothing changes it after the post. Refused while no verdict
+    /// signer is set.
+    function postRuleGraded(
+        uint128 bounty,
+        uint64 deadline,
+        bytes32 briefHash,
+        bytes32 statementHash,
+        string calldata briefURI
+    ) external nonReentrant returns (uint256 id) {
+        if (statementHash == bytes32(0)) revert BadStatement();
+        if (verdictSigner == address(0)) revert NoVerdictSigner();
+        id = _post(bounty, deadline, briefHash, statementHash, briefURI);
+        emit RuleGraded(id, statementHash);
+    }
+
+    function _post(uint128 bounty, uint64 deadline, bytes32 briefHash, bytes32 statementHash, string calldata briefURI)
+        private
+        returns (uint256 id)
+    {
         if (paused) revert IsPaused();
         Config memory c = config;
         if (bounty < c.minBounty) revert BadBounty();
@@ -254,6 +307,7 @@ contract TaskBoard is ReentrancyGuard {
         task.bounty = bounty;
         task.deadline = deadline;
         task.briefHash = briefHash;
+        task.statementHash = statementHash;
         task.status = Status.Open;
         task.postedAt = uint64(block.timestamp);
         task.feeRecipient = feeRouter;
@@ -295,7 +349,9 @@ contract TaskBoard is ReentrancyGuard {
 
     /// @notice Applies a Hire decision recorded after the task's grade bar was
     /// last raised. Below threshold, or with no model chosen, the task stays
-    /// open for a later round and refunds at its deadline.
+    /// open for a later round and refunds at its deadline. A rule-graded task
+    /// may hire any account: an allow-listed staked worker has its stake held
+    /// as on any task, and every other account is hired without one.
     function hire(uint256 id, uint256 decisionId) external nonReentrant {
         if (paused) revert IsPaused();
         Task storage task = _tasks[id];
@@ -309,12 +365,22 @@ contract TaskBoard is ReentrancyGuard {
             emit HireHeld(id, decisionId);
             return;
         }
-        (address account, bool active) = _worker(d.answer);
-        if (!active) revert ModelInactive();
+        bool held;
+        if (task.statementHash != bytes32(0) && _isAccountId(d.answer)) {
+            // The verdict guards the payout here, so the allow-list and the stake are not needed to hire.
+            if (_isStaked(d.answer)) (, held) = _worker(d.answer);
+        } else {
+            (, bool active) = _worker(d.answer);
+            if (!active) revert ModelInactive();
+            held = _isStaked(d.answer);
+        }
 
         task.model = d.answer;
         task.status = Status.Hired;
-        if (_isStaked(d.answer)) staking.hold(account);
+        if (held) {
+            task.held = true;
+            staking.hold(_accountOf(d.answer));
+        }
         emit WorkerHired(id, d.answer, decisionId);
     }
 
@@ -323,7 +389,7 @@ contract TaskBoard is ReentrancyGuard {
     function submit(uint256 id, bytes32 resultHash, string calldata resultURI) external {
         Task storage task = _tasks[id];
         if (task.status != Status.Hired) revert BadStatus();
-        (address account,) = _worker(task.model);
+        address account = _accountOf(task.model);
         if (msg.sender != account) revert NotWorker();
         if (block.timestamp > task.deadline) revert TooLate();
 
@@ -336,9 +402,42 @@ contract TaskBoard is ReentrancyGuard {
     }
 
     /// @notice Applies a Grade decision recorded after the work was submitted.
-    /// Work counts as accepted only with a yes at or above the grade threshold.
+    /// Work counts as accepted only with a yes at or above the grade threshold,
+    /// and on a rule-graded task only with a pass proven by the verdict signer.
     /// Settlement waits for the dispute window.
     function grade(uint256 id, uint256 decisionId) external nonReentrant {
+        _grade(id, decisionId);
+    }
+
+    /// @notice Proves the verdict signer's pass (`proveVerdict`) and applies the Grade decision in one call.
+    function gradeWithVerdict(uint256 id, uint256 decisionId, bytes calldata signature) external nonReentrant {
+        if (_tasks[id].status != Status.Submitted) revert BadStatus();
+        _prove(id, signature);
+        _grade(id, decisionId);
+    }
+
+    /// @notice Records that the verdict signer passed the result delivered on rule-graded task `id`: a valid
+    /// signature of `Verdict(id, worker, result hash, statement hash, true)` by `verdictSigner`. Anyone can present
+    /// it, from delivery until the task settles; it moves nothing, and lets a later decision pay.
+    function proveVerdict(uint256 id, bytes calldata signature) external {
+        Status status = _tasks[id].status;
+        if (status < Status.Submitted || status == Status.Paid || status == Status.Refunded) revert BadStatus();
+        _prove(id, signature);
+    }
+
+    /// @notice The EIP-712 digest the verdict signer signs for a verdict.
+    function verdictDigest(uint256 taskId, address worker, bytes32 proofHash, bytes32 statementHash, bool accepted)
+        public
+        view
+        returns (bytes32)
+    {
+        return
+            _hashTypedDataV4(
+                keccak256(abi.encode(VERDICT_TYPEHASH, taskId, worker, proofHash, statementHash, accepted))
+            );
+    }
+
+    function _grade(uint256 id, uint256 decisionId) private {
         if (paused) revert IsPaused();
         Task storage task = _tasks[id];
         if (task.status != Status.Submitted) revert BadStatus();
@@ -346,6 +445,7 @@ contract TaskBoard is ReentrancyGuard {
         DecisionLog.Decision memory d = _consume(decisionId, DecisionLog.Kind.Grade, id, task.submittedAt);
 
         task.accepted = d.answer == YES && d.confidenceBps >= task.gradeThresholdBps;
+        if (task.accepted) _requireVerdict(task);
         task.gradedAt = uint64(block.timestamp);
         task.pausedBefore = _pausedTime();
         task.status = Status.Graded;
@@ -359,7 +459,7 @@ contract TaskBoard is ReentrancyGuard {
     function dispute(uint256 id) external {
         Task storage task = _tasks[id];
         if (task.status != Status.Graded || task.disputed) revert BadStatus();
-        (address account,) = _worker(task.model);
+        address account = _accountOf(task.model);
         if (task.accepted ? msg.sender != task.poster : (msg.sender != task.payee && msg.sender != account)) {
             revert NotDisputant();
         }
@@ -387,6 +487,7 @@ contract TaskBoard is ReentrancyGuard {
 
         bool confident = d.confidenceBps >= task.ruleThresholdBps;
         bool pay = confident ? d.answer == YES : task.accepted;
+        if (pay) _requireVerdict(task);
         emit Ruled(id, decisionId, pay, confident);
         Appeal storage a = _appeals[id];
         // A bond that rounds to nothing would make appeals free, so such a task settles now.
@@ -408,7 +509,7 @@ contract TaskBoard is ReentrancyGuard {
         Task storage task = _tasks[id];
         Appeal storage a = _appeals[id];
         if (task.status != Status.Ruled) revert BadStatus();
-        (address account,) = _worker(task.model);
+        address account = _accountOf(task.model);
         if (a.pays ? msg.sender != task.poster : (msg.sender != task.payee && msg.sender != account)) {
             revert NotAppellant();
         }
@@ -443,6 +544,7 @@ contract TaskBoard is ReentrancyGuard {
         bool confident = d.confidenceBps >= task.ruleThresholdBps;
         bool overturned = confident && (d.answer == YES) != a.pays;
         bool pay = overturned ? !a.pays : a.pays;
+        if (pay) _requireVerdict(task);
         emit AppealRuled(id, decisionId, pay, confident, overturned);
         _settleBond(id, task, a, confident && !overturned);
         _settleRuling(id, task, pay, confident || a.confident);
@@ -488,7 +590,7 @@ contract TaskBoard is ReentrancyGuard {
     /// of its stake. A ruling below the bar only lets the grade stand, as no ruling would.
     function _settleRuling(uint256 id, Task storage task, bool pay, bool confident) private {
         _settle(id, task, pay, confident ? RefundReason.RuledForPoster : RefundReason.Rejected);
-        if (!pay && confident && task.disputedByModel && _isStaked(task.model)) {
+        if (!pay && confident && task.disputedByModel && task.held) {
             staking.slash(address(uint160(uint256(task.model))));
         }
     }
@@ -522,7 +624,7 @@ contract TaskBoard is ReentrancyGuard {
     function _settle(uint256 id, Task storage task, bool pay, RefundReason reason) private {
         uint128 bounty = task.bounty;
         task.status = pay ? Status.Paid : Status.Refunded;
-        if (_isStaked(task.model)) staking.release(address(uint160(uint256(task.model))));
+        if (task.held) staking.release(address(uint160(uint256(task.model))));
         if (pay) {
             uint128 fee = uint128((uint256(bounty) * task.feeBps) / 10_000);
             if (fee > 0) {
@@ -539,6 +641,35 @@ contract TaskBoard is ReentrancyGuard {
 
     function _isStaked(bytes32 id) private view returns (bool) {
         return address(staking) != address(0) && staking.isWorkerId(id);
+    }
+
+    /// @dev An id with the shape of an account: the account left-padded, as staked workers' ids are. The registry
+    /// refuses such ids, so they never name a house model.
+    function _isAccountId(bytes32 id) private pure returns (bool) {
+        return uint256(id) >> 160 == 0 && id != bytes32(0);
+    }
+
+    /// @dev The account that delivers for a hired id.
+    function _accountOf(bytes32 id) private view returns (address) {
+        return _isAccountId(id) ? address(uint160(uint256(id))) : models.get(id).account;
+    }
+
+    /// @dev Checks the verdict signer's pass for the task's worker, its result and its statement, and records it.
+    function _prove(uint256 id, bytes calldata signature) private {
+        Task storage task = _tasks[id];
+        bytes32 statementHash = task.statementHash;
+        if (statementHash == bytes32(0)) revert BadStatement();
+        address worker = _accountOf(task.model);
+        bytes32 digest = verdictDigest(id, worker, task.resultHash, statementHash, true);
+        (address signer, ECDSA.RecoverError error,) = ECDSA.tryRecover(digest, signature);
+        if (error != ECDSA.RecoverError.NoError || signer != verdictSigner) revert BadVerdict();
+        task.verified = true;
+        emit VerdictProven(id, worker, signer);
+    }
+
+    /// @dev A rule-graded task pays only once its pass is proven.
+    function _requireVerdict(Task storage task) private view {
+        if (task.statementHash != bytes32(0) && !task.verified) revert NoVerdict();
     }
 
     /// @dev House models live in the registry; staked workers are found by
@@ -647,6 +778,14 @@ contract TaskBoard is ReentrancyGuard {
         if (guardian_ == address(0)) revert ZeroAddress();
         guardian = guardian_;
         emit GuardianSet(guardian_);
+    }
+
+    /// @notice Names the key whose signed pass rule-graded tasks need. Only the admin can; zero stops new
+    /// rule-graded tasks and every pass not yet proven.
+    function setVerdictSigner(address signer) external {
+        if (msg.sender != decisions.owner()) revert NotAdmin();
+        verdictSigner = signer;
+        emit VerdictSignerSet(signer);
     }
 
     function setWorkerAllowed(address account, bool allowed) external {
