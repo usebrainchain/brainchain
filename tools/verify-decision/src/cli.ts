@@ -348,6 +348,7 @@ async function main(): Promise<void> {
         ...(r.withheld ? { withheld: true } : {}),
         ...(r.run ? { run: r.run } : {}),
         ...(r.shape ? { shape: r.shape } : {}),
+        ...(r.oracle ? { oracle: r.oracle } : {}),
         ...(r.panel ? { panel: r.panel } : {}),
         ...(r.evidence ? { evidence: r.evidence } : {}),
         ...(r.receipt ? { receipt: r.receipt } : {}),
@@ -381,7 +382,7 @@ async function main(): Promise<void> {
       for (const c of r.checks) console.log(`  ${TAGS[c.status].padEnd(5)} ${c.message}`);
     }
     console.log(`\n${verdict(reports)}`);
-    console.log(`Not checked: that Jev produced the answer, or that a judge's probabilities are the ones in the response its gateway hashed. See ${TRUST_MODEL}`);
+    console.log(reports.every((r) => r.oracle) ? `Not checked: that the Lean check ran the file and reached its verdict; usebrainchain/lean-check host/recheck.mjs runs it again from the record. See ${TRUST_MODEL}` : `Not checked: that Jev produced the answer, or that a judge's probabilities are the ones in the response its gateway hashed. See ${TRUST_MODEL}`);
     exit(failed + errors > 0 ? 1 : 0);
   }
 

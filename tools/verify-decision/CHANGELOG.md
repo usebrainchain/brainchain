@@ -2,6 +2,17 @@
 
 Changes to `brainchain-verify`, the npm package built from this directory. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are npm publish dates, in UTC.
 
+## [0.19.0] - 2026-12-15
+
+### Added
+
+- Decisions the Lean check made. On a Lean proof task no model grades the work: BrainChain's Lean check compiles the file against the formal-conjectures commit the brief pins, signs a verdict, and the brain decides by rule at 100%. A new `oracle` line holds such a record: the verdict's EIP-191 signature recovers to a checker BrainChain publishes (`LEAN_CHECKERS`, `0xf4Dce863d7E45F14b554d4C393F04a8b02793f6A`; `leanCheckers` in the context names others), it names this decision's subject and the `decl`, `commit` and `kind` the brief's `lean check` block pins, and the answer follows its outcome.
+- Grades and rulings: the verdict is about the delivered file, read as the brain reads it, and the answer is accept or reject, pay or refund, as the check went.
+- Hires on an open Lean task: the request lists every attempt in the order received, and the hire is the worker of the earliest attempt the check accepted that the board did not pass over, with that attempt's verdict and file. A hire past an attempt still waiting for its check passes and says so.
+- Evidence version 3: version 2's fields and `oracle: { kind, outcome, verdict }`, the SHA-256 of the signed verdict. A record with an `oracle` field is held to version 3 alone. `--json` carries the record's `oracle` as checked.
+
+Every other record reads as on 0.18.0: side by side over the latest 151 mainnet decisions and every tenth one before them, every report was identical.
+
 ## [0.18.0] - 2026-12-15
 
 ### Added

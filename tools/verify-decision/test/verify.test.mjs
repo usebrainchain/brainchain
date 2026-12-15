@@ -5083,3 +5083,148 @@ describe("the command line", () => {
     assert.deepEqual([JSON.parse(misfiled.stdout).verdict, JSON.parse(misfiled.stdout).title], ["mismatch", rest.title]);
   });
 });
+
+describe("records the Lean check decided", () => {
+  // Made by the brain's own decideGradeByCheck, decideRulingByCheck and withEvidence (release 17),
+  // for task 7, with a verdict signed as the lean-check service signs one, by the test key CHECKER.
+  const fixture = (name) => JSON.parse(readFileSync(new URL(`./fixtures/lean/${name}.json`, import.meta.url), "utf8"));
+  const CHECKER = privateKeyToAccount(`0x${"5c".repeat(32)}`);
+  const failed = (report) => report.checks.filter((c) => c.status === "fail").map((c) => c.name);
+  const run = ({ brief, record, chain }, { checkers = [CHECKER.address], ...options } = {}) =>
+    verifyDecision({ ...onChain({ publish: record, kind: { hire: 1, grade: 2, ruling: 3 }[record.kind], subject: chain.subject, answer: chain.answer, bps: chain.confidenceBps, recordedAt: 1_795_000_000n, ...posted(brief), ...options }), leanCheckers: checkers }, 1n);
+  const evidenceV3 = (record) => {
+    const evidence = {
+      version: 3,
+      input: keccak256(toBytes(canonicalStringify(record.request))),
+      judges: [{ model: record.model, probabilities: record.probabilities }],
+      payments: record.payments ?? [],
+      versions: record.versions,
+      ...(record.passFrom !== undefined ? { passFrom: record.passFrom } : {}),
+      oracle: { kind: record.oracle.kind, outcome: record.oracle.outcome, verdict: record.oracle.verdictSha256 },
+    };
+    return { ...record, evidence: keccak256(toBytes(canonicalStringify(evidence))) };
+  };
+
+  it("are the records the brain committed, each with the verdict in its request", () => {
+    for (const name of ["accepted", "rejected", "ruling", "hire"]) {
+      const { record, chain } = fixture(name);
+      assert.equal(keccak256(toBytes(canonicalStringify(record.request))), chain.inputHash, name);
+      assert.equal(record.evidence, evidenceV3(record).evidence, name);
+      assert.equal(JSON.parse(record.request.state).oracle.verdict, record.oracle.verdict, name);
+    }
+  });
+
+  it("holds a proof the check accepted, a file it rejected and a ruling by the same check, each at 100% with no judge", async () => {
+    const accepted = await run(fixture("accepted"));
+    assert.deepEqual(failed(accepted), []);
+    assert.equal(outcomeOf([accepted]), "match");
+    assert.deepEqual(accepted.oracle, { kind: "lean", outcome: "accepted", checker: CHECKER.address });
+    assert.match(check(accepted, "oracle").message, /^oracle: BrainChain's Lean check \(0x\w+\) accepted the delivered file, SHA-256 0x\w{4}…\w{4} for RefactorableNumber\.zelinsky_refactorable_progression_conjecture at formal-conjectures 9097e2f9, the statement the brief pins; the answer is accept at 100%, decided by rule with no judge asked$/);
+    assert.match(check(accepted, "evidence").message, /^evidence: the hash over inputHash, .*the Lean check's verdict is /);
+    assert.match(check(accepted, "confidence-recomputed").message, /so accept at 1\.0000$/);
+
+    const rejected = await run(fixture("rejected"));
+    assert.deepEqual(failed(rejected), []);
+    assert.match(check(rejected, "oracle").message, /rejected the delivered file.*the answer is reject at 100%/);
+
+    const ruling = await run(fixture("ruling"));
+    assert.deepEqual(failed(ruling), []);
+    assert.match(check(ruling, "oracle").message, /the answer is pay at 100%/);
+  });
+
+  it("fails a verdict from a key BrainChain does not publish", async () => {
+    const report = await run(fixture("accepted"), { checkers: [] });
+    assert.deepEqual(failed(report), ["oracle"]);
+    assert.match(check(report, "oracle").message, /is not a Lean checker BrainChain publishes$/);
+  });
+
+  it("fails an answer that does not follow the verdict, a verdict about another file, and a hash that leaves the verdict out", async () => {
+    const f = fixture("rejected");
+    const flipped = evidenceV3({ ...f.record, answer: "accept" });
+    const report = await run({ ...f, record: flipped, chain: { ...f.chain, answer: YES } });
+    assert.ok(failed(report).includes("oracle"));
+    assert.match(check(report, "oracle").message, /so the answer must be reject at 100%, not accept at 100%/);
+
+    const g = fixture("accepted");
+    const state = JSON.parse(g.record.request.state);
+    const other = { ...g.record, request: { ...g.record.request, state: canonicalStringify({ ...state, result: state.result.replace("zelinsky_proof", "another_proof") }) } };
+    const resealed = evidenceV3(other);
+    const otherFile = await run({ ...g, record: resealed, chain: { ...g.chain, inputHash: keccak256(toBytes(canonicalStringify(resealed.request))) } });
+    assert.match(check(otherFile, "oracle").message, /the verdict is about another file than the one delivered/);
+
+    const { oracle: _, ...withoutOracle } = g.record;
+    const v2 = { ...g.record, evidence: keccak256(toBytes(canonicalStringify({ version: 2, input: keccak256(toBytes(canonicalStringify(g.record.request))), judges: [{ model: g.record.model, probabilities: g.record.probabilities }], payments: [], versions: g.record.versions, passFrom: g.record.passFrom }))) };
+    assert.ok(withoutOracle);
+    const unhashed = await run({ ...g, record: v2 });
+    assert.ok(failed(unhashed).includes("evidence"));
+    assert.match(check(unhashed, "evidence").message, /the only version a record decided by an external check is hashed under/);
+  });
+  describe("a hire by the attempts on an open Lean task", () => {
+    // Made by the brain's decideHireByProof and withEvidence (release 17): three attempts, the
+    // first rejected at lint, the second the one the check accepted, the third accepted later and not hired.
+    const reseal = (f, edit) => {
+      const state = JSON.parse(f.record.request.state);
+      const record = evidenceV3({ ...f.record, ...edit.record, request: { ...f.record.request, state: canonicalStringify({ ...state, ...edit.state }) } });
+      return { ...f, record, chain: { ...f.chain, inputHash: keccak256(toBytes(canonicalStringify(record.request))), ...edit.chain } };
+    };
+
+    it("holds the hire to the earliest attempt the check accepted, its worker and the file its verdict names", async () => {
+      const f = fixture("hire");
+      const report = await run(f, { hired: f.chain.answer });
+      assert.deepEqual(failed(report), []);
+      assert.equal(outcomeOf([report]), "match");
+      assert.deepEqual(report.oracle, { kind: "lean", outcome: "accepted", checker: CHECKER.address });
+      assert.match(check(report, "oracle").message, /^oracle: BrainChain's Lean check \(0x\w+\) accepted attempt 2 of 3, file SHA-256 0x\w{4}…\w{4}, for RefactorableNumber\.zelinsky_refactorable_progression_conjecture at formal-conjectures 9097e2f9, the statement the brief pins; no earlier attempt was accepted without being passed over, so the rule hires its worker 0x3c44…93bc at 100%, with no judge asked$/);
+      assert.match(check(report, "evidence").message, /the Lean check's verdict is /);
+      assert.match(check(report, "top-option").message, /is the option the rule chose, at 1$/);
+    });
+
+    it("says when an earlier attempt still waited for its check, which only the deadline or an unhireable worker lets through", async () => {
+      const f = fixture("hire");
+      const attempts = JSON.parse(f.record.request.state).attempts.map((a) => (a.attempt === 1 ? { attempt: 1, solver: a.solver, sha256: a.sha256, receivedAt: a.receivedAt, state: "queued" } : a));
+      const report = await run(reseal(f, { state: { attempts } }), { hired: f.chain.answer });
+      assert.deepEqual(failed(report), []);
+      assert.match(check(report, "oracle").message, /\. attempt 1 still waited for its check, which the rule lets through only near the deadline or once its worker can no longer be hired, and the record does not show which$/);
+    });
+
+    it("hires past an accepted attempt the board passed over, and fails one that skips an accepted attempt still standing", async () => {
+      const f = fixture("hire");
+      const state = JSON.parse(f.record.request.state);
+      const first = state.attempts[0];
+      const passed = await run(reseal(f, { state: { attempts: [{ ...first, state: "accepted", stage: "done", passedOver: "the board refused the hire: the worker was no longer staked and allowed" }, ...state.attempts.slice(1)] } }), { hired: f.chain.answer });
+      assert.deepEqual(failed(passed), []);
+
+      const skipped = await run(reseal(f, { state: { attempts: [{ ...first, state: "accepted", stage: "done" }, ...state.attempts.slice(1)] } }), { hired: f.chain.answer });
+      assert.deepEqual(failed(skipped), ["oracle"]);
+      assert.match(check(skipped, "oracle").message, /the earliest accepted attempt not passed over is attempt 1, and the verdict the record holds is not its verdict; the earliest accepted attempt not passed over, attempt 1, was sent by 0x70997970c51812dc3a010c7d01b50e0d17dc79c8, not by the worker hired/);
+    });
+
+    it("fails a hire of another worker, attempts out of order, a verdict about another file and a list with no attempts", async () => {
+      const f = fixture("hire");
+      const state = JSON.parse(f.record.request.state);
+      const W1 = state.attempts[0].solver;
+      const other = await run(reseal(f, { record: { answer: W1, probabilities: { ...f.record.probabilities, [W1]: 1, [state.attempts[1].solver]: 0 } }, chain: { answer: pad(W1) } }), { hired: pad(W1) });
+      assert.ok(failed(other).includes("oracle"));
+      assert.match(check(other, "oracle").message, /was sent by 0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc, not by the worker hired, 0x70997970c51812dc3a010c7d01b50e0d17dc79c8/);
+
+      const swapped = await run(reseal(f, { state: { attempts: [state.attempts[1], state.attempts[0], state.attempts[2]] } }), { hired: f.chain.answer });
+      assert.match(check(swapped, "oracle").message, /attempt 2 is listed in place 1; attempt 1 is listed in place 2; attempt 1 was received before attempt 2/);
+
+      const file = await run(reseal(f, { state: { attempts: state.attempts.map((a) => (a.attempt === 2 ? { ...a, sha256: "ab".repeat(32) } : a)) } }), { hired: f.chain.answer });
+      assert.match(check(file, "oracle").message, /the verdict is about another file than attempt 2's/);
+
+      const none = await run(reseal(f, { state: { attempts: [] } }), { hired: f.chain.answer });
+      assert.match(check(none, "oracle").message, /the request lists no attempts, so the order the rule hires by cannot be read/);
+    });
+
+    it("fails a hire stated under another rule, or by a checker BrainChain does not publish", async () => {
+      const f = fixture("hire");
+      const reworded = reseal(f, { state: {} });
+      reworded.record = evidenceV3({ ...reworded.record, request: { ...reworded.record.request, questions: { decision: { ...reworded.record.request.questions.decision, instructions: "Jev picks." } } } });
+      reworded.chain = { ...reworded.chain, inputHash: keccak256(toBytes(canonicalStringify(reworded.record.request))) };
+      assert.match(check(await run(reworded, { hired: f.chain.answer }), "oracle").message, /the question does not state the rule as BrainChain words it/);
+      const stranger = await run(f, { hired: f.chain.answer, checkers: [] });
+      assert.deepEqual(failed(stranger), ["oracle"]);
+    });
+  });
+});
