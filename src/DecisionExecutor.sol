@@ -176,10 +176,11 @@ contract DecisionExecutor is ReentrancyGuard {
         if (vetoed[change.target][bytes4(change.data)]) revert VetoedCall();
         if (block.timestamp < change.eta) revert NotReady();
         if (block.timestamp > uint256(change.eta) + GRACE_PERIOD) revert Expired();
+
+        // Marked before any external call, the log's read included, so no call runs over an unmarked change.
+        change.executed = true;
         bytes32 subject = changeSubject(change.target, change.data);
         if (decisions.latestOf(subject, DecisionLog.Kind.Change) != change.decisionId) revert StaleDecision();
-
-        change.executed = true;
         (bool ok, bytes memory reason) = change.target.call(change.data);
         if (!ok) revert CallFailed(reason);
         emit Executed(changeId);
