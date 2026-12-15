@@ -114,7 +114,7 @@ contract AttestedBrainTest is Test {
     }
 
     /// A quote made before the owner recovers the brain by hand names nothing once attestation reopens, even
-    /// from an enclave still on both allowlists. First reported on 9 November 2026 (credit baiqlah23).
+    /// from an enclave still on both allowlists. Reported to us on 9 November 2026.
     function test_aQuoteMadeBeforeSetBrainNamesNothingAfterIt() public {
         bytes memory early = _output(0, rtmr3, decisions.attestationNonce(), enclaveKey);
         address recovered = makeAddr("recovered");

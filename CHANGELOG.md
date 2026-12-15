@@ -34,6 +34,10 @@ Reported to us on 7 November 2026, and not yet deployed. Tests in `test/Applicat
 
 - `ProposalBonds`: allow-listing a worker is that worker's own application. `propose` refuses `setWorkerAllowed(account, true)` from anyone but `account` (`NotOwnApplication`), and refuses an allow-list call in any form other than its exact encoding: trailing bytes, bits above the address, or a flag other than 0 or 1 (`NotExactCall`). Anyone can still propose an exact revocation. Before, anyone could bond another worker's application and hold it for the whole decision window. The brain decides only a worker's own application, so the proposal expired and its bond came back, ready to be used again.
 
+Reported to us between 6 November and 6 December 2026, and not yet deployed. Each has tests that fail without the fix, in `test/ReportedFixes.t.sol` and the suites the fix changes; the reporters are credited in the advisories.
+
+- `DecisionLog.setBrain` moves the attestation nonce: `attestations` now also counts each brain the owner names by hand. A quote made before the owner's recovery therefore names nothing once `setAttestation` reopens attestation. Before, the nonce stayed where it was, so such a quote from an enclave still on both allowlists could name its key again. Reported on 9 November 2026; tests in `test/AttestedBrain.t.sol` and `test/Reattestation.t.sol`.
+
 ### Changed
 
 - Deploy scripts check more before they finish. `DeployTestnet` runs only on chain 274630 and checks a reused admin timelock. `DeployRewards` checks its inputs and the deployed wiring, and refuses a treasury without code. `DeployMainnet` lists `WATCHER` and checks the board thresholds and windows, the executor's threshold, timelock and house caps, the stake and bond settings, and that the watcher is not zero, the deploying key or the brain. `DeployProofIndex` requires an owner with code.
@@ -49,7 +53,6 @@ These changes were made on chain by the contracts' owners, with no new code.
 
 - The `Float` and `DeskMandate` fork tests take their funding floors from the WETH/USDG pool's own price, so they pass at any ETH price. Before, `Float` failed whenever 0.05 ETH was worth less than 100 USDG.
 - The `Float`, `DeskMandate`, `PayoutSwap` and `JudgedCapture` fork tests skip on any other chain. Before, they returned early and passed without checking anything.
-- `DecisionLog.setBrain` moves the attestation nonce: `attestations` now also counts each brain the owner names by hand. A quote made before the owner's recovery therefore names nothing once `setAttestation` reopens attestation. Before, the nonce stayed where it was, so such a quote from an enclave still on both allowlists could name its key again. First reported on 9 November 2026, credit baiqlah23. Not yet deployed.
 
 ## [3.6.0] - 2026-11-21
 

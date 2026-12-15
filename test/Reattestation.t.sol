@@ -278,6 +278,13 @@ contract ReattestationHandler is QuoteBuilder {
     uint256 public recordedStale;
     uint256 public refusedFresh;
     uint256 public records;
+    /// Attestations and recoveries so far: the nonce must move with each.
+    uint256 public nonceMoves;
+    uint256 public recoveries;
+    /// A quote captured for the nonce of its time, and the recoveries there had been by then.
+    bytes internal _captured;
+    uint256 internal _capturedAfter;
+    uint256 public replayedAcrossRecovery;
 
     constructor(DecisionLog dlog_, MockAttestation verifier_, address owner_, address[2] memory keys_) {
         dlog = dlog_;
@@ -301,6 +308,24 @@ contract ReattestationHandler is QuoteBuilder {
         }
         dlog.attestBrain(hex"00");
         ghostAttestedAt = block.timestamp;
+        ++nonceMoves;
+    }
+
+    /// Keeps a quote made for the current nonce, to be submitted later.
+    function capture(uint256 seed) external {
+        _captured = _output(dlog.attestationNonce(), keys[seed % 2]);
+        _capturedAfter = recoveries;
+    }
+
+    /// Submits the kept quote, whatever happened since it was made.
+    function replay() external {
+        if (_captured.length == 0) return;
+        verifier.set(true, _captured);
+        try dlog.attestBrain(hex"00") {
+            if (recoveries > _capturedAfter) ++replayedAcrossRecovery;
+            ghostAttestedAt = block.timestamp;
+            ++nonceMoves;
+        } catch {}
     }
 
     function setAge(uint64 age) external {
@@ -322,6 +347,8 @@ contract ReattestationHandler is QuoteBuilder {
         dlog.setBrain(keys[seed % 2]);
         ghostOpen = false;
         ghostAttestedAt = block.timestamp;
+        ++nonceMoves;
+        ++recoveries;
     }
 
     function reopen() external {
@@ -385,6 +412,16 @@ contract ReattestationInvariants is StdInvariant, QuoteBuilder {
     function invariant_theStampNeverRunsAheadOfTheClock() public view {
         assertLe(dlog.attestedAt(), block.timestamp);
         assertEq(dlog.attestedAt(), handler.ghostAttestedAt());
+    }
+
+    /// Every attestation and every recovery by the owner moves the nonce.
+    function invariant_theNonceMovesWithEveryAttestationAndRecovery() public view {
+        assertEq(dlog.attestations(), handler.nonceMoves());
+    }
+
+    /// A quote made before the owner named a brain by hand never names a key after it.
+    function invariant_noQuoteOutlivesARecovery() public view {
+        assertEq(handler.replayedAcrossRecovery(), 0);
     }
 }
 
