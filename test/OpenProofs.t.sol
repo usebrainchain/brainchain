@@ -75,25 +75,24 @@ abstract contract OpenProofsSetup is Test {
     }
 
     function _board(WorkerStaking staking_) internal returns (TaskBoard) {
-        return new TaskBoard(
-            IERC20(address(usdg)),
-            decisionLog,
-            registry,
-            staking_,
-            address(executor),
-            guardian,
-            TaskBoard.Config({
-                hireThresholdBps: 7_000,
-                gradeThresholdBps: 7_000,
-                ruleThresholdBps: 7_000,
-                minDuration: 1 hours,
-                maxDuration: 7 days,
-                gradeWindow: 6 hours,
-                disputeWindow: 1 hours,
-                ruleWindow: 6 hours,
-                minBounty: 1e6
-            })
-        );
+        return
+            new TaskBoard(
+                IERC20(address(usdg)), decisionLog, registry, staking_, address(executor), guardian, _config()
+            );
+    }
+
+    function _config() internal pure returns (TaskBoard.Config memory) {
+        return TaskBoard.Config({
+            hireThresholdBps: 7_000,
+            gradeThresholdBps: 7_000,
+            ruleThresholdBps: 7_000,
+            minDuration: 1 hours,
+            maxDuration: 7 days,
+            gradeWindow: 6 hours,
+            disputeWindow: 1 hours,
+            ruleWindow: 6 hours,
+            minBounty: 1e6
+        });
     }
 
     function _stake(address account) internal {
@@ -304,6 +303,31 @@ contract OpenProofsTest is OpenProofsSetup {
         assertEq(
             board.verdictDigest(7, solver, RESULT, STATEMENT, true), digestOf(board, 7, solver, RESULT, STATEMENT, true)
         );
+    }
+
+    /// The vector the lean-check service and verifiers test against, made with viem's `signTypedData`: task 42 on a
+    /// board at 0x…B0A4D on chain 274663, delivered by 0x…A11CE, for the statement and the file hashed below.
+    function test_theVerdictMatchesTheVectorViemSigns() public {
+        vm.chainId(274663);
+        address at = 0x00000000000000000000000000000000000B0A4D;
+        deployCodeTo(
+            "TaskBoard.sol:TaskBoard",
+            abi.encode(usdg, decisionLog, registry, staking, executor, guardian, _config()),
+            at
+        );
+        bytes32 statementHash =
+            keccak256('{"commit":"9097e2f9d4d1e8d0c7a5b3f1e2d4c6b8a0f1e3d5","decl":"Erdos1.erdos_1","kind":"proof"}');
+        bytes32 proofHash = keccak256("theorem OMA.solution : True := trivial\n");
+        assertEq(statementHash, 0x75fe75236472cc540928e00ccf24b3e78d7398741ffff27e915a6a409554463f);
+        assertEq(proofHash, 0xfd117adc49bb237e86595c2145c45262d0fc77de007314fc81c4d662fb1c71e7);
+
+        bytes32 digest =
+            TaskBoard(at).verdictDigest(42, 0x00000000000000000000000000000000000A11cE, proofHash, statementHash, true);
+        assertEq(digest, 0x7a2aadfb529781e70ce0a10128d3f939ed3b726f086321d91f0e61f7c881e16d);
+        bytes memory signature =
+            hex"1fcaab247b6c18ccf72cbe9773d645c17ca51ab24759f55ea1f84d806057ccc66e5b780871f4698e759984967ea92af85001d003a079d9f817d51c9cb2846f161c";
+        assertEq(signed(checkerKey, digest), signature);
+        assertEq(checker, 0xec5c3be186a2889af28E30f75e6d0C5968Ce5899);
     }
 
     // Hiring.
