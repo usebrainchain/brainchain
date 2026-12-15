@@ -10,7 +10,9 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 /// its account, left-padded to 32 bytes, so it can never collide with a house
 /// model id (a keccak256 hash). Losing a dispute burns part of the stake.
 /// Unstaking waits out a cooldown, and nothing can be withdrawn while the
-/// worker has a task in flight, so there is always stake left to slash.
+/// worker has a task in flight, so there is always stake left to slash. A
+/// stake counts only if it arrives in full, so the contract always holds
+/// every stake it records.
 contract WorkerStaking is ReentrancyGuard {
     using SafeERC20 for IERC20;
 
@@ -29,6 +31,7 @@ contract WorkerStaking is ReentrancyGuard {
     error BadConfig();
     error Locked();
     error NotHeld();
+    error TransferMismatch();
 
     event Staked(address indexed account, uint256 amount, uint128 price);
     event UnstakeRequested(address indexed account, uint256 amount, uint64 unlocksAt);
@@ -71,14 +74,16 @@ contract WorkerStaking is ReentrancyGuard {
         return uint256(id) >> 160 == 0 && id != bytes32(0);
     }
 
-    /// @notice Stakes $BRAIN and sets the worker's price per task.
+    /// @notice Stakes $BRAIN and sets the worker's price per task. Refused unless exactly `amount` arrives.
     function stake(uint128 amount, uint128 price) external nonReentrant {
         if (amount == 0) revert BadAmount();
         Worker storage w = _workers[msg.sender];
         w.staked += amount;
         w.price = price;
         w.registered = true;
+        uint256 before = token.balanceOf(address(this));
         token.safeTransferFrom(msg.sender, address(this), amount);
+        if (token.balanceOf(address(this)) - before != amount) revert TransferMismatch();
         emit Staked(msg.sender, amount, price);
     }
 

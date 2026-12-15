@@ -8,20 +8,22 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {DecisionExecutor} from "../src/DecisionExecutor.sol";
 import {DecisionLog} from "../src/DecisionLog.sol";
 import {IDecisionExecutor, ProposalBonds} from "../src/flywheel/ProposalBonds.sol";
-import {MockERC20} from "./MockERC20.sol";
+import {InboundFeeToken, MockERC20} from "./MockERC20.sol";
 
 /// Three proposers bond on a few executor calls; the brain records Change
 /// decisions on them, inside and after their windows, sometimes enacting one
 /// through the executor (which moves the change threshold under open
 /// proposals); anyone settles with the latest, an earlier or an unrelated
 /// decision, or expires; the admin reprices the bond and the decision window.
+/// The token sometimes keeps a fee on what is sent to the bonds contract,
+/// which must then refuse the proposal.
 contract ProposalBondHandler is Test {
     bytes32 internal constant YES = bytes32(uint256(1));
 
     ProposalBonds public immutable bonds;
     DecisionExecutor public immutable executor;
     DecisionLog public immutable decisionLog;
-    MockERC20 public immutable token;
+    InboundFeeToken public immutable token;
     address public immutable admin;
     address public immutable recipient;
     address[3] public proposers;
@@ -44,7 +46,7 @@ contract ProposalBondHandler is Test {
         ProposalBonds bonds_,
         DecisionExecutor executor_,
         DecisionLog decisionLog_,
-        MockERC20 token_,
+        InboundFeeToken token_,
         address admin_,
         address[3] memory proposers_
     ) {
@@ -93,16 +95,24 @@ contract ProposalBondHandler is Test {
         address proposer = proposers[who % 3];
         uint128 bond = bonds.bond();
         uint256 before = token.balanceOf(proposer);
+        uint256 held = token.balanceOf(address(bonds));
         vm.prank(proposer);
-        uint256 id = bonds.propose(target, data, "");
-        uint256 amount = before - token.balanceOf(proposer);
-        ProposalBonds.Proposal memory p = bonds.get(id);
-        if (amount != bond || p.bond != bond || p.proposer != proposer || p.state != ProposalBonds.State.Open) {
-            badHold++;
-        }
-        pulled[id] = amount;
-        pulledSum += amount;
-        openSum += amount;
+        try bonds.propose(target, data, "") returns (uint256 id) {
+            uint256 amount = before - token.balanceOf(proposer);
+            ProposalBonds.Proposal memory p = bonds.get(id);
+            if (
+                amount != bond || token.balanceOf(address(bonds)) - held != bond || p.bond != bond
+                    || p.proposer != proposer || p.state != ProposalBonds.State.Open
+            ) badHold++;
+            pulled[id] = amount;
+            pulledSum += amount;
+            openSum += amount;
+        } catch {}
+    }
+
+    /// Turns on or off a 1% fee on transfers into the bonds contract.
+    function setInboundFee(bool on) external {
+        token.setFee(address(bonds), on);
     }
 
     function decide(uint256 callSeed, bool yes, uint16 confidence, bool otherKind) external {
@@ -203,13 +213,13 @@ contract ProposalBondInvariants is StdInvariant, Test {
 
     ProposalBondHandler internal h;
     ProposalBonds internal bonds;
-    MockERC20 internal token;
+    InboundFeeToken internal token;
     address[3] internal proposers = [makeAddr("proposer-0"), makeAddr("proposer-1"), makeAddr("proposer-2")];
 
     function setUp() public {
         address admin = makeAddr("admin");
         MockERC20 usdg = new MockERC20();
-        token = new MockERC20();
+        token = new InboundFeeToken();
         DecisionLog decisionLog = new DecisionLog(admin, makeAddr("brain"));
         DecisionExecutor executor = new DecisionExecutor(
             decisionLog, IERC20(address(usdg)), makeAddr("guardian"), 6_000, 48 hours, 5, 2e6, 10e6

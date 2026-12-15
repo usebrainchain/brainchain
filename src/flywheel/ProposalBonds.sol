@@ -57,6 +57,7 @@ contract ProposalBonds is ReentrancyGuard {
     error AlreadyProposed(uint256 id);
     error NotOwnApplication();
     error NotExactCall();
+    error TransferMismatch();
 
     event Proposed(
         uint256 indexed id, address indexed proposer, address indexed target, bytes data, uint128 bond, string uri
@@ -102,7 +103,8 @@ contract ProposalBonds is ReentrancyGuard {
         _setConfig(bond_, decideWithin_);
     }
 
-    /// @notice Proposes the exact call `target.data` and bonds the current bond.
+    /// @notice Proposes the exact call `target.data` and bonds the current bond, which must arrive in full: every
+    /// settlement pays out the bond recorded, so a bond that arrived short would be paid from other proposers' bonds.
     function propose(address target, bytes calldata data, string calldata uri)
         external
         nonReentrant
@@ -125,7 +127,9 @@ contract ProposalBonds is ReentrancyGuard {
             executor.changeThresholdBps(),
             uint64(decisions.count())
         );
+        uint256 before = token.balanceOf(address(this));
         token.safeTransferFrom(msg.sender, address(this), amount);
+        if (token.balanceOf(address(this)) - before != amount) revert TransferMismatch();
         emit Proposed(id, msg.sender, target, data, amount, uri);
     }
 
