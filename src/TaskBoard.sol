@@ -5,7 +5,6 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
-import {EIP712} from "@openzeppelin/contracts/utils/cryptography/EIP712.sol";
 
 import {DecisionLog} from "./DecisionLog.sol";
 import {ModelRegistry} from "./ModelRegistry.sol";
@@ -26,7 +25,7 @@ import {PayoutPreferences} from "./PayoutPreferences.sol";
 /// verdict signer has signed a pass for that task, that worker and the exact
 /// result it submitted. The brain decides; the signer's verdict is the second
 /// key, and the admin alone names the signer.
-contract TaskBoard is ReentrancyGuard, EIP712 {
+contract TaskBoard is ReentrancyGuard {
     using SafeERC20 for IERC20;
 
     enum Status {
@@ -189,6 +188,8 @@ contract TaskBoard is ReentrancyGuard, EIP712 {
     /// board's domain). `proofHash` is the result hash the worker submitted: the keccak256 of the Lean file checked.
     bytes32 public constant VERDICT_TYPEHASH =
         keccak256("Verdict(uint256 taskId,address worker,bytes32 proofHash,bytes32 statementHash,bool accepted)");
+    bytes32 private constant DOMAIN_TYPEHASH =
+        keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)");
 
     uint16 public constant MAX_FEE_BPS = 1_000;
     uint64 public constant MAX_WINDOW = 7 days;
@@ -243,7 +244,7 @@ contract TaskBoard is ReentrancyGuard, EIP712 {
         address owner_,
         address guardian_,
         Config memory config_
-    ) EIP712("BrainChain TaskBoard", "1") {
+    ) {
         if (
             address(token_) == address(0) || address(decisions_) == address(0) || address(models_) == address(0)
                 || owner_ == address(0) || guardian_ == address(0)
@@ -431,10 +432,16 @@ contract TaskBoard is ReentrancyGuard, EIP712 {
         view
         returns (bytes32)
     {
-        return
-            _hashTypedDataV4(
-                keccak256(abi.encode(VERDICT_TYPEHASH, taskId, worker, proofHash, statementHash, accepted))
-            );
+        bytes32 verdict = keccak256(abi.encode(VERDICT_TYPEHASH, taskId, worker, proofHash, statementHash, accepted));
+        return keccak256(abi.encodePacked("\x19\x01", DOMAIN_SEPARATOR(), verdict));
+    }
+
+    /// @notice The EIP-712 domain verdicts are signed under: name "BrainChain TaskBoard", version "1", this chain and
+    /// this board. Built on each call, so the board's storage layout is unchanged and a fork never keeps a stale chain.
+    function DOMAIN_SEPARATOR() public view returns (bytes32) {
+        return keccak256(
+            abi.encode(DOMAIN_TYPEHASH, keccak256("BrainChain TaskBoard"), keccak256("1"), block.chainid, address(this))
+        );
     }
 
     function _grade(uint256 id, uint256 decisionId) private {

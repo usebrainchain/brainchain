@@ -291,18 +291,19 @@ contract OpenProofsTest is OpenProofsSetup {
         assertEq(usdg.balanceOf(poster), 1_000e6);
     }
 
-    function test_theDomainNamesThisBoardOnThisChain() public view {
-        (bytes1 fields, string memory name, string memory version, uint256 chainId, address verifying,,) =
-            board.eip712Domain();
-        assertEq(fields, hex"0f");
-        assertEq(name, "BrainChain TaskBoard");
-        assertEq(version, "1");
-        assertEq(chainId, block.chainid);
-        assertEq(verifying, address(board));
+    function test_theDomainNamesThisBoardOnThisChain() public {
+        bytes32 domain = keccak256(
+            abi.encode(
+                DOMAIN_TYPEHASH, keccak256("BrainChain TaskBoard"), keccak256("1"), block.chainid, address(board)
+            )
+        );
+        assertEq(board.DOMAIN_SEPARATOR(), domain);
         assertEq(board.VERDICT_TYPEHASH(), VERDICT_TYPEHASH);
         assertEq(
             board.verdictDigest(7, solver, RESULT, STATEMENT, true), digestOf(board, 7, solver, RESULT, STATEMENT, true)
         );
+        vm.chainId(block.chainid + 1);
+        assertTrue(board.DOMAIN_SEPARATOR() != domain, "a fork's chain id moves the domain");
     }
 
     /// The vector the lean-check service and verifiers test against, made with viem's `signTypedData`: task 42 on a
