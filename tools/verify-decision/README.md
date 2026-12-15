@@ -30,7 +30,7 @@ Requires Node.js 22 or later.
 ```text
 brainchain-verify <mainnet|testnet|chainId> <decisionId> [--set <TaskBoard>] [--rpc <url>] [--payment-rpc <url>] [--offline] [--json]
 brainchain-verify <mainnet|testnet|chainId> --task <taskId> [--set <TaskBoard>] [--rpc <url>] [--payment-rpc <url>] [--offline] [--json]
-brainchain-verify <mainnet|testnet|chainId> [<decisionId>] --receipt <file|url> [--set <TaskBoard>] [--rpc <url>] [--payment-rpc <url>] [--offline] [--json]
+brainchain-verify <mainnet|testnet|chainId> [<decisionId>] --receipt <file|url> [--salt <0x…>] [--set <TaskBoard>] [--rpc <url>] [--payment-rpc <url>] [--offline] [--json]
 brainchain-verify mainnet --entry <agentId>:[<writer>:]<feedbackIndex> [--rpc <url>] [--registry-rpc <url>] [--payment-rpc <url>] [--json]
 brainchain-verify mainnet --agent <agentId> [--rpc <url>] [--registry-rpc <url>] [--payment-rpc <url>] [--json]
 brainchain-verify <mainnet|testnet|chainId> --record <agentId> [--epoch] [--service <url>] [--rpc <url>] [--registry-rpc <url>] [--payment-rpc <url>] [--json]
@@ -48,6 +48,7 @@ brainchain-verify desk-order <tx> [--quote <file|url>] [--rpc <url>] [--json]
 | `--set <TaskBoard>` | A retired contract set from 3.0.0 on, by its TaskBoard address, by the key a decision page uses (`?set=v3-1`, or an older one the site still opens, such as `v4` for `v3-4`) or by release (`3.1.0`), in any case. Without it, the active set, or for an id the active set does not hold yet, the newest set that does. Each set numbers its tasks and decisions from 1. The `v2` set is not supported: its board named tasks by id alone, which the subject check does not read. |
 | `--rpc <url>` | Another RPC for the same chain, or for Robinhood Chain with `desk-order`. Records and briefs on private addresses are read only when this RPC is on one too. |
 | `--receipt <file\|url>` | Check the receipt for a paid job, from a JSON file or an http(s) URL, of at most 64 KB. Without a decision id, the tool checks the decision the receipt names, in the contract set its DecisionLog belongs to. See [receipts](#receipts). |
+| `--salt <0x…>` | With `--receipt`: the 32 bytes the payer's order read returns as `paymentSalt`. It opens a record that commits to who paid instead of naming the wallet. See [records that commit to the payer](#records-that-commit-to-the-payer). |
 | `--entry <agentId>:[<writer>:]<index>` | Check one reputation entry BrainChain wrote. See [reputation entries](#reputation-entries). |
 | `--agent <agentId>` | Check every reputation entry BrainChain wrote for one agent, oldest first. |
 | `--record <agentId>` | Check an agent's numbered record on the brain host, from its first entry to its signed head. See [agent records](#agent-records). |
@@ -135,6 +136,7 @@ The verdict is `match`, `withheld`, `UNVERIFIED` or `MISMATCH`. `withheld` means
 | `receipt` | The receipt's EIP-712 signature recovers to the key that sent the decision's `Recorded` transaction. |
 | `receipt-decision` | The receipt names this decision, its DecisionLog, its chain and the record's evidence hash. A version 2 receipt also names the decision's subject, the task or the paid grade, which must be the subject on the log. Version 1 receipts, signed before receipts named their subject, check as before. |
 | `receipt-outcome` | The receipt's outcome is the board's for a task, or the grade bar's for a paid grade. |
+| `receipt-payment-commitment` | For a record that commits to its payer, the receipt's wallet and transaction, with the salt given by `--salt`, are a commitment the record holds. |
 | `receipt-payment` | The receipt's payment is one the record names, and the payment transaction moved its amount from the payer to the desk. |
 
 Some checks skip by design:
@@ -244,6 +246,18 @@ On a receipt, the tool checks that:
 - `network`, `asset`, `amount`, `payer` and `transaction` are those of a payment in the record, and on that network the transaction moved `amount` of `asset` from `payer` to the desk. The desk is the `payTo` for that network in the brain host's `/network.json`, which the tool believes only when `brain()` on the active DecisionLog signed it. A desk's former addresses count on EVM networks.
 
 The tool reads payments on Base, Robinhood Chain and Solana, and on their testnets, from their public RPCs. `--payment-rpc` reads Robinhood Chain from another RPC, such as a fork or your own node, and must serve that chain. A `/network.json` signed by another key, or naming another chain, fails `receipt-payment`. That holds for a retired set's brain too, since a retired key may have been exposed after it was retired. The line then names that set and says BrainChain is probably switching sets: run the command again later, or, for a receipt fetched from the host, with `--offline` to check the decision without it. A host with no `/network.json`, or a payment on a network the tool has no RPC for, skips it. A host or RPC that does not answer is an `ERROR`, and so is a payment transaction the RPC does not find yet, since a node that lags or a Solana transaction not yet finalized can miss one. Only a transaction that reverted, or failed on Solana, fails.
+
+### Records that commit to the payer
+
+A task paid through the desk from release 18 on names no wallet and no transaction in its records. Its `payments` entry holds `network`, `asset`, `amount` and `commitment`: keccak256 of the canonical JSON `{"payer", "salt", "transaction"}`, with an EVM address and transaction hash in lowercase and a Solana address or signature as it is, and `salt` 32 secret bytes. The evidence hash covers the entry as it stands, so the record checks as any other. Its receipt names the wallet, so the host does not serve it: the line reads `receipt: skip` and says so.
+
+Only the wallet that paid reads its order, and the order holds the receipt and the salt as `paymentSalt`. With both, the payer proves the payment was its own:
+
+```sh
+npx brainchain-verify mainnet --receipt receipt.json --salt 0x…
+```
+
+The tool hashes the receipt's `payer` and `transaction` with the salt, finds that commitment among the record's payments (`receipt-payment-commitment`), holds the receipt's `network`, `asset` and `amount` to that entry, and then checks the transaction on chain as for any receipt. Without `--salt`, `receipt-payment` skips. Records from before release 18 name the payer and check as before.
 
 ### Keeping a receipt
 

@@ -2,6 +2,14 @@
 
 Changes to `brainchain-verify`, the npm package built from this directory. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are npm publish dates, in UTC.
 
+## [0.18.0] - 2026-12-15
+
+### Added
+
+- Records that commit to the payer. From release 18 a desk task's grade or ruling holds `payments: [{network, asset, amount, commitment}]`, where `commitment` is keccak256 of the canonical JSON `{payer, salt, transaction}`, and its receipt is the payer's alone. Such a record gets a `receipt` skip line instead of a fetch. `--salt <0x…>` with `--receipt` opens the commitment: `receipt-payment-commitment` checks that the receipt's wallet and transaction, salted, are a commitment in the record, and `receipt-payment` then checks the receipt's amount against it and the transaction on chain as before. Without `--salt`, `receipt-payment` skips. Records that name the payer check as before.
+
+Records from before release 18 read exactly as on 0.17.0: side by side over every mainnet decision and the house agents' records and reputation entries on 2026-12-15, every report was identical. 0.17.0 reads a record that commits to its payer as any other: the evidence hash covers the entry as it stands, and the receipt fetch answers 404, a skip.
+
 ## [0.17.0] - 2026-12-01
 
 ### Added

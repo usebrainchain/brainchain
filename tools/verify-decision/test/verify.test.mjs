@@ -46,6 +46,7 @@ import {
   epochId,
   errorMessage,
   outcomeOf,
+  paymentCommitment,
   readReceipt,
   receiptDecision,
   recordUrl,
@@ -2391,6 +2392,44 @@ describe("evidence and receipts", () => {
       assert.equal(offline.receipt.from, kept.from);
     }
     await assert.rejects(readReceipt(local, `${base}/no-such-receipt`), /answered with status 404: the host has no receipt at this address$/);
+  });
+
+  it("opens a record that commits to its payer with the payer's salt, and checks the payment as for any receipt", async () => {
+    const SALT = `0x${"5a".repeat(32)}`;
+    const committed = { network: PAYMENT.network, asset: USDC, amount: PAYMENT.amount, commitment: paymentCommitment(PAYMENT, SALT) };
+    assert.equal(committed.commitment, keccak256(toBytes(canonicalStringify({ payer: PAYER, salt: SALT, transaction: PAYMENT.transaction }))));
+    const record = sealed(accepted(), [committed]);
+    assert.deepEqual(Object.keys(record.payments[0]).sort(), ["amount", "asset", "commitment", "network"]);
+    assert.equal(JSON.stringify(record.payments).includes(PAYMENT.transaction.slice(2)), false);
+    // The record checks as any other, and no receipt is asked of the host: it is the payer's.
+    serveReceipt(await issuedV2(record));
+    const alone = await paid(record);
+    assert.deepEqual(failed(alone), []);
+    assert.equal(outcomeOf([alone]), "match");
+    assert.equal(status(alone, "receipt"), "skip");
+    assert.match(check(alone, "receipt").message, /commits to who paid by a salted hash, so the receipt is the payer's alone/);
+    assert.equal(alone.receipt, undefined);
+
+    // The payer's receipt and salt prove the payment was its own.
+    const receipt = await issuedV2(record);
+    const proven = await paid(record, { receipt: { ...given(receipt), salt: SALT } });
+    assert.deepEqual(failed(proven), []);
+    assert.equal(status(proven, "receipt-payment-commitment"), "ok");
+    assert.equal(check(proven, "receipt-payment").message, "payment: transaction 0xabab…abab on eip155:8453 moved 1000000 of 0x8335…2913 from 0x0000…00a1 to the desk's 0x0000…00D5, as the receipt and the record say");
+
+    // Without the salt the payment is not checked; with another salt, or another wallet's receipt, it fails.
+    const unsalted = await paid(record, { receipt: given(receipt) });
+    assert.equal(status(unsalted, "receipt-payment"), "skip");
+    const wrongSalt = await paid(record, { receipt: { ...given(receipt), salt: `0x${"5b".repeat(32)}` } });
+    assert.deepEqual(failed(wrongSalt), ["receipt-payment"]);
+    assert.match(check(wrongSalt, "receipt-payment").message, /which is not the commitment the record holds$/);
+    const stranger = await paid(record, { receipt: { ...given(await issuedV2(record, { payer: "0x00000000000000000000000000000000000000a2" })), salt: SALT } });
+    assert.deepEqual(failed(stranger), ["receipt-payment"]);
+    const more = await paid(record, { receipt: { ...given(await issuedV2(record, { amount: "2000000" })), salt: SALT } });
+    assert.deepEqual(failed(more), ["receipt-payment"]);
+    assert.equal(check(more, "receipt-payment").message, "payment: the receipt says amount 2000000, where the record's payment says 1000000");
+    // The commitment holds the chain to the receipt: a transfer from another wallet fails as before.
+    assert.deepEqual(failed(await paid(record, { receipt: { ...given(receipt), salt: SALT }, balances: moved(1_000_000n, STRANGER) })), ["receipt-payment"]);
   });
 
   it("fails an amount the record and the chain do not show, signed so or changed after", async () => {
