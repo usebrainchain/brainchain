@@ -592,7 +592,7 @@ contract TaskBoardCoverage is BrainChainSetup {
         hireClaude(id);
         deliver(id);
         gradeAs(id, NO, 9_000);
-        vm.prank(poster);
+        vm.prank(claudeAccount);
         board.dispute(id);
         vm.warp(block.timestamp + 6 hours + 1);
         uint256 r = decide(DecisionLog.Kind.Ruling, board.subjectOf(id), YES, 9_000);

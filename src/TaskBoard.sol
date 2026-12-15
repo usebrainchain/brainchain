@@ -53,6 +53,7 @@ contract TaskBoard is ReentrancyGuard {
         Status status;
         bool accepted;
         bool disputed;
+        /// The worker's own account disputed a rejection: only then can a ruling against it slash its stake.
         bool disputedByModel;
         bytes32 model;
         bytes32 briefHash;
@@ -351,17 +352,22 @@ contract TaskBoard is ReentrancyGuard {
         emit WorkGraded(id, decisionId, task.accepted);
     }
 
-    /// @notice The poster or the account that delivered can dispute a grade
-    /// once, inside the dispute window.
+    /// @notice The side the grade went against (the poster when it accepts,
+    /// the account that delivered when it rejects) can dispute it once,
+    /// inside the dispute window. So the poster cannot spend the task's one
+    /// dispute on a rejection, and a staked worker's dispute is its own.
     function dispute(uint256 id) external {
         Task storage task = _tasks[id];
         if (task.status != Status.Graded || task.disputed) revert BadStatus();
         (address account,) = _worker(task.model);
-        if (msg.sender != task.poster && msg.sender != task.payee && msg.sender != account) revert NotDisputant();
+        if (task.accepted ? msg.sender != task.poster : (msg.sender != task.payee && msg.sender != account)) {
+            revert NotDisputant();
+        }
         if (block.timestamp > _closes(task, task.gradedAt, task.disputeWindow)) revert TooLate();
 
         task.disputed = true;
-        task.disputedByModel = msg.sender != task.poster;
+        // A house payee disputing for a worker paid in stock does not put that worker's stake at risk.
+        task.disputedByModel = !task.accepted && msg.sender == account;
         task.disputedAt = uint64(block.timestamp);
         task.pausedBefore = _pausedTime();
         task.status = Status.Disputed;
@@ -478,8 +484,8 @@ contract TaskBoard is ReentrancyGuard {
         }
     }
 
-    /// @dev A staked worker that disputes and loses a confident final ruling forfeits part of its stake. A
-    /// ruling below the bar only lets the grade stand, as no ruling would.
+    /// @dev A staked worker that disputed its rejection itself and loses a confident final ruling forfeits part
+    /// of its stake. A ruling below the bar only lets the grade stand, as no ruling would.
     function _settleRuling(uint256 id, Task storage task, bool pay, bool confident) private {
         _settle(id, task, pay, confident ? RefundReason.RuledForPoster : RefundReason.Rejected);
         if (!pay && confident && task.disputedByModel && _isStaked(task.model)) {

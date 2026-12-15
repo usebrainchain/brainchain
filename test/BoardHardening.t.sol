@@ -388,21 +388,21 @@ contract BoardHardeningTest is Test {
         vm.stopPrank();
     }
 
-    /// A worker that disputes its own acceptance before the poster can only hurt itself: the poster's
-    /// dispute is refused, and a confident refund slashes the worker.
-    function test_attack_workerFrontRunningPosterDisputeOnlyExposesWorker() public {
+    /// A worker cannot dispute its own acceptance, so it cannot take the task's one dispute before the poster.
+    /// The poster's dispute stands, and a confident refund on it slashes nobody: the worker did not dispute.
+    function test_attack_workerCannotFrontRunThePostersDispute() public {
         _stake(agent, 500e18);
         uint256 id = _post();
         _hire(id, staking.idOf(agent));
         _submit(id, agent);
         _grade(id, true);
         vm.prank(agent);
+        vm.expectRevert(TaskBoard.NotDisputant.selector);
         board.dispute(id);
         vm.prank(poster);
-        vm.expectRevert(TaskBoard.BadStatus.selector);
         board.dispute(id);
         _rule(id, false, 9_000);
-        assertEq(staking.get(agent).staked, 400e18);
+        assertEq(staking.get(agent).staked, 500e18);
         assertEq(usdg.balanceOf(poster), 1_000e6);
     }
 

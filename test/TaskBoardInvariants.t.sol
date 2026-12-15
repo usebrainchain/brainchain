@@ -120,13 +120,12 @@ contract TaskBoardHandler is Test {
         if (board.get(id).accepted) everAccepted[id] = true;
     }
 
-    /// A task runs to its first ruling in one go, so appeals have rulings to work on.
-    function disputeAndRule(uint128 bounty, uint256 model, bool yes, bool asPoster, bool pay, uint16 confidence)
-        external
-    {
+    /// A task runs to its first ruling in one go, so appeals have rulings to work on. The side the grade went
+    /// against disputes it.
+    function disputeAndRule(uint128 bounty, uint256 model, bool yes, bool pay, uint16 confidence) external {
         this.deliver(bounty, model, yes, 9_000);
         uint256 id = ids[ids.length - 1];
-        vm.prank(asPoster ? poster : accounts[model % 2]);
+        vm.prank(board.get(id).accepted ? poster : accounts[model % 2]);
         board.dispute(id);
         this.rule(ids.length - 1, pay, confidence);
     }
@@ -257,7 +256,7 @@ contract TaskBoardInvariants is StdInvariant, Test {
 
     /// The handler reaches the appeal steps the invariants are meant to cover.
     function test_handlerAppealsAndRulesAgain() public {
-        handler.disputeAndRule(5e6, 0, false, false, false, 9_000);
+        handler.disputeAndRule(5e6, 0, false, false, 9_000);
         handler.appeal(0);
         handler.ruleAppeal(0, true, 9_000);
         assertEq(handler.appealsOpened(), 1);

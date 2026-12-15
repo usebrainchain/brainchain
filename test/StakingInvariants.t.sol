@@ -12,8 +12,9 @@ import {WorkerStaking} from "../src/flywheel/WorkerStaking.sol";
 import {InboundFeeToken, MockERC20} from "./MockERC20.sol";
 
 /// Three staked workers stake, unstake and withdraw while the brain hires,
-/// grades and rules on their tasks; workers and posters dispute, so a worker
-/// that disputes and loses a confident ruling gets slashed by the board. The
+/// grades and rules on their tasks; workers and posters dispute, either grade,
+/// so a worker that disputes its rejection itself and loses a confident ruling
+/// gets slashed by the board, and nobody else's dispute exposes it. The
 /// admin retunes the stake minimum, cooldown and slash share mid-flight, and
 /// everyone but the board tries to slash. The token sometimes keeps a fee on
 /// what is sent to the staking contract, which must then refuse the stake.
@@ -39,6 +40,10 @@ contract StakingHandler is Test {
     uint256 public badWithdraw;
     uint256 public withdrawals;
     uint256 public stakedShort;
+    uint256 public wrongSideDispute;
+
+    /// Tasks whose dispute the worker opened itself, against a rejection.
+    mapping(uint256 => bool) public ownDispute;
 
     mapping(address => uint256) public staked;
     mapping(address => uint256) public unstaking;
@@ -188,7 +193,15 @@ contract StakingHandler is Test {
         address who = byWorker ? t.payee : t.poster;
         if (who == address(0)) return;
         vm.prank(who);
-        try board.dispute(id) {} catch {}
+        try board.dispute(id) {
+            _disputed(id, t, who);
+        } catch {}
+    }
+
+    /// Only the side the grade went against disputes it: the poster an acceptance, the worker a rejection.
+    function _disputed(uint256 id, TaskBoard.Task memory t, address who) internal {
+        if (t.accepted != (who == t.poster)) wrongSideDispute++;
+        ownDispute[id] = !t.accepted && who == address(uint160(uint256(t.model)));
     }
 
     /// A task runs to its grade in one go: posted, hired, delivered and graded.
@@ -214,10 +227,11 @@ contract StakingHandler is Test {
     function contest(uint256 seed, bool pay, uint16 confidence) external {
         if (ids.length == 0) return;
         uint256 id = _id(seed);
-        address payee = board.get(id).payee;
-        if (payee == address(0)) return;
-        vm.prank(payee);
+        TaskBoard.Task memory t = board.get(id);
+        if (t.payee == address(0)) return;
+        vm.prank(t.payee);
         try board.dispute(id) {
+            _disputed(id, t, t.payee);
             rule(seed, pay, confidence);
         } catch {}
     }
@@ -234,7 +248,7 @@ contract StakingHandler is Test {
         try board.rule(id, d) {
             TaskBoard.Task memory t = board.get(id);
             bool confident = decisionLog.get(d).confidenceBps >= t.ruleThresholdBps;
-            if (t.status == TaskBoard.Status.Refunded && t.disputedByModel && confident) {
+            if (t.status == TaskBoard.Status.Refunded && ownDispute[id] && confident) {
                 staked[w] -= fromStaked;
                 unstaking[w] -= fromUnstaking;
                 burned += fromStaked + fromUnstaking;
@@ -335,6 +349,11 @@ contract StakingInvariants is StdInvariant, Test {
     function invariant_aSlashTakesItsShareAndNoMore() public view {
         assertEq(h.slashOffShare(), 0);
         assertEq(token.balanceOf(staking.BURN()), h.burned());
+    }
+
+    /// A dispute comes only from the side the grade went against, so a poster never spends a rejection's dispute.
+    function invariant_onlyTheLosingSideOfAGradeDisputesIt() public view {
+        assertEq(h.wrongSideDispute(), 0);
     }
 
     function invariant_withdrawalsWaitForTheCooldownAndOpenTasks() public view {
