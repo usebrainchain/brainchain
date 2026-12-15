@@ -117,4 +117,76 @@ contract ReportedFixesTest is Test {
         assertEq(bonds.get(id).bond, BOND);
         assertEq(token.balanceOf(address(bonds)), BOND, "a bond that arrives in full is held as recorded");
     }
+
+    // A queued change runs only while the decision that queued it is the latest about its call (reported
+    // 6 November 2026).
+
+    function _adoptAndQueue(bytes memory data) internal returns (uint256 decisionId, uint256 changeId) {
+        decisionId = _decide(DecisionLog.Kind.Change, executor.changeSubject(address(executor), data), YES, 9_000);
+        vm.prank(brain);
+        changeId = executor.queue(decisionId, address(executor), data);
+    }
+
+    /// On 3.6.0 a "keep" recorded after a change was queued did not stop it: the change ran at its eta unless the
+    /// guardian vetoed it.
+    function test_aNewerKeepStopsAQueuedChange() public {
+        usdg.mint(address(executor), 10e6);
+        bytes memory data = abi.encodeCall(DecisionExecutor.transfer, (proposer, 1e6));
+        (uint256 adopted, uint256 changeId) = _adoptAndQueue(data);
+        assertEq(executor.getChange(changeId).decisionId, adopted);
+
+        _decide(DecisionLog.Kind.Change, executor.changeSubject(address(executor), data), bytes32(0), 9_000);
+        vm.warp(block.timestamp + 48 hours);
+        vm.expectRevert(DecisionExecutor.StaleDecision.selector);
+        executor.execute(changeId);
+        assertFalse(executor.getChange(changeId).executed);
+        assertEq(usdg.balanceOf(proposer), 0);
+    }
+
+    /// Jev adopting the same call again supersedes the earlier adoption too: only the change the newest decision
+    /// queued can run, so one call decided twice runs once. On 3.6.0 both queued copies ran.
+    function test_aCallAdoptedTwiceRunsOnlyOnItsLatestDecision() public {
+        usdg.mint(address(executor), 10e6);
+        bytes memory data = abi.encodeCall(DecisionExecutor.transfer, (proposer, 1e6));
+        (, uint256 first) = _adoptAndQueue(data);
+        vm.warp(block.timestamp + 1 hours);
+        (, uint256 second) = _adoptAndQueue(data);
+
+        vm.warp(block.timestamp + 48 hours);
+        vm.expectRevert(DecisionExecutor.StaleDecision.selector);
+        executor.execute(first);
+        executor.execute(second);
+        assertEq(usdg.balanceOf(proposer), 1e6, "the call ran once");
+        assertTrue(executor.getChange(second).executed);
+        assertFalse(executor.getChange(first).executed);
+    }
+
+    /// Decisions about other calls, or of another kind about the same subject, leave a queued change alone.
+    function test_aChangeRunsWhenNothingNewerWasDecidedAboutItsCall() public {
+        usdg.mint(address(executor), 10e6);
+        bytes memory data = abi.encodeCall(DecisionExecutor.transfer, (proposer, 1e6));
+        (, uint256 changeId) = _adoptAndQueue(data);
+        bytes32 subject = executor.changeSubject(address(executor), data);
+        _decide(DecisionLog.Kind.Grade, subject, bytes32(0), 9_000);
+        bytes memory otherCall = abi.encodeCall(DecisionExecutor.transfer, (proposer, 2e6));
+        _decide(DecisionLog.Kind.Change, executor.changeSubject(address(executor), otherCall), bytes32(0), 9_000);
+
+        vm.warp(block.timestamp + 48 hours);
+        executor.execute(changeId);
+        assertEq(usdg.balanceOf(proposer), 1e6);
+    }
+
+    /// A superseded change stays queued until it expires; it can still be vetoed, and a veto still shuts its call.
+    function test_aSupersededChangeExpiresUnrunAndCanBeVetoed() public {
+        bytes memory data = abi.encodeCall(DecisionExecutor.transfer, (proposer, 1e6));
+        (, uint256 changeId) = _adoptAndQueue(data);
+        _decide(DecisionLog.Kind.Change, executor.changeSubject(address(executor), data), bytes32(0), 9_000);
+
+        vm.warp(block.timestamp + 48 hours + executor.GRACE_PERIOD() + 1);
+        vm.expectRevert(DecisionExecutor.Expired.selector);
+        executor.execute(changeId);
+        vm.prank(guardian);
+        executor.veto(changeId);
+        assertTrue(executor.vetoed(address(executor), DecisionExecutor.transfer.selector));
+    }
 }

@@ -14,7 +14,9 @@ import {TaskBoard} from "./TaskBoard.sol";
 /// threshold and a timelock passed; the guardian can veto during the timelock,
 /// and a veto shuts that function on that target (not only the exact bytes, since
 /// a call re-encoded with trailing data reaches the same function) until the
-/// admin clears it. Changes may only call this
+/// admin clears it. A queued change runs only while the decision that queued
+/// it is still Jev's latest about the call, so a newer decision, a "keep" or
+/// another adoption, stops it. Changes may only call this
 /// contract, the board or the registry, and can never replace the guardian:
 /// that power belongs to the admin, the timelock that owns the DecisionLog.
 /// The brain can also post house tasks from the treasury, within daily caps on
@@ -28,6 +30,8 @@ contract DecisionExecutor is ReentrancyGuard {
         uint64 eta;
         bool executed;
         bool vetoed;
+        /// The Change decision that queued the call.
+        uint256 decisionId;
     }
 
     error NotBrain();
@@ -131,7 +135,7 @@ contract DecisionExecutor is ReentrancyGuard {
 
     /// @notice What a Change decision must name as its subject: this exact call,
     /// through this executor, on this chain.
-    function changeSubject(address target, bytes calldata data) public view returns (bytes32) {
+    function changeSubject(address target, bytes memory data) public view returns (bytes32) {
         return keccak256(abi.encode(block.chainid, address(this), target, data));
     }
 
@@ -158,10 +162,12 @@ contract DecisionExecutor is ReentrancyGuard {
 
         changeId = ++changeCount;
         uint64 eta = uint64(block.timestamp) + timelock;
-        _changes[changeId] = Change(target, data, eta, false, false);
+        _changes[changeId] = Change(target, data, eta, false, false, decisionId);
         emit Queued(changeId, decisionId, target, data, eta);
     }
 
+    /// @notice Runs a queued change between its eta and the end of its grace period, while the decision that
+    /// queued it is still the latest about its call. Anyone can call it.
     function execute(uint256 changeId) external nonReentrant {
         Change storage change = _changes[changeId];
         if (change.target == address(0)) revert UnknownChange();
@@ -170,6 +176,8 @@ contract DecisionExecutor is ReentrancyGuard {
         if (vetoed[change.target][bytes4(change.data)]) revert VetoedCall();
         if (block.timestamp < change.eta) revert NotReady();
         if (block.timestamp > uint256(change.eta) + GRACE_PERIOD) revert Expired();
+        bytes32 subject = changeSubject(change.target, change.data);
+        if (decisions.latestOf(subject, DecisionLog.Kind.Change) != change.decisionId) revert StaleDecision();
 
         change.executed = true;
         (bool ok, bytes memory reason) = change.target.call(change.data);
