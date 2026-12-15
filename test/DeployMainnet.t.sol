@@ -156,7 +156,11 @@ contract DeployMainnetTest is Test {
         );
         vm.warp(block.timestamp + 48 hours);
         admin.execute(
-            mainnetStaking, 0, abi.encodeCall(WorkerStaking.setSlasher, (address(d.board), true)), bytes32(0), bytes32(0)
+            mainnetStaking,
+            0,
+            abi.encodeCall(WorkerStaking.setSlasher, (address(d.board), true)),
+            bytes32(0),
+            bytes32(0)
         );
         vm.stopPrank();
         assertTrue(d.staking.slashers(address(d.board)));

@@ -128,11 +128,17 @@ contract CarryAcrossSetsTest is Test {
         onNew = uint8(bound(onNew, 0, 6));
         settleOld = uint8(bound(settleOld, 0, onOld));
         uint256[] memory oldIds = new uint256[](onOld);
-        for (uint256 i; i < onOld; ++i) oldIds[i] = _hire(oldLog, oldBoard);
-        for (uint256 i; i < onNew; ++i) _hire(newLog, newBoard);
+        for (uint256 i; i < onOld; ++i) {
+            oldIds[i] = _hire(oldLog, oldBoard);
+        }
+        for (uint256 i; i < onNew; ++i) {
+            _hire(newLog, newBoard);
+        }
         assertEq(staking.held(agent), uint32(onOld) + onNew);
         vm.warp(block.timestamp + 1 days + 1);
-        for (uint256 i; i < settleOld; ++i) oldBoard.finalize(oldIds[i]);
+        for (uint256 i; i < settleOld; ++i) {
+            oldBoard.finalize(oldIds[i]);
+        }
         assertEq(staking.held(agent), uint32(onOld - settleOld) + onNew);
         assertEq(staking.get(agent).staked, 250_000e18, "settling slashes nothing");
     }
