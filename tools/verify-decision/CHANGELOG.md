@@ -10,6 +10,8 @@ Changes to `brainchain-verify`, the npm package built from this directory. The f
 - Grades and rulings: the verdict is about the delivered file, read as the brain reads it, and the answer is accept or reject, pay or refund, as the check went.
 - Hires on an open Lean task: the request lists every attempt in the order received, and the hire is the worker of the earliest attempt the check accepted that the board did not pass over, with that attempt's verdict and file. A hire past an attempt still waiting for its check passes and says so.
 - Evidence version 3: version 2's fields and `oracle: { kind, outcome, verdict }`, the SHA-256 of the signed verdict. A record with an `oracle` field is held to version 3 alone. `--json` carries the record's `oracle` as checked.
+- Lean answers: a Lean file paid for as a grade at `POST /x402/grades` (release 19) is held like any paid grade, and its `oracle` line checks the verdict against the grade's `x402-grade` subject. A rejected answer served without the file takes the verdict's word for its SHA-256.
+- Release 19's open Lean task rule, where an attempt the check has not decided holds later ones back for three hours (two before).
 
 Every other record reads as on 0.18.0: side by side over the latest 151 mainnet decisions and every tenth one before them, every report was identical.
 

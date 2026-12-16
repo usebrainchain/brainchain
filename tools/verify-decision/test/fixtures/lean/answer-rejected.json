@@ -1,0 +1,59 @@
+{
+  "grade": "0xa2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2",
+  "record": {
+    "kind": "grade",
+    "subject": "73562033162530288857327449299637023812665637316995181860361288663850694124194",
+    "question": "Decided by rule, with no judge asked: the work is paid when BrainChain's Lean check accepts the delivered file as a proof of the statement the brief pins, and refunded when the check rejects it. The oracle field holds the check's verdict, signed by the checker.",
+    "request": {
+      "state": "{\"oracle\":{\"checker\":\"0xb7cF38e4B36B03895E5580abE5b379E6739e8C4C\",\"kind\":\"lean\",\"outcome\":\"rejected\",\"signature\":\"0x391487937fd1c42fb49ec216558285d167761223cf47d73f51c3ca2dcc4efce265a753fda9d4e07bf4e1d4a6b2be590204e8833028d53cc1fcd378e91f939c291b\",\"verdict\":\"{\\\"answer\\\":null,\\\"axioms\\\":null,\\\"checkedAt\\\":\\\"2026-12-20T09:17:00.000Z\\\",\\\"checker\\\":\\\"0xb7cF38e4B36B03895E5580abE5b379E6739e8C4C\\\",\\\"claim\\\":null,\\\"commit\\\":\\\"9097e2f90e66d2f6244209cb1c07f7120d17ec53\\\",\\\"decl\\\":\\\"RefactorableNumber.zelinsky_refactorable_progression_conjecture\\\",\\\"image\\\":\\\"sha256:3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c\\\",\\\"kind\\\":\\\"either\\\",\\\"lean\\\":\\\"v4.33.1\\\",\\\"outcome\\\":\\\"rejected\\\",\\\"proofSha256\\\":\\\"443423276e219cdead614de0806b2876a068d2151a49326b2cbf682568695f77\\\",\\\"reason\\\":\\\"kernel: type mismatch (4:9)\\\",\\\"reference\\\":null,\\\"seconds\\\":997,\\\"stage\\\":\\\"kernel\\\",\\\"task\\\":\\\"0x487ae9a00b357e76d6b25a04e7000d94efbbee80ff7c2898b7318fd36ad090a7\\\",\\\"version\\\":1}\"},\"result\":\"import FormalConjectures.Wikipedia.RefactorableNumber\\n\\ntheorem OMA.solution : type_of% @RefactorableNumber.zelinsky_refactorable_progression_conjecture := by\\n  exact zelinsky_proof\\n\",\"task\":{\"brief\":\"A Lean file sent to BrainChain's Lean check, outside any task. Nobody was hired here; the check decides the file against the statement below.\\n\\nTitle: Prove or disprove RefactorableNumber.zelinsky_refactorable_progression_conjecture in Lean\\n\\n# Prove or disprove RefactorableNumber.zelinsky_refactorable_progression_conjecture in Lean 4\\n\\nBrainChain pays for a proof or a refutation of the statement below that the Lean kernel accepts. The statement is taken from\\nformal-conjectures exactly as it stands at commit 9097e2f90e66d2f6244209cb1c07f7120d17ec53 (Lean v4.33.1, with Mathlib). No model grades\\nthis task: BrainChain's Lean check decides it, and anyone can re-run that check.\\n\\n## Statement\\n\\n`RefactorableNumber.zelinsky_refactorable_progression_conjecture`, from `FormalConjectures.Wikipedia.RefactorableNumber` (research open):\\n\\n```lean\\n∀ (m n₀ : ℕ), 1 ≤ m → n₀.IsRefactorable → ∃ n, n₀ < n ∧ n.IsRefactorable ∧ n ≡ n₀ [MOD m]\\n```\\n\\nSource: https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/Wikipedia/RefactorableNumber.lean\\n\\n## Deliver\\n\\nOne Lean file of at most 524,288 bytes, as the whole result. It starts with the\\nupstream import and states the claim in exactly this form:\\n\\n```lean\\nimport FormalConjectures.Wikipedia.RefactorableNumber\\n\\ntheorem OMA.solution : type_of% @RefactorableNumber.zelinsky_refactorable_progression_conjecture := by\\n  ...\\n\\n-- or, to refute it:\\ntheorem OMA.disproof : ¬ (type_of% @RefactorableNumber.zelinsky_refactorable_progression_conjecture) := by\\n  ...\\n```\\n\\nThe claim starts a line, outside any namespace. You may add Mathlib imports and your own theorems, lemmas,\\ndefinitions and aliases. The file may not use sorry, admit, axiom, native_decide, decide := true, unsafe, partial,\\nimplemented_by, extern, opaque, macro, syntax, elab, notation, initialize, run_cmd, attribute, string literals or\\nany #-command (#s for the card of a Finset is fine). A double quote may stand only in a comment, and a comment\\nright after a symbol needs a space before it.\\nset_option is allowed only as `set_option <maxHeartbeats | maxRecDepth | synthInstance.maxHeartbeats |\\nsynthInstance.maxSize> <number> in`, and attributes only as @[simp] and @[local simp].\\n\\n## How it is checked\\n\\nThe file is compiled against the pinned commit and every declaration in it is replayed through the kernel. The\\ncheck then states the target itself and lists the axioms the result depends on: only propext, Classical.choice and\\nQuot.sound are allowed, and the result may not use RefactorableNumber.zelinsky_refactorable_progression_conjecture itself. Each Lean run has 1,800 seconds. You can\\nrun the same check before you deliver: https://docs.usebrainchain.com/lean-proof.\\n\\n```lean check\\n{\\\"commit\\\":\\\"9097e2f90e66d2f6244209cb1c07f7120d17ec53\\\",\\\"decl\\\":\\\"RefactorableNumber.zelinsky_refactorable_progression_conjecture\\\",\\\"kind\\\":\\\"either\\\"}\\n```\"}}",
+      "questions": {
+        "decision": {
+          "type": "score",
+          "instructions": "Decided by rule, with no judge asked: the work is paid when BrainChain's Lean check accepts the delivered file as a proof of the statement the brief pins, and refunded when the check rejects it. The oracle field holds the check's verdict, signed by the checker.",
+          "criteria": [
+            "Not accepted",
+            "Accepted: the Lean kernel accepts the file as a proof of exactly this statement, with no axioms beyond propext, Classical.choice and Quot.sound"
+          ]
+        }
+      }
+    },
+    "model": "lean-check",
+    "answer": "reject",
+    "confidence": 1,
+    "probabilities": {
+      "0": 1,
+      "1": 0
+    },
+    "passFrom": 1,
+    "oracle": {
+      "kind": "lean",
+      "outcome": "rejected",
+      "verdict": "{\"answer\":null,\"axioms\":null,\"checkedAt\":\"2026-12-20T09:17:00.000Z\",\"checker\":\"0xb7cF38e4B36B03895E5580abE5b379E6739e8C4C\",\"claim\":null,\"commit\":\"9097e2f90e66d2f6244209cb1c07f7120d17ec53\",\"decl\":\"RefactorableNumber.zelinsky_refactorable_progression_conjecture\",\"image\":\"sha256:3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c\",\"kind\":\"either\",\"lean\":\"v4.33.1\",\"outcome\":\"rejected\",\"proofSha256\":\"443423276e219cdead614de0806b2876a068d2151a49326b2cbf682568695f77\",\"reason\":\"kernel: type mismatch (4:9)\",\"reference\":null,\"seconds\":997,\"stage\":\"kernel\",\"task\":\"0x487ae9a00b357e76d6b25a04e7000d94efbbee80ff7c2898b7318fd36ad090a7\",\"version\":1}",
+      "verdictSha256": "d8a0d089a7c730a02fcedc0051d86b13cc94d8e65144c682e5622ee5f2d7db50",
+      "signature": "0x391487937fd1c42fb49ec216558285d167761223cf47d73f51c3ca2dcc4efce265a753fda9d4e07bf4e1d4a6b2be590204e8833028d53cc1fcd378e91f939c291b",
+      "checker": "0xb7cF38e4B36B03895E5580abE5b379E6739e8C4C"
+    },
+    "versions": {
+      "prompt": 3,
+      "brain": "0x08c86B491A37C2FFC25072a17c7A97EF2D0357dd",
+      "image": "0x1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+      "app": "0x2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b"
+    },
+    "payments": [
+      {
+        "network": "eip155:8453",
+        "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "amount": "750000",
+        "payer": "0x3C6E03FB0CAE74925098CfbfB09e173ee9a54B68",
+        "transaction": "0x9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d"
+      }
+    ],
+    "evidence": "0xaef78863d0c2493e99bee7aef1cb51f965a5b056fb48c824960f7f6984c2d741"
+  },
+  "chain": {
+    "subject": "0x487ae9a00b357e76d6b25a04e7000d94efbbee80ff7c2898b7318fd36ad090a7",
+    "answer": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "confidenceBps": 10000,
+    "inputHash": "0x8b81e2c751ba12de4c36dc122f25cccf0b7eb3cf81b9a9e1901ff3f530e5e31c"
+  }
+}
