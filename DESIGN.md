@@ -82,13 +82,52 @@ the pinned statement.
   tasks still need an allow-listed staked worker, as before.
 - Signer key alone: a signature only sets `verified` for the worker the brain hired and the result it delivered, and
   moves nothing. It cannot hire (`NotBrain`), and a pass naming any other account fails (`BadVerdict`).
-- Residual, off chain: the brain receives open attempts before the hire. A compromised brain key can hand an honest
-  solver's passing file, or a trivial edit of it, to an account it controls, and the checker would pass that file for
-  that account. The poster still receives a kernel-checked proof of its statement; the solver loses the reward. Hash
-  commitments do not close this (an edit changes the hash). Closing it needs attempts to reach the checker without
-  passing through the brain (obligation below).
+- Front-running by the brain key, closed off chain by the checker's intake (below): the brain never holds an attempt's
+  file before the hire, and the checker signs a typed pass only for the first account to send a passing file.
 - Admin plus brain can pay (the admin names the signer); that is the existing trust in the admin timelock, which
   already names the brain key.
+
+### The checker's intake
+
+Attempts on a rule-graded task go to the checker's public door (`POST /attempts`, brainchain-ops `ops/lean-check/door`),
+not to the brain. Each carries the file and the solver's EIP-191 signature of
+`BrainChain lean attempt v1 / chain / board / task / hash keccak256(file)`. The door reads the task from the board and
+takes the attempt only if the task is rule-graded, open, at least 50 minutes from its deadline and not posted by the
+signer, the board's `verdictSigner` is the checker's key, and `keccak256({"commit","decl","kind"})` as sent equals the
+task's `statementHash`. It numbers accepted attempts per task in arrival order; that number is the order.
+
+The host decides attempts strictly in that order: attempt n is checked only once 1 to n-1 are decided, and after the
+first pass every later attempt is closed as superseded without a check. The pass is signed twice: the canonical JSON
+verdict (version 4, naming chain, board, task, attempt, worker, `statementHash` and `proofKeccak`) under EIP-191, and
+the `Verdict` above under EIP-712, with `worker` the account recovered from the attempt signature and `proofHash` the
+keccak of the bytes checked. No other path produces a typed signature: the brain's token checks (`/checks`, version 1)
+never carry one, and a rejected or superseded attempt never does.
+
+The brain reads the per-task list (order, solver, hash, status, verdict and typed signature) and hires the first pass's
+signer by rule; the list never includes a file. Why the brain cannot get a copy paid first:
+
+- It never sees a file before the hire. Once hired, the solver delivers the file on chain, after the pass is recorded
+  and every later place is superseded.
+- The same bytes from a second account are refused at the door (409), so a file that leaks some other way cannot take
+  a later place for another account; an edited copy takes a later place and is superseded.
+- If the brain hires anyone but the first pass's signer, the only typed pass names another account, so
+  `gradeWithVerdict` and `proveVerdict` revert `BadVerdict`, an accepting `grade` reverts `NoVerdict`, and the task
+  refunds the poster after the grade window. The brain's loop refuses to grade a hire that does not match the list.
+- A solve already public on the problem board is held by a reservation: the brain may reserve a task's brief for the
+  claimant's account and git blob at the door, but only before any attempt on that brief, and the door then refuses
+  every other account and file.
+
+What remains:
+
+- The checker's operator (door and host) holds the files and the signing key. With the brain key it can pay any account,
+  as the signer and the brain could before; alone it moves nothing.
+- The brain key can still decline to hire, or hire the wrong account: the poster is refunded and the solver is not paid.
+  That is liveness, not theft, and the public list shows who passed first.
+- Many accounts can fill a task's places to delay it. The door caps that: one waiting attempt per account and three per
+  account per task, three waiting and 24 in total per task, twelve waiting and 96 a day overall, a 24 h hold on an
+  account whose file fails the lint and 1 h after a kernel rejection. Allow-listed staked workers get up to four slots
+  by stake outside the unstaked caps. The worst case is a refund at the deadline.
+- A solver who publishes a file before sending it can be copied anywhere; the door only orders what reaches it.
 
 Covered by `test/OpenProofs.t.sol` (51: every branch, both single-key attacks, fuzz on wrong signer, task, worker,
 result, statement, verdict, chain, board, replay after settlement, high-s twins and arbitrary bytes) and
@@ -167,6 +206,15 @@ signed payload must change.
 - Recommended, closes the residual: solvers send attempts to the checker with their attempt signature, the checker
   orders them and tells the brain only order, outcome and hash, and names in the typed verdict only the account that
   signed the attempt. 3 to 5, with the brain side.
+
+Done on brainchain-ops `lean-check-370` (merged with r21's `formal-service-board` as `lean-check-370-r21`) and
+brainchain-app `set-370-open-proofs-brain`, as the intake above describes: door `src/attempts.mjs` (intake, order,
+limits, reservations, list), host `server/src/attempts.mjs` (decides in order, verdict version 4, the typed `Verdict`
+for the first pass only; the token `/checks` path is unchanged and never typed), brain `rule-graded.ts` (reads the list
+and verifies both signatures against `verdictSigner()`), `loop.ts` (hires by the list, `gradeWithVerdict`,
+`proveVerdict` before a paying ruling), `desk.ts` (`postRuleGraded` behind `LEAN_OPEN_HIRING`, which now needs
+`OPEN_PROOFS`). The brain no longer takes rule-graded attempts itself, so its stake rule, slot rule and fenced-file rule
+above apply only to plain tasks. End to end on anvil: `ops/lean-check/rehearsal/open-370` in brainchain-ops.
 
 ### Worker CLI and MCP
 
