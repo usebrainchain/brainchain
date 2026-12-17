@@ -1,0 +1,2023 @@
+{
+  "version": "brainchain.local-slh-bound.v3",
+  "recordedAt": "2026-12-16T08:41:33.977Z",
+  "result": "passed",
+  "suite": "SLH-DSA-SHA2-192s",
+  "signatureContext": "brainchain.slh-dsa-sha2-192s.local.v1",
+  "profile": {
+    "chainId": "31337",
+    "hardfork": "Cancun",
+    "accountTransactionGasLimit": 12000000,
+    "verifierComparisonLimit": 30000000,
+    "blockGasLimit": 30000000,
+    "genesisTimestamp": 1796644800,
+    "publicNetwork": false,
+    "node": "nonforked loopback Anvil 1.5.1"
+  },
+  "provenance": {
+    "sources": [
+      {
+        "path": ".gitignore",
+        "bytes": 28,
+        "sha256": "5999cce4b0f2b14bc235c0c605607fc1839813e25eedba887cad8280004efd7c"
+      },
+      {
+        "path": "bound.mjs",
+        "bytes": 38243,
+        "sha256": "d28b1fa12b7712ddc2b87e0ee31ba8bd017ab528fdb4fcd7482b97f076f33b7b"
+      },
+      {
+        "path": "build.mjs",
+        "bytes": 7132,
+        "sha256": "efe6d3fd565d03956b523a1bb26f1c188aa91ff00ea33aa97d47f07204668ff8"
+      },
+      {
+        "path": "compare.mjs",
+        "bytes": 20000,
+        "sha256": "4967106bacd92c2c0a4fb96b48f091d562d9ddfcfd4504368b8ada400e86cc50"
+      },
+      {
+        "path": "lib/local.mjs",
+        "bytes": 11133,
+        "sha256": "703aafa1767ab70758eba02f4e7099aa082ca0f8d69e66afda7f75bf3b56ef93"
+      },
+      {
+        "path": "lib/slh-model.mjs",
+        "bytes": 8780,
+        "sha256": "5462c98311ecfdbc902bf3264ce6d5e83a3a48778e3702c45453e34d39ab23dc"
+      },
+      {
+        "path": "lib/steer.mjs",
+        "bytes": 9656,
+        "sha256": "ed416177b30d08c9c1da0aaf7e356f3b02741c944655e6a153c7ef7a82e912f3"
+      },
+      {
+        "path": "native/slh-steer.c",
+        "bytes": 7705,
+        "sha256": "604cccfadb9f73c675c2d83994e1d2db20ef3823f73cb3b25c72a36dd4ae5e7c"
+      },
+      {
+        "path": "origins.json",
+        "bytes": 4915,
+        "sha256": "49c6efb83ad7418652dff29345e45f3130f1e3404f4dc84d9fe2a9404ef53341"
+      },
+      {
+        "path": "package-lock.json",
+        "bytes": 9339,
+        "sha256": "546bf0bb0b1a0996b1285a3658a9f2a7096c4f5fdc192cd390c5fdca2b2a3582"
+      },
+      {
+        "path": "package.json",
+        "bytes": 499,
+        "sha256": "6781e5e488640682b5f46203a24c82969ffd73cb3e8019b8d6bb1ff7bdfdd3e9"
+      },
+      {
+        "path": "probe.mjs",
+        "bytes": 50136,
+        "sha256": "5fe0a4fe00a07d89eab6d6900d4fc200481f819fea595bcc2bf1797982e96098"
+      },
+      {
+        "path": "reference/sdk/intents.mjs",
+        "bytes": 3170,
+        "sha256": "c1ba3e8ac041a6df036c2a383163e04346ed9379caeb622b803cddc6e49910c6"
+      },
+      {
+        "path": "reference/sdk/receipts.mjs",
+        "bytes": 3282,
+        "sha256": "5e7189bf3360f3758c4b7288c0aa4224a450cb7dcd8cfec9920865b81995d4b6"
+      },
+      {
+        "path": "reference/src/PQAgentAccount.sol",
+        "bytes": 9703,
+        "sha256": "2c59eabdde55737f2812fbeabe82acd88691e90124095858f19bc650b4985b88"
+      },
+      {
+        "path": "reference/transcript.mjs",
+        "bytes": 4355,
+        "sha256": "5fc9d20fbb157dc99f540ddc820af2e0c32e57dc21a61711a90e856700595b23"
+      },
+      {
+        "path": "sdk/intents.mjs",
+        "bytes": 7098,
+        "sha256": "c6f081f96026e9028208b9c7e74a513c9feb1b2d0d4c4ae0a9669eb209522bdf"
+      },
+      {
+        "path": "sdk/receipts.mjs",
+        "bytes": 3961,
+        "sha256": "f0da8044defe0ff235e1a0f4f7d362aa22af62d90659aa60892032741643d393"
+      },
+      {
+        "path": "sdk/signer.mjs",
+        "bytes": 4813,
+        "sha256": "30fcb536973433b7537da682a45739e3fbd26b90a98c5692fddaae9f3c8b1238"
+      },
+      {
+        "path": "src/RehearsalToken.sol",
+        "bytes": 395,
+        "sha256": "9e4a5bd9f6d4ed0295d8632f98ea6d071c2d6465e0714368aade433262efc71e"
+      },
+      {
+        "path": "src/SlhAgentAccount.sol",
+        "bytes": 14378,
+        "sha256": "6b1e190b94571bbb1240c1761f968c64150ceb6186549e18c91857049ebe6986"
+      },
+      {
+        "path": "src/SlhDsaSha2192sCapped.sol",
+        "bytes": 15750,
+        "sha256": "48d1d71726a39de6e444330299bab7c6eedf8529abe24f6ca55bd7e752c8672a"
+      },
+      {
+        "path": "test/sdk.test.mjs",
+        "bytes": 14424,
+        "sha256": "942abab243ae247bda028efb2d1a3fbd12dda2283efbe3df57ed8fd6b7789112"
+      },
+      {
+        "path": "vendor/brainchain/LICENSE",
+        "bytes": 1067,
+        "sha256": "ac6afeea13870172a2ca2aa483be854fd294e1c7a985b2505826436ff0faa640"
+      },
+      {
+        "path": "vendor/brainchain/src/DecisionLog.sol",
+        "bytes": 11142,
+        "sha256": "1e99c0be6f61fef2aeebcbd80c44ddd19d18f1d027def73204fab02ac99c4105"
+      },
+      {
+        "path": "vendor/brainchain/src/ModelRegistry.sol",
+        "bytes": 1836,
+        "sha256": "73a4309a0ae6cfb71039c736a6711f084c3faea7343e9c0450791829faa9dbaf"
+      },
+      {
+        "path": "vendor/brainchain/src/PayoutPreferences.sol",
+        "bytes": 1013,
+        "sha256": "58ea4bf81b1a824e50eac07fcece80823a797d866261ff8bc29699fefbb85ec9"
+      },
+      {
+        "path": "vendor/brainchain/src/TaskBoard.sol",
+        "bytes": 27102,
+        "sha256": "5b44f2ebb7f6b867432909309293cb5d68ee679093afe5c8a10d272c87f46fd4"
+      },
+      {
+        "path": "vendor/brainchain/src/flywheel/WorkerStaking.sol",
+        "bytes": 7247,
+        "sha256": "8a227cd1b983eb576c94b3a339d60fadc02e0ccfd19eae26f9c64affc61276a5"
+      },
+      {
+        "path": "vendor/openzeppelin/LICENSE",
+        "bytes": 1107,
+        "sha256": "0e05b4f45c8769ece14ba2d202bf6f5ed7132600b642c981266f7255e0187ea3"
+      },
+      {
+        "path": "vendor/openzeppelin/contracts/interfaces/draft-IERC6093.sol",
+        "bytes": 6532,
+        "sha256": "4aea87243e6de38804bf8737bf86f750443d3b5e63dd0fd0b7ad92f77cdbd3e3"
+      },
+      {
+        "path": "vendor/openzeppelin/contracts/token/ERC20/ERC20.sol",
+        "bytes": 11143,
+        "sha256": "2d874da1c1478ed22a2d30dcf1a6ec0d09a13f897ca680d55fb49fbcc0e0c5b1"
+      },
+      {
+        "path": "vendor/openzeppelin/contracts/token/ERC20/IERC20.sol",
+        "bytes": 2779,
+        "sha256": "6f2faae462e286e24e091d7718575179644dc60e79936ef0c92e2d1ab3ca3cee"
+      },
+      {
+        "path": "vendor/openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol",
+        "bytes": 683,
+        "sha256": "1d079c20a192a135308e99fa5515c27acfbb071e6cdb0913b13634e630865939"
+      },
+      {
+        "path": "vendor/openzeppelin/contracts/token/ERC20/extensions/IERC20Permit.sol",
+        "bytes": 3803,
+        "sha256": "912509e0e9bf74e0f8a8c92d031b5b26d2d35c6d4abf3f56251be1ea9ca946bf"
+      },
+      {
+        "path": "vendor/openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol",
+        "bytes": 5770,
+        "sha256": "471157c89111d7b9eab456b53ebe9042bc69504a64cb5cc980d38da9103379ae"
+      },
+      {
+        "path": "vendor/openzeppelin/contracts/utils/Address.sol",
+        "bytes": 6262,
+        "sha256": "b3710b1712637eb8c0df81912da3450da6ff67b0b3ed18146b033ed15b1aa3b9"
+      },
+      {
+        "path": "vendor/openzeppelin/contracts/utils/Context.sol",
+        "bytes": 963,
+        "sha256": "847fda5460fee70f56f4200f59b82ae622bb03c79c77e67af010e31b7e2cc5b6"
+      },
+      {
+        "path": "vendor/openzeppelin/contracts/utils/ReentrancyGuard.sol",
+        "bytes": 3240,
+        "sha256": "8d0bac508a25133c9ff80206f65164cef959ec084645d1e7b06050c2971ae0fc"
+      },
+      {
+        "path": "vendor/scl/LICENSE",
+        "bytes": 1070,
+        "sha256": "3d1d72d138fe69058becf7fcbe0ae559bf58d35f2948f1e0e98f01aeb350aadb"
+      },
+      {
+        "path": "vendor/slh/Sha512Prefix.sol",
+        "bytes": 44401,
+        "sha256": "722af0cb511c369e2a35a9a77d6c425c8943f7a4c7785b6c61a05feb33a00e13"
+      },
+      {
+        "path": "vendor/slh/SlhDsaSha2192sPrefix.sol",
+        "bytes": 15733,
+        "sha256": "c3d68d69e7b53ce0de82170fd514665e075c99eb99bd1532d6af2048d5b863eb"
+      },
+      {
+        "path": "verify-receipt.mjs",
+        "bytes": 453,
+        "sha256": "e25e7cdfa5e16d64b8e78a93de0b36cc422bb19138a4ee0ec4f88bfeaf223e68"
+      }
+    ],
+    "installedDependencies": {
+      "entries": 2132,
+      "sha256": "76f62ad1823d236763124451907385bcc842c9fa374e963df67ea5e7604ea0b9"
+    },
+    "anvilSha256": "ecbb4b717269b7d59602dbc3fe73927b7cb29cc56b7a5a3e00d89fef2c91cc18",
+    "verifierRuntimeHash": "0xd2c675b38642340d04677c2860631f619f16b09f7675131886cb92967d3afa64",
+    "search": {
+      "sourceSha256": "604cccfadb9f73c675c2d83994e1d2db20ef3823f73cb3b25c72a36dd4ae5e7c",
+      "libcryptoSha256": "98364074866ff1af72a538d41757b03677befa2b91f075962f921a76beef32d3",
+      "clang": "Apple clang version 21.0.0 (clang-2100.0.123.102)",
+      "threads": 11
+    },
+    "allEnumeratedBytesPreserved": true
+  },
+  "transcript": {
+    "file": "bound-transcript.json",
+    "sha256": "9459c8cd3636cc591154b972d970c76cd9f1fa0ce7d568b5d41ecbe7a5a16a3c",
+    "items": 52
+  },
+  "keys": {
+    "derivation": "createSigner(SHAKE256(\"brainchain.pq-slh-account.bound.v2.<role>\", 72 bytes)); public test keys that guard nothing",
+    "owner": "0x523eb299c796610ef7a354245c1aec95da14c45be31691b3746439cceef6a654294f165296632dbbd3298863908e86fe",
+    "session": "0x5888e67ddf26e930c325a2fa0917e9094e52d903788564770990b28543b84341f0237bac611d2a9bdf85d8048228b2fe",
+    "worker": "0x21bbda4995a62df8af4b91faa7d7933c4d0458b4098a10e77976ffed326269ab94fc9911311af0d30b2906585cae36d7"
+  },
+  "boundary": {
+    "layerTargets": [
+      480,
+      480,
+      480,
+      465,
+      465,
+      465,
+      465
+    ],
+    "steps": 3300,
+    "fullRun": true
+  },
+  "validSamples": 8,
+  "refusal": {
+    "label": "post task (session)",
+    "uncappedSteps": 3315,
+    "perLayer": [
+      480,
+      480,
+      480,
+      465,
+      465,
+      465,
+      480
+    ],
+    "refusedAtLayer": 6,
+    "walkedSteps": 2835,
+    "bytesDifferingFromCapSignature": 2,
+    "searches": [
+      {
+        "layer": 0,
+        "counter": "500",
+        "kept": true
+      },
+      {
+        "layer": 1,
+        "counter": "305",
+        "kept": true
+      },
+      {
+        "layer": 2,
+        "counter": "124",
+        "kept": true
+      },
+      {
+        "layer": 3,
+        "counter": "37",
+        "kept": true
+      },
+      {
+        "layer": 4,
+        "counter": "105",
+        "kept": true
+      },
+      {
+        "layer": 5,
+        "counter": "198",
+        "kept": true
+      },
+      {
+        "layer": 6,
+        "counter": "597",
+        "attempts": 3145728,
+        "seconds": 1
+      }
+    ],
+    "throughAccount": {
+      "gasUsed": 10507745,
+      "calldata": {
+        "bytes": 16900,
+        "zeroBytes": 593,
+        "intrinsicGas": 284284
+      },
+      "verificationGas": 10192471,
+      "verifierForwardedGas": 11502477,
+      "walkedSteps": 2835,
+      "transactionHash": "0x3b6aa9dbb24a23a50fa274f72db6c4109d5f8c5ab8abfce14be5c44850790e35",
+      "savedVersusCapRevert": 860437
+    },
+    "direct": {
+      "gasUsed": 10473547,
+      "executionGas": 10192471,
+      "result": false,
+      "transactionHash": "0x48a4ae580691741176a0f5b80b778882a88d138aba3ba9d1b12de4f7b828dea8"
+    },
+    "note": "Mined after rewinding the node to the snapshot taken before the post succeeded, so the post's nonce is still current."
+  },
+  "analytic": {
+    "parameters": {
+      "suite": "SLH-DSA-SHA2-192s",
+      "n": 24,
+      "h": 63,
+      "d": 7,
+      "hPrime": 9,
+      "a": 14,
+      "k": 17,
+      "lgw": 4,
+      "w": 16,
+      "m": 39,
+      "len1": 48,
+      "len2": 3,
+      "len": 51,
+      "publicKeyBytes": 48,
+      "signatureBytes": 16224,
+      "securityCategory": 3
+    },
+    "hashCounts": {
+      "note": "Verification of a 32-byte payload under the fixed 37-byte context. Only WOTS+ chain steps vary with the input.",
+      "hmsg": "two SHA-512 hashes: 143 and 116 input bytes, two compression blocks each",
+      "seedPrefix": "one cached SHA-512 compression of PK.seed || 104 zero bytes",
+      "fors": {
+        "leafF": 17,
+        "nodeH": 238,
+        "rootT": 1,
+        "sha512Compressions": 242
+      },
+      "perLayer": {
+        "wotsChains": 51,
+        "wotsStepsMin": 45,
+        "wotsStepsMax": 750,
+        "wotsCompressionT": 10,
+        "authenticationH": 9
+      },
+      "layers": 7,
+      "sha256Calls": "17 FORS leaves plus one per WOTS+ chain step (precompile 0x02, 110-byte input)"
+    },
+    "steps": {
+      "perLayerFormula": "steps = C + (15 - c2) + (15 - c1) + (15 - c0), where C = sum over 48 message digits of (15 - digit) and c2 c1 c0 are the base-16 digits of C",
+      "perLayerValues": "45 + 15k for k in 0..15, 17..32 and 34..47; no other count occurs",
+      "uncappedMax": 5250,
+      "cap": 3300,
+      "capRule": "Before each layer is walked, its steps (read from the lengths word the walk uses) join the running total; if the total exceeds the cap the verifier returns false at once.",
+      "walkedMax": 3300,
+      "smallestRefusedTotal": 3315,
+      "note": "Every layer walks a multiple of 15 steps, so no signature walks 3,301 to 3,314 steps; 3,315 is the least total the cap refuses.",
+      "activeChainsMax": 357,
+      "refusedSignatureWalksAtMost": "the steps of the layers before the one that passes the cap, which is less than the cap"
+    },
+    "distribution": {
+      "assumption": "Layer messages are hash outputs, modelled as uniform 24-byte strings.",
+      "perLayerMean": 390.462,
+      "perLayerSd": 30.279,
+      "totalMean": 2733.231,
+      "totalSd": 80.112,
+      "probabilityHonestSignatureRefused": 2.730457314606658e-13,
+      "tails": [
+        {
+          "stepsAbove": 3000,
+          "probability": 0.00029574044572092204
+        },
+        {
+          "stepsAbove": 3300,
+          "probability": 2.730457314606658e-13
+        },
+        {
+          "stepsAbove": 3390,
+          "probability": 4.465029810190482e-17
+        },
+        {
+          "stepsAbove": 3500,
+          "probability": 5.915086567920168e-22
+        },
+        {
+          "stepsAbove": 4000,
+          "probability": 9.573863149287453e-52
+        },
+        {
+          "stepsAbove": 4200,
+          "probability": 7.051062576906433e-73
+        },
+        {
+          "stepsAbove": 4500,
+          "probability": 2.5051498594383427e-114
+        }
+      ],
+      "perLayerProbability": [
+        {
+          "steps": 450,
+          "probability": 0.028689363435179718
+        },
+        {
+          "steps": 465,
+          "probability": 0.00947612613091531
+        },
+        {
+          "steps": 480,
+          "probability": 0.0024081723705474097
+        },
+        {
+          "steps": 495,
+          "probability": 0.0004664630448117354
+        },
+        {
+          "steps": 510,
+          "probability": 0.0000680549405658101
+        },
+        {
+          "steps": 600,
+          "probability": 3.260477123073534e-11
+        },
+        {
+          "steps": 615,
+          "probability": 5.328171768730918e-13
+        }
+      ]
+    },
+    "attackerCost": {
+      "exactBoundary": "layers at exactly 480, 480, 480, 465, 465, 465, 465 steps: about 1.67e+3 hash evaluations",
+      "leastRefused": "layers at 480, 480, 480, 465, 465, 465, 480 steps: about 1.98e+3 hash evaluations",
+      "farOver": "4,500 steps needs about 3.7e+16 evaluations per layer at every layer; such a signature cannot be built, and the verifier would refuse it at the same check"
+    }
+  },
+  "actions": [
+    {
+      "label": "authorize session (root)",
+      "method": "authorize",
+      "signer": "owner",
+      "digest": "0xb761a7e7248a2c4e379d9ca04f09785ad64debea0d9a138fbcb9faf45e255254",
+      "naturalSteps": 2640,
+      "signingAttempts": 1,
+      "capSignature": {
+        "steps": 3300,
+        "perLayer": [
+          480,
+          480,
+          480,
+          465,
+          465,
+          465,
+          465
+        ],
+        "activeChains": 347,
+        "zeroBytes": 130,
+        "searches": [
+          {
+            "layer": 0,
+            "counter": "465",
+            "attempts": 2097152,
+            "seconds": 1
+          },
+          {
+            "layer": 1,
+            "counter": "320",
+            "attempts": 3145728,
+            "seconds": 1
+          },
+          {
+            "layer": 2,
+            "counter": "624",
+            "attempts": 2097152,
+            "seconds": 1
+          },
+          {
+            "layer": 3,
+            "counter": "204",
+            "attempts": 2097152,
+            "seconds": 1
+          },
+          {
+            "layer": 4,
+            "counter": "27",
+            "attempts": 1048576,
+            "seconds": 1
+          },
+          {
+            "layer": 5,
+            "counter": "11",
+            "attempts": 1048576,
+            "seconds": 1
+          },
+          {
+            "layer": 6,
+            "counter": "18",
+            "attempts": 1048576,
+            "seconds": 1
+          }
+        ]
+      },
+      "capRevert": {
+        "gasUsed": 11358280,
+        "calldata": {
+          "bytes": 16772,
+          "zeroBytes": 505,
+          "intrinsicGas": 283292
+        },
+        "verificationGas": 11052456,
+        "verifierForwardedGas": 11511780,
+        "walkedSteps": 3300,
+        "transactionHash": "0x693e31bc50980fb04b982c81c05ee2d14d55444343e49cdecd40ef50b1ebaa89",
+        "verdictGasLimit": 11533385
+      },
+      "flipRevert": {
+        "gasUsed": 11140227,
+        "calldata": {
+          "bytes": 16772,
+          "zeroBytes": 437,
+          "intrinsicGas": 284108
+        },
+        "verificationGas": 10833587,
+        "verifierForwardedGas": 11510977,
+        "walkedSteps": 2640,
+        "transactionHash": "0xb32c15220998a105e87cdfc256fe2752d636adbf7d9900a64c55f9fcd8306ffc",
+        "verdictGasLimit": 11311858
+      },
+      "success": {
+        "gasUsed": 11251729,
+        "minimumGasLimit": 11311858,
+        "calldata": {
+          "bytes": 16772,
+          "zeroBytes": 437,
+          "intrinsicGas": 284108
+        },
+        "verificationGas": 10833587,
+        "verifierForwardedGas": 11510977,
+        "targetCallGas": 0,
+        "accountGas": 134034,
+        "walkedSteps": 2640,
+        "transactionHash": "0x21ba02f8aa76638756b52d62410dc2142e783454d993b7c484a5d84badd3cb3d"
+      },
+      "accepted": {
+        "gasUsed": 11469782,
+        "minimumGasLimitBound": 11533388,
+        "how": "success gas plus the verifier and calldata gas the cap signature adds; the limit adds 64/63 of the extra verifier gas (EIP-150 reserve)"
+      }
+    },
+    {
+      "label": "post task (session)",
+      "method": "postTask",
+      "signer": "session",
+      "digest": "0x29f445196a0e68fd041248c09fff3869abca388b42f9f4e547750cc0d89b68c7",
+      "naturalSteps": 2790,
+      "signingAttempts": 1,
+      "capSignature": {
+        "steps": 3300,
+        "perLayer": [
+          480,
+          480,
+          480,
+          465,
+          465,
+          465,
+          465
+        ],
+        "activeChains": 348,
+        "zeroBytes": 125,
+        "searches": [
+          {
+            "layer": 0,
+            "counter": "500",
+            "attempts": 5242880,
+            "seconds": 1
+          },
+          {
+            "layer": 1,
+            "counter": "305",
+            "attempts": 3145728,
+            "seconds": 1
+          },
+          {
+            "layer": 2,
+            "counter": "124",
+            "attempts": 2097152,
+            "seconds": 1
+          },
+          {
+            "layer": 3,
+            "counter": "37",
+            "attempts": 1048576,
+            "seconds": 1
+          },
+          {
+            "layer": 4,
+            "counter": "105",
+            "attempts": 2097152,
+            "seconds": 1
+          },
+          {
+            "layer": 5,
+            "counter": "198",
+            "attempts": 1048576,
+            "seconds": 1
+          },
+          {
+            "layer": 6,
+            "counter": "19",
+            "attempts": 1048576,
+            "seconds": 1
+          }
+        ]
+      },
+      "capRevert": {
+        "gasUsed": 11368182,
+        "calldata": {
+          "bytes": 16900,
+          "zeroBytes": 594,
+          "intrinsicGas": 284272
+        },
+        "verificationGas": 11052920,
+        "verifierForwardedGas": 11502489,
+        "walkedSteps": 3300,
+        "transactionHash": "0xeb83aa34f0f8de08067b83d7248108bab2ea77a704da261e61462bf1c91d049b",
+        "verdictGasLimit": 11543295
+      },
+      "flipRevert": {
+        "gasUsed": 11198299,
+        "calldata": {
+          "bytes": 16900,
+          "zeroBytes": 543,
+          "intrinsicGas": 284884
+        },
+        "verificationGas": 10882425,
+        "verifierForwardedGas": 11501887,
+        "walkedSteps": 2790,
+        "transactionHash": "0x477ceafd18edcc8e2205a4f9076fcd6c42e45ccdcc89be92621dabd76d616951",
+        "verdictGasLimit": 11370705
+      },
+      "success": {
+        "gasUsed": 11468916,
+        "minimumGasLimit": 11496602,
+        "calldata": {
+          "bytes": 16900,
+          "zeroBytes": 543,
+          "intrinsicGas": 284884
+        },
+        "verificationGas": 10882425,
+        "verifierForwardedGas": 11501887,
+        "targetCallGas": 239128,
+        "accountGas": 62479,
+        "walkedSteps": 2790,
+        "transactionHash": "0x839983af46611205dc84d589c37c93c9391ce556f3ca2e82664ffbbdb67543f0"
+      },
+      "accepted": {
+        "gasUsed": 11638799,
+        "minimumGasLimitBound": 11669194,
+        "how": "success gas plus the verifier and calldata gas the cap signature adds; the limit adds 64/63 of the extra verifier gas (EIP-150 reserve)"
+      }
+    },
+    {
+      "label": "withdraw (root)",
+      "method": "withdraw",
+      "signer": "owner",
+      "digest": "0x0bdab7bedcb432f6bcdb57b3e5081ba9cb05843909b84483dab8df5d73ebb987",
+      "naturalSteps": 2595,
+      "signingAttempts": 1,
+      "capSignature": {
+        "steps": 3300,
+        "perLayer": [
+          480,
+          480,
+          480,
+          465,
+          465,
+          465,
+          465
+        ],
+        "activeChains": 351,
+        "zeroBytes": 110,
+        "searches": [
+          {
+            "layer": 0,
+            "counter": "2445",
+            "attempts": 9437184,
+            "seconds": 1
+          },
+          {
+            "layer": 1,
+            "counter": "5",
+            "attempts": 1048576,
+            "seconds": 1
+          },
+          {
+            "layer": 2,
+            "counter": "1017",
+            "attempts": 3145728,
+            "seconds": 1
+          },
+          {
+            "layer": 3,
+            "counter": "107",
+            "attempts": 2097152,
+            "seconds": 1
+          },
+          {
+            "layer": 4,
+            "counter": "1",
+            "attempts": 1048576,
+            "seconds": 1
+          },
+          {
+            "layer": 5,
+            "counter": "2",
+            "attempts": 1048576,
+            "seconds": 1
+          },
+          {
+            "layer": 6,
+            "counter": "40",
+            "attempts": 1048576,
+            "seconds": 1
+          }
+        ]
+      },
+      "capRevert": {
+        "gasUsed": 11355763,
+        "calldata": {
+          "bytes": 16644,
+          "zeroBytes": 411,
+          "intrinsicGas": 282372
+        },
+        "verificationGas": 11053971,
+        "verifierForwardedGas": 11515749,
+        "walkedSteps": 3300,
+        "transactionHash": "0x25d0f989df5d4657db6a6d4544510b44d100b27411dc62fee8cf3932f8254812",
+        "verdictGasLimit": 11530892
+      },
+      "flipRevert": {
+        "gasUsed": 11120597,
+        "calldata": {
+          "bytes": 16644,
+          "zeroBytes": 377,
+          "intrinsicGas": 282780
+        },
+        "verificationGas": 10818397,
+        "verifierForwardedGas": 11515347,
+        "walkedSteps": 2595,
+        "transactionHash": "0xc2cd19836bba03f1e3ea9aa166f95466ed2a5a451d9301ecac66b08d23c277c6",
+        "verdictGasLimit": 11291987
+      },
+      "success": {
+        "gasUsed": 11157620,
+        "minimumGasLimit": 11291987,
+        "calldata": {
+          "bytes": 16644,
+          "zeroBytes": 377,
+          "intrinsicGas": 282780
+        },
+        "verificationGas": 10818397,
+        "verifierForwardedGas": 11515347,
+        "targetCallGas": 30704,
+        "accountGas": 25739,
+        "walkedSteps": 2595,
+        "transactionHash": "0xf79cbc0ef38f06f4bf1f922998da8c4d55b5d36bb24a471a2538eda7557e96ed"
+      },
+      "accepted": {
+        "gasUsed": 11392786,
+        "minimumGasLimitBound": 11530895,
+        "how": "success gas plus the verifier and calldata gas the cap signature adds; the limit adds 64/63 of the extra verifier gas (EIP-150 reserve)"
+      }
+    },
+    {
+      "label": "revoke session (root)",
+      "method": "revoke",
+      "signer": "owner",
+      "digest": "0x58c9f12e6a1dd6ca7e0f3faa14b4e8c71638c032fdef8a2fefe9632e884ff719",
+      "naturalSteps": 2745,
+      "signingAttempts": 1,
+      "capSignature": {
+        "steps": 3300,
+        "perLayer": [
+          480,
+          480,
+          480,
+          465,
+          465,
+          465,
+          465
+        ],
+        "activeChains": 350,
+        "zeroBytes": 100,
+        "searches": [
+          {
+            "layer": 0,
+            "counter": "165",
+            "attempts": 2097152,
+            "seconds": 1
+          },
+          {
+            "layer": 1,
+            "counter": "316",
+            "attempts": 2097152,
+            "seconds": 1
+          },
+          {
+            "layer": 2,
+            "counter": "119",
+            "attempts": 2097152,
+            "seconds": 1
+          },
+          {
+            "layer": 3,
+            "counter": "291",
+            "attempts": 2097152,
+            "seconds": 1
+          },
+          {
+            "layer": 4,
+            "counter": "109",
+            "attempts": 2097152,
+            "seconds": 1
+          },
+          {
+            "layer": 5,
+            "counter": "116",
+            "attempts": 1048576,
+            "seconds": 1
+          },
+          {
+            "layer": 6,
+            "counter": "185",
+            "attempts": 2097152,
+            "seconds": 1
+          }
+        ]
+      },
+      "capRevert": {
+        "gasUsed": 11359778,
+        "calldata": {
+          "bytes": 16612,
+          "zeroBytes": 360,
+          "intrinsicGas": 282472
+        },
+        "verificationGas": 11053584,
+        "verifierForwardedGas": 11511416,
+        "walkedSteps": 3300,
+        "transactionHash": "0x1626497db5e3bb23fb30f68520cbcfffda53467d67016e3a094a3a3cf7d2b72b",
+        "verdictGasLimit": 11534901
+      },
+      "flipRevert": {
+        "gasUsed": 11176427,
+        "calldata": {
+          "bytes": 16612,
+          "zeroBytes": 313,
+          "intrinsicGas": 283036
+        },
+        "verificationGas": 10869669,
+        "verifierForwardedGas": 11510860,
+        "walkedSteps": 2745,
+        "transactionHash": "0x511b25e9c12e647da80a9ba07ae33ab8b2f9c06f369aad55f83fbf31bf59d1ef",
+        "verdictGasLimit": 11348631
+      },
+      "success": {
+        "gasUsed": 11181401,
+        "minimumGasLimit": 11348631,
+        "calldata": {
+          "bytes": 16612,
+          "zeroBytes": 313,
+          "intrinsicGas": 283036
+        },
+        "verificationGas": 10869669,
+        "verifierForwardedGas": 11510860,
+        "targetCallGas": 0,
+        "accountGas": 28696,
+        "walkedSteps": 2745,
+        "transactionHash": "0x0d0989ace5deee95bd7f9061c1c6ae200e36c36bfd5749542f1626770f90cfa1"
+      },
+      "accepted": {
+        "gasUsed": 11364752,
+        "minimumGasLimitBound": 11534904,
+        "how": "success gas plus the verifier and calldata gas the cap signature adds; the limit adds 64/63 of the extra verifier gas (EIP-150 reserve)"
+      }
+    },
+    {
+      "label": "advance epoch, revokeAll (root)",
+      "method": "revokeAll",
+      "signer": "owner",
+      "digest": "0x2f7ee2f4c405b9118f37e6dc2133c8502e06161dbcc4e120c9a14b19723284a0",
+      "naturalSteps": 2670,
+      "signingAttempts": 1,
+      "capSignature": {
+        "steps": 3300,
+        "perLayer": [
+          480,
+          480,
+          480,
+          465,
+          465,
+          465,
+          465
+        ],
+        "activeChains": 345,
+        "zeroBytes": 109,
+        "searches": [
+          {
+            "layer": 0,
+            "counter": "395",
+            "attempts": 2097152,
+            "seconds": 1
+          },
+          {
+            "layer": 1,
+            "counter": "22",
+            "attempts": 1048576,
+            "seconds": 1
+          },
+          {
+            "layer": 2,
+            "counter": "230",
+            "attempts": 2097152,
+            "seconds": 1
+          },
+          {
+            "layer": 3,
+            "counter": "11",
+            "attempts": 1048576,
+            "seconds": 1
+          },
+          {
+            "layer": 4,
+            "counter": "27",
+            "attempts": 1048576,
+            "seconds": 1
+          },
+          {
+            "layer": 5,
+            "counter": "65",
+            "attempts": 1048576,
+            "seconds": 1
+          },
+          {
+            "layer": 6,
+            "counter": "13",
+            "attempts": 1048576,
+            "seconds": 1
+          }
+        ]
+      },
+      "capRevert": {
+        "gasUsed": 11352630,
+        "calldata": {
+          "bytes": 16580,
+          "zeroBytes": 369,
+          "intrinsicGas": 281852
+        },
+        "verificationGas": 11051671,
+        "verifierForwardedGas": 11516569,
+        "walkedSteps": 3300,
+        "transactionHash": "0x2132eb8b1344898f3ca80a66b401984028d694d9983fd87184da676e5c31abe7",
+        "verdictGasLimit": 11527723
+      },
+      "flipRevert": {
+        "gasUsed": 11144688,
+        "calldata": {
+          "bytes": 16580,
+          "zeroBytes": 327,
+          "intrinsicGas": 282356
+        },
+        "verificationGas": 10843225,
+        "verifierForwardedGas": 11516073,
+        "walkedSteps": 2670,
+        "transactionHash": "0x948ffe1d3e286a2122a449fa8434d14c0a62270a0d6834022a412e56cf21a1c3",
+        "verdictGasLimit": 11316472
+      },
+      "success": {
+        "gasUsed": 11146786,
+        "minimumGasLimit": 11316472,
+        "calldata": {
+          "bytes": 16580,
+          "zeroBytes": 327,
+          "intrinsicGas": 282356
+        },
+        "verificationGas": 10843225,
+        "verifierForwardedGas": 11516073,
+        "targetCallGas": 0,
+        "accountGas": 21205,
+        "walkedSteps": 2670,
+        "transactionHash": "0xe74dc8d587f25d2ab2e5959291797d3e9a1b310fff288dbe0b9b02f0275611d7"
+      },
+      "accepted": {
+        "gasUsed": 11354728,
+        "minimumGasLimitBound": 11527725,
+        "how": "success gas plus the verifier and calldata gas the cap signature adds; the limit adds 64/63 of the extra verifier gas (EIP-150 reserve)"
+      }
+    }
+  ],
+  "samples": [
+    {
+      "label": "valid sample 1 (owner key)",
+      "kind": "valid",
+      "walkedSteps": 2775,
+      "uncappedSteps": 2775,
+      "perLayer": [
+        405,
+        435,
+        360,
+        390,
+        375,
+        390,
+        420
+      ],
+      "refusedAtLayer": null,
+      "activeChains": 334,
+      "result": true,
+      "gasUsed": 11158996,
+      "executionGas": 10877152,
+      "calldata": {
+        "bytes": 16452,
+        "zeroBytes": 199,
+        "intrinsicGas": 281844
+      },
+      "signatureZeroBytes": 60,
+      "transactionHash": "0xcf41cf3ace8e3b651d960dc04c71a7e6c1fe4094746a387cedbeaca4f7a22caf",
+      "residual": -123.7
+    },
+    {
+      "label": "valid sample 2 (session key)",
+      "kind": "valid",
+      "walkedSteps": 2790,
+      "uncappedSteps": 2790,
+      "perLayer": [
+        405,
+        420,
+        375,
+        420,
+        420,
+        375,
+        375
+      ],
+      "refusedAtLayer": null,
+      "activeChains": 337,
+      "result": true,
+      "gasUsed": 11165077,
+      "executionGas": 10883089,
+      "calldata": {
+        "bytes": 16452,
+        "zeroBytes": 187,
+        "intrinsicGas": 281988
+      },
+      "signatureZeroBytes": 47,
+      "transactionHash": "0x354d7c21a8f5cbf84573b2a1f6d881a4c2cb36a77f2e83c4465fb0466bc5d8ca",
+      "residual": -137.7
+    },
+    {
+      "label": "valid sample 3 (worker key)",
+      "kind": "valid",
+      "walkedSteps": 2775,
+      "uncappedSteps": 2775,
+      "perLayer": [
+        360,
+        435,
+        405,
+        390,
+        390,
+        405,
+        390
+      ],
+      "refusedAtLayer": null,
+      "activeChains": 335,
+      "result": true,
+      "gasUsed": 11159471,
+      "executionGas": 10877627,
+      "calldata": {
+        "bytes": 16452,
+        "zeroBytes": 199,
+        "intrinsicGas": 281844
+      },
+      "signatureZeroBytes": 60,
+      "transactionHash": "0x670019d49f75ff262278e6cd1c1c3149928b30df6213942aff6352c2e54aadd9",
+      "residual": -8.5
+    },
+    {
+      "label": "valid sample 4 (owner key)",
+      "kind": "valid",
+      "walkedSteps": 2715,
+      "uncappedSteps": 2715,
+      "perLayer": [
+        420,
+        390,
+        420,
+        420,
+        405,
+        345,
+        315
+      ],
+      "refusedAtLayer": null,
+      "activeChains": 332,
+      "result": true,
+      "gasUsed": 11138695,
+      "executionGas": 10856911,
+      "calldata": {
+        "bytes": 16452,
+        "zeroBytes": 204,
+        "intrinsicGas": 281784
+      },
+      "signatureZeroBytes": 65,
+      "transactionHash": "0x0c738cefc0db6cd66cf5c398adcbdbfe55d572a7a981e89c83460261b4d79194",
+      "residual": -158.9
+    },
+    {
+      "label": "valid sample 5 (session key)",
+      "kind": "valid",
+      "walkedSteps": 2700,
+      "uncappedSteps": 2700,
+      "perLayer": [
+        405,
+        375,
+        375,
+        345,
+        375,
+        465,
+        360
+      ],
+      "refusedAtLayer": null,
+      "activeChains": 336,
+      "result": true,
+      "gasUsed": 11135477,
+      "executionGas": 10853705,
+      "calldata": {
+        "bytes": 16452,
+        "zeroBytes": 205,
+        "intrinsicGas": 281772
+      },
+      "signatureZeroBytes": 66,
+      "transactionHash": "0x2b5eb27716b8d10458210e827bbd562a8209554f1f59022d065b7943a87a62ee",
+      "residual": 67.5
+    },
+    {
+      "label": "valid sample 6 (worker key)",
+      "kind": "valid",
+      "walkedSteps": 2640,
+      "uncappedSteps": 2640,
+      "perLayer": [
+        390,
+        375,
+        330,
+        405,
+        390,
+        360,
+        390
+      ],
+      "refusedAtLayer": null,
+      "activeChains": 327,
+      "result": true,
+      "gasUsed": 11112932,
+      "executionGas": 10831052,
+      "calldata": {
+        "bytes": 16452,
+        "zeroBytes": 196,
+        "intrinsicGas": 281880
+      },
+      "signatureZeroBytes": 57,
+      "transactionHash": "0xc645fa5e39ffec1e2acb7219164b86ef560264cbb03848ec49430ba7b8ba2d62",
+      "residual": 139
+    },
+    {
+      "label": "valid sample 7 (owner key)",
+      "kind": "valid",
+      "walkedSteps": 2835,
+      "uncappedSteps": 2835,
+      "perLayer": [
+        375,
+        405,
+        390,
+        375,
+        435,
+        450,
+        405
+      ],
+      "refusedAtLayer": null,
+      "activeChains": 331,
+      "result": true,
+      "gasUsed": 11177304,
+      "executionGas": 10895700,
+      "calldata": {
+        "bytes": 16452,
+        "zeroBytes": 219,
+        "intrinsicGas": 281604
+      },
+      "signatureZeroBytes": 79,
+      "transactionHash": "0x890c029ab67a38acd012f5f75f8e129fa0f67199dc4919edea1c37c04a1a3ac6",
+      "residual": 17.5
+    },
+    {
+      "label": "valid sample 8 (session key)",
+      "kind": "valid",
+      "walkedSteps": 2730,
+      "uncappedSteps": 2730,
+      "perLayer": [
+        345,
+        390,
+        315,
+        450,
+        405,
+        360,
+        465
+      ],
+      "refusedAtLayer": null,
+      "activeChains": 335,
+      "result": true,
+      "gasUsed": 11145000,
+      "executionGas": 10863024,
+      "calldata": {
+        "bytes": 16452,
+        "zeroBytes": 188,
+        "intrinsicGas": 281976
+      },
+      "signatureZeroBytes": 49,
+      "transactionHash": "0x4c0fc19192ccd2e80764bd17a8fa618038cbfb78dd115bce08949e669ed08ae5",
+      "residual": 3.1
+    },
+    {
+      "label": "steered to 1785 steps",
+      "kind": "steered",
+      "walkedSteps": 1785,
+      "uncappedSteps": 1785,
+      "perLayer": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255
+      ],
+      "refusedAtLayer": null,
+      "activeChains": 310,
+      "result": false,
+      "gasUsed": 10828443,
+      "executionGas": 10547115,
+      "calldata": {
+        "bytes": 16452,
+        "zeroBytes": 242,
+        "intrinsicGas": 281328
+      },
+      "signatureZeroBytes": 103,
+      "transactionHash": "0x7c4f5646a802a320d3fb363f2e8f4c7f7b44bfd2a041daed36ef7283524637fb",
+      "residual": -2.4
+    },
+    {
+      "label": "steered to 2100 steps",
+      "kind": "steered",
+      "walkedSteps": 2100,
+      "uncappedSteps": 2100,
+      "perLayer": [
+        300,
+        300,
+        300,
+        300,
+        300,
+        300,
+        300
+      ],
+      "refusedAtLayer": null,
+      "activeChains": 317,
+      "result": false,
+      "gasUsed": 10933153,
+      "executionGas": 10651957,
+      "calldata": {
+        "bytes": 16452,
+        "zeroBytes": 253,
+        "intrinsicGas": 281196
+      },
+      "signatureZeroBytes": 114,
+      "transactionHash": "0x90bdb012a6f50b1087373f8264a088e197e2179e26b1d56b91dff87cd5ca7d2a",
+      "residual": 18.2
+    },
+    {
+      "label": "steered to 2730 steps",
+      "kind": "steered",
+      "walkedSteps": 2730,
+      "uncappedSteps": 2730,
+      "perLayer": [
+        390,
+        390,
+        390,
+        390,
+        390,
+        390,
+        390
+      ],
+      "refusedAtLayer": null,
+      "activeChains": 338,
+      "result": false,
+      "gasUsed": 11145286,
+      "executionGas": 10864174,
+      "calldata": {
+        "bytes": 16452,
+        "zeroBytes": 260,
+        "intrinsicGas": 281112
+      },
+      "signatureZeroBytes": 121,
+      "transactionHash": "0x9b75a27e75416ac76b3192d133bc589fda64617b902afcd0d92229a1fd0e80c4",
+      "residual": 73.7
+    },
+    {
+      "label": "steered to 2940 steps",
+      "kind": "steered",
+      "walkedSteps": 2940,
+      "uncappedSteps": 2940,
+      "perLayer": [
+        420,
+        420,
+        420,
+        420,
+        420,
+        420,
+        420
+      ],
+      "refusedAtLayer": null,
+      "activeChains": 339,
+      "result": false,
+      "gasUsed": 11214031,
+      "executionGas": 10932811,
+      "calldata": {
+        "bytes": 16452,
+        "zeroBytes": 251,
+        "intrinsicGas": 281220
+      },
+      "signatureZeroBytes": 112,
+      "transactionHash": "0xbbd596e6f9ee6cfabe7971df2d026985ba922dda95bc7f681878a74adcb1724a",
+      "residual": 149.1
+    },
+    {
+      "label": "steered to 3150 steps",
+      "kind": "steered",
+      "walkedSteps": 3150,
+      "uncappedSteps": 3150,
+      "perLayer": [
+        450,
+        450,
+        450,
+        450,
+        450,
+        450,
+        450
+      ],
+      "refusedAtLayer": null,
+      "activeChains": 348,
+      "result": false,
+      "gasUsed": 11285181,
+      "executionGas": 11003961,
+      "calldata": {
+        "bytes": 16452,
+        "zeroBytes": 251,
+        "intrinsicGas": 281220
+      },
+      "signatureZeroBytes": 112,
+      "transactionHash": "0xa18b47a8907b75e32c11e09c8e20b7eb64517cc5843fb37ceeefb2ffdd1ef2fa",
+      "residual": -141
+    },
+    {
+      "label": "steered to 3255 steps",
+      "kind": "steered",
+      "walkedSteps": 3255,
+      "uncappedSteps": 3255,
+      "perLayer": [
+        465,
+        465,
+        465,
+        465,
+        465,
+        465,
+        465
+      ],
+      "refusedAtLayer": null,
+      "activeChains": 344,
+      "result": false,
+      "gasUsed": 11318042,
+      "executionGas": 11036714,
+      "calldata": {
+        "bytes": 16452,
+        "zeroBytes": 242,
+        "intrinsicGas": 281328
+      },
+      "signatureZeroBytes": 103,
+      "transactionHash": "0x0b5c0c4ad60be9bf2fd01d8a87adf40ab47e121a7d1a635c631333ba2e4664c4",
+      "residual": -49.7
+    },
+    {
+      "label": "authorize session (root): 3300-step signature, direct",
+      "kind": "at the cap",
+      "walkedSteps": 3300,
+      "uncappedSteps": 3300,
+      "perLayer": [
+        480,
+        480,
+        480,
+        465,
+        465,
+        465,
+        465
+      ],
+      "refusedAtLayer": null,
+      "activeChains": 347,
+      "result": false,
+      "gasUsed": 11333460,
+      "executionGas": 11052456,
+      "calldata": {
+        "bytes": 16452,
+        "zeroBytes": 269,
+        "intrinsicGas": 281004
+      },
+      "signatureZeroBytes": 130,
+      "transactionHash": "0x5d3de7114ea92a726265b469b822de5f34a849ad875573c88671e4eaefb46b33",
+      "residual": -1.8
+    },
+    {
+      "label": "post task (session): 3300-step signature, direct",
+      "kind": "at the cap",
+      "walkedSteps": 3300,
+      "uncappedSteps": 3300,
+      "perLayer": [
+        480,
+        480,
+        480,
+        465,
+        465,
+        465,
+        465
+      ],
+      "refusedAtLayer": null,
+      "activeChains": 348,
+      "result": false,
+      "gasUsed": 11333984,
+      "executionGas": 11052920,
+      "calldata": {
+        "bytes": 16452,
+        "zeroBytes": 264,
+        "intrinsicGas": 281064
+      },
+      "signatureZeroBytes": 125,
+      "transactionHash": "0x6354da498eada04078e8956d9e2385994b2b1970f4355755a517adc947d03f11",
+      "residual": 102.4
+    },
+    {
+      "label": "withdraw (root): 3300-step signature, direct",
+      "kind": "at the cap",
+      "walkedSteps": 3300,
+      "uncappedSteps": 3300,
+      "perLayer": [
+        480,
+        480,
+        480,
+        465,
+        465,
+        465,
+        465
+      ],
+      "refusedAtLayer": null,
+      "activeChains": 351,
+      "result": false,
+      "gasUsed": 11335215,
+      "executionGas": 11053971,
+      "calldata": {
+        "bytes": 16452,
+        "zeroBytes": 249,
+        "intrinsicGas": 281244
+      },
+      "signatureZeroBytes": 110,
+      "transactionHash": "0xc6690c06c26ded2f718faea699d31b34c3777beb18a73d15b8d5b324dc2fb79a",
+      "residual": 73.9
+    },
+    {
+      "label": "revoke session (root): 3300-step signature, direct",
+      "kind": "at the cap",
+      "walkedSteps": 3300,
+      "uncappedSteps": 3300,
+      "perLayer": [
+        480,
+        480,
+        480,
+        465,
+        465,
+        465,
+        465
+      ],
+      "refusedAtLayer": null,
+      "activeChains": 350,
+      "result": false,
+      "gasUsed": 11334948,
+      "executionGas": 11053584,
+      "calldata": {
+        "bytes": 16452,
+        "zeroBytes": 239,
+        "intrinsicGas": 281364
+      },
+      "signatureZeroBytes": 100,
+      "transactionHash": "0x338053feac02010bf55191ca863d5b205f95643637865818f41bf80d264f9719",
+      "residual": 46.7
+    },
+    {
+      "label": "advance epoch, revokeAll (root): 3300-step signature, direct",
+      "kind": "at the cap",
+      "walkedSteps": 3300,
+      "uncappedSteps": 3300,
+      "perLayer": [
+        480,
+        480,
+        480,
+        465,
+        465,
+        465,
+        465
+      ],
+      "refusedAtLayer": null,
+      "activeChains": 345,
+      "result": false,
+      "gasUsed": 11332927,
+      "executionGas": 11051671,
+      "calldata": {
+        "bytes": 16452,
+        "zeroBytes": 248,
+        "intrinsicGas": 281256
+      },
+      "signatureZeroBytes": 109,
+      "transactionHash": "0x283f175b9d4c34aa6ed92aa8b29308740d31b7a50bdea1a29fa51e13908bce8d",
+      "residual": -67.2
+    },
+    {
+      "label": "post task (session): 3315-step signature, direct",
+      "kind": "refused",
+      "walkedSteps": 2835,
+      "uncappedSteps": 3315,
+      "perLayer": [
+        480,
+        480,
+        480,
+        465,
+        465,
+        465,
+        480
+      ],
+      "refusedAtLayer": 6,
+      "activeChains": 297,
+      "result": false,
+      "gasUsed": 10473547,
+      "executionGas": 10192471,
+      "calldata": {
+        "bytes": 16452,
+        "zeroBytes": 263,
+        "intrinsicGas": 281076
+      },
+      "signatureZeroBytes": 124,
+      "transactionHash": "0x48a4ae580691741176a0f5b80b778882a88d138aba3ba9d1b12de4f7b828dea8"
+    }
+  ],
+  "model": {
+    "form": "executionGas = intercept + perStep * walkedSteps + perActiveChain * activeChains",
+    "intercept": 9855861.2,
+    "perStep": 324.771,
+    "perActiveChain": 359.808,
+    "samples": 19,
+    "stepRange": [
+      1785,
+      3300
+    ],
+    "residuals": {
+      "min": -158.9,
+      "max": 149.1,
+      "maxAbsolute": 158.9
+    }
+  },
+  "verifierWorstCase": {
+    "walkedSteps": 3300,
+    "activeChains": 357,
+    "executionGas": 11056318,
+    "measuredAtCap": [
+      11051671,
+      11053971
+    ],
+    "how": "largest mined execution at the cap, plus the active-chain coefficient for each inactive chain, plus the largest model residual",
+    "modelAtCap": 11056056
+  },
+  "perAction": [
+    {
+      "action": "authorize session (root)",
+      "naturalSteps": 2640,
+      "successGasUsed": 11251729,
+      "successMinimumGasLimit": 11311858,
+      "capRevertGasUsed": 11358280,
+      "capRevertVerdictGasLimit": 11533385,
+      "acceptedAtCapGasUsed": 11469782,
+      "acceptedAtCapMinimumGasLimit": 11533388,
+      "worstMinimumGasLimit": 11538872,
+      "margin": 461128,
+      "fits": true,
+      "maxStepsUnder12M": 4697
+    },
+    {
+      "action": "post task (session)",
+      "naturalSteps": 2790,
+      "successGasUsed": 11468916,
+      "successMinimumGasLimit": 11496602,
+      "capRevertGasUsed": 11368182,
+      "capRevertVerdictGasLimit": 11543295,
+      "acceptedAtCapGasUsed": 11638799,
+      "acceptedAtCapMinimumGasLimit": 11669194,
+      "worstMinimumGasLimit": 11674146,
+      "margin": 325854,
+      "fits": true,
+      "maxStepsUnder12M": 4287
+    },
+    {
+      "action": "withdraw (root)",
+      "naturalSteps": 2595,
+      "successGasUsed": 11157620,
+      "successMinimumGasLimit": 11291987,
+      "capRevertGasUsed": 11355763,
+      "capRevertVerdictGasLimit": 11530892,
+      "acceptedAtCapGasUsed": 11392786,
+      "acceptedAtCapMinimumGasLimit": 11530895,
+      "worstMinimumGasLimit": 11534600,
+      "margin": 465400,
+      "fits": true,
+      "maxStepsUnder12M": 4710
+    },
+    {
+      "action": "revoke session (root)",
+      "naturalSteps": 2745,
+      "successGasUsed": 11181401,
+      "successMinimumGasLimit": 11348631,
+      "capRevertGasUsed": 11359778,
+      "capRevertVerdictGasLimit": 11534901,
+      "acceptedAtCapGasUsed": 11364752,
+      "acceptedAtCapMinimumGasLimit": 11534904,
+      "worstMinimumGasLimit": 11538882,
+      "margin": 461118,
+      "fits": true,
+      "maxStepsUnder12M": 4697
+    },
+    {
+      "action": "advance epoch, revokeAll (root)",
+      "naturalSteps": 2670,
+      "successGasUsed": 11146786,
+      "successMinimumGasLimit": 11316472,
+      "capRevertGasUsed": 11352630,
+      "capRevertVerdictGasLimit": 11527723,
+      "acceptedAtCapGasUsed": 11354728,
+      "acceptedAtCapMinimumGasLimit": 11527725,
+      "worstMinimumGasLimit": 11533754,
+      "margin": 466246,
+      "fits": true,
+      "maxStepsUnder12M": 4713
+    }
+  ],
+  "verdict": {
+    "allActionsFit12M": true,
+    "bindingAction": "post task (session)",
+    "worstMinimumGasLimit": 11674146,
+    "margin": 325854,
+    "largestCapRevert": 11368182
+  },
+  "hostile": [
+    {
+      "label": "authorize session (root): 3300-step signature",
+      "steps": 3300,
+      "outcome": "passes the cap, refused by the root comparison (BadSignature)",
+      "gasUsed": 11358280,
+      "transactionHash": "0x693e31bc50980fb04b982c81c05ee2d14d55444343e49cdecd40ef50b1ebaa89"
+    },
+    {
+      "label": "authorize session (root): valid signature, last bit flipped",
+      "steps": 2640,
+      "outcome": "refused by the root comparison (BadSignature)",
+      "gasUsed": 11140227,
+      "transactionHash": "0xb32c15220998a105e87cdfc256fe2752d636adbf7d9900a64c55f9fcd8306ffc"
+    },
+    {
+      "label": "post task (session): 3300-step signature",
+      "steps": 3300,
+      "outcome": "passes the cap, refused by the root comparison (BadSignature)",
+      "gasUsed": 11368182,
+      "transactionHash": "0xeb83aa34f0f8de08067b83d7248108bab2ea77a704da261e61462bf1c91d049b"
+    },
+    {
+      "label": "post task (session): valid signature, last bit flipped",
+      "steps": 2790,
+      "outcome": "refused by the root comparison (BadSignature)",
+      "gasUsed": 11198299,
+      "transactionHash": "0x477ceafd18edcc8e2205a4f9076fcd6c42e45ccdcc89be92621dabd76d616951"
+    },
+    {
+      "label": "withdraw (root): 3300-step signature",
+      "steps": 3300,
+      "outcome": "passes the cap, refused by the root comparison (BadSignature)",
+      "gasUsed": 11355763,
+      "transactionHash": "0x25d0f989df5d4657db6a6d4544510b44d100b27411dc62fee8cf3932f8254812"
+    },
+    {
+      "label": "withdraw (root): valid signature, last bit flipped",
+      "steps": 2595,
+      "outcome": "refused by the root comparison (BadSignature)",
+      "gasUsed": 11120597,
+      "transactionHash": "0xc2cd19836bba03f1e3ea9aa166f95466ed2a5a451d9301ecac66b08d23c277c6"
+    },
+    {
+      "label": "revoke session (root): 3300-step signature",
+      "steps": 3300,
+      "outcome": "passes the cap, refused by the root comparison (BadSignature)",
+      "gasUsed": 11359778,
+      "transactionHash": "0x1626497db5e3bb23fb30f68520cbcfffda53467d67016e3a094a3a3cf7d2b72b"
+    },
+    {
+      "label": "revoke session (root): valid signature, last bit flipped",
+      "steps": 2745,
+      "outcome": "refused by the root comparison (BadSignature)",
+      "gasUsed": 11176427,
+      "transactionHash": "0x511b25e9c12e647da80a9ba07ae33ab8b2f9c06f369aad55f83fbf31bf59d1ef"
+    },
+    {
+      "label": "advance epoch, revokeAll (root): 3300-step signature",
+      "steps": 3300,
+      "outcome": "passes the cap, refused by the root comparison (BadSignature)",
+      "gasUsed": 11352630,
+      "transactionHash": "0x2132eb8b1344898f3ca80a66b401984028d694d9983fd87184da676e5c31abe7"
+    },
+    {
+      "label": "advance epoch, revokeAll (root): valid signature, last bit flipped",
+      "steps": 2670,
+      "outcome": "refused by the root comparison (BadSignature)",
+      "gasUsed": 11144688,
+      "transactionHash": "0x948ffe1d3e286a2122a449fa8434d14c0a62270a0d6834022a412e56cf21a1c3"
+    },
+    {
+      "label": "post task (session): 3315-step signature",
+      "steps": 3315,
+      "outcome": "refused by the cap before layer 6 (walked 2835)",
+      "gasUsed": 10507745,
+      "transactionHash": "0x3b6aa9dbb24a23a50fa274f72db6c4109d5f8c5ab8abfce14be5c44850790e35"
+    }
+  ],
+  "uriSweep": {
+    "note": "Mined after the refusal's rewind: the session grant at nonce 0, the board without tasks. Board and token gas are the callee frames' gas used from the trace.",
+    "rows": [
+      {
+        "briefURIBytes": 53,
+        "words": 2,
+        "calldataBytes": 16900,
+        "intrinsicGas": 285244,
+        "gasUsed": 11451192,
+        "walkedSteps": 2730,
+        "verificationGas": 10864341,
+        "accountGas": 62479,
+        "boardPost": [
+          209404
+        ],
+        "approve": [
+          24325,
+          2325
+        ],
+        "balanceOf": [
+          2537,
+          537
+        ],
+        "transactionHash": "0x2b00f6edca5f8acd31e2f1e69b8209cf573400cd5eb5a4fdb7e3d282c628ccfd"
+      },
+      {
+        "briefURIBytes": 0,
+        "words": 0,
+        "calldataBytes": 16836,
+        "intrinsicGas": 284316,
+        "gasUsed": 11417845,
+        "walkedSteps": 2790,
+        "verificationGas": 10883775,
+        "accountGas": 45351,
+        "boardPost": [
+          174679
+        ],
+        "approve": [
+          24325,
+          2325
+        ],
+        "balanceOf": [
+          2537,
+          537
+        ],
+        "transactionHash": "0x7bd684ed2c2dc302a026257f36b0b36d84cd5d067354b62433a135c797c3a7b8"
+      },
+      {
+        "briefURIBytes": 32,
+        "words": 1,
+        "calldataBytes": 16868,
+        "intrinsicGas": 284984,
+        "gasUsed": 11384807,
+        "walkedSteps": 2685,
+        "verificationGas": 10849793,
+        "accountGas": 45365,
+        "boardPost": [
+          174941
+        ],
+        "approve": [
+          24325,
+          2325
+        ],
+        "balanceOf": [
+          2537,
+          537
+        ],
+        "transactionHash": "0x8f2e20e396b40ec623c1cea7be102d96c2756bbfe2c3b032ed08ead17e361c3b"
+      },
+      {
+        "briefURIBytes": 53,
+        "words": 2,
+        "calldataBytes": 16900,
+        "intrinsicGas": 285352,
+        "gasUsed": 11333151,
+        "walkedSteps": 2535,
+        "verificationGas": 10797492,
+        "accountGas": 45379,
+        "boardPost": [
+          175204
+        ],
+        "approve": [
+          24325,
+          2325
+        ],
+        "balanceOf": [
+          2537,
+          537
+        ],
+        "transactionHash": "0x25ac7a814f424df638bade2eb6cee51c54b53d167cb222ad2cfd06a36957f4d0"
+      },
+      {
+        "briefURIBytes": 64,
+        "words": 2,
+        "calldataBytes": 16900,
+        "intrinsicGas": 285364,
+        "gasUsed": 11393167,
+        "walkedSteps": 2715,
+        "verificationGas": 10857496,
+        "accountGas": 45379,
+        "boardPost": [
+          175204
+        ],
+        "approve": [
+          24325,
+          2325
+        ],
+        "balanceOf": [
+          2537,
+          537
+        ],
+        "transactionHash": "0xc45cc54facd39c82a7cfed83ac22b664604bf692ef98803e15af07729293d6ae"
+      },
+      {
+        "briefURIBytes": 128,
+        "words": 4,
+        "calldataBytes": 16964,
+        "intrinsicGas": 286280,
+        "gasUsed": 11404454,
+        "walkedSteps": 2745,
+        "verificationGas": 10867314,
+        "accountGas": 45408,
+        "boardPost": [
+          175728
+        ],
+        "approve": [
+          24325,
+          2325
+        ],
+        "balanceOf": [
+          2537,
+          537
+        ],
+        "transactionHash": "0xb9cd25ac51424a7ff4051e485c65f36ed745a0e11fcd8092a28875e1f8208337"
+      },
+      {
+        "briefURIBytes": 256,
+        "words": 8,
+        "calldataBytes": 17092,
+        "intrinsicGas": 288412,
+        "gasUsed": 11354031,
+        "walkedSteps": 2580,
+        "verificationGas": 10813654,
+        "accountGas": 45465,
+        "boardPost": [
+          176776
+        ],
+        "approve": [
+          24325,
+          2325
+        ],
+        "balanceOf": [
+          2537,
+          537
+        ],
+        "transactionHash": "0x72ce1e4e66d9a23fc102c061033fcd661f7561a521f762d460b0f9d01fc3f267"
+      },
+      {
+        "briefURIBytes": 512,
+        "words": 16,
+        "calldataBytes": 17348,
+        "intrinsicGas": 292592,
+        "gasUsed": 11384378,
+        "walkedSteps": 2655,
+        "verificationGas": 10837609,
+        "accountGas": 45579,
+        "boardPost": [
+          178874
+        ],
+        "approve": [
+          24325,
+          2325
+        ],
+        "balanceOf": [
+          2537,
+          537
+        ],
+        "transactionHash": "0xc87110b18d06a1bef3e7cecb13bd4121fbfa977d648d0917505b2cef49690ca3"
+      },
+      {
+        "briefURIBytes": 1024,
+        "words": 32,
+        "calldataBytes": 17860,
+        "intrinsicGas": 300580,
+        "gasUsed": 11406817,
+        "walkedSteps": 2685,
+        "verificationGas": 10847636,
+        "accountGas": 45808,
+        "boardPost": [
+          183069
+        ],
+        "approve": [
+          24325,
+          2325
+        ],
+        "balanceOf": [
+          2537,
+          537
+        ],
+        "transactionHash": "0x5e85e3ff01fdba4d161e993a16a7bd9aeaf67780909df7be305b24bbea46b961"
+      },
+      {
+        "briefURIBytes": 4096,
+        "words": 128,
+        "calldataBytes": 20932,
+        "intrinsicGas": 349996,
+        "gasUsed": 11457835,
+        "walkedSteps": 2610,
+        "verificationGas": 10822652,
+        "accountGas": 47201,
+        "boardPost": [
+          208262
+        ],
+        "approve": [
+          24325,
+          2325
+        ],
+        "balanceOf": [
+          2537,
+          537
+        ],
+        "transactionHash": "0x515641d45f4aa762a1019f0ed2c92e611a2e176daf692e5b86f0d2c164f64a01"
+      }
+    ],
+    "boardPostFit": {
+      "form": "boardPost = intercept + perWord * ceil(L / 32), over every post but the board's first",
+      "intercept": 174677.8,
+      "perWord": 262.366,
+      "maxResidual": 4.5
+    },
+    "firstPostBoardGas": 209404
+  },
+  "relayer": {
+    "address": "0xC1B15e4A75964A79bE3F4aF9805b284c0e1b553d",
+    "keyDerivation": "keccak256(\"brainchain.pq-slh-account.bound.v2.relayer\")"
+  },
+  "limitations": [
+    "Local Anvil Cancun execution gas; Nitro data fees are excluded.",
+    "A valid signature at the cap needs a forgery, so the accepted action at the cap is composed from mined transactions at the same state; the composition is checked exactly on the two reverts.",
+    "The worst case adds the fitted active-chain coefficient and the largest residual to the largest mined execution at the cap; the steps are measured, not extrapolated, but the bound is a measurement, not a proof.",
+    "Argument sizes are those of this flow; a longer brief URI costs more calldata and storage."
+  ]
+}

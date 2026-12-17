@@ -1,0 +1,940 @@
+{
+  "version": "brainchain.local-pq-account-comparison.v2",
+  "recordedAt": "2026-12-16T08:43:35.367Z",
+  "result": "passed",
+  "profile": {
+    "chainId": "31337",
+    "hardfork": "Cancun",
+    "transactionGasLimit": 12000000,
+    "publicNetwork": false,
+    "node": "nonforked loopback Anvil 1.5.1"
+  },
+  "provenance": {
+    "sources": [
+      {
+        "path": ".gitignore",
+        "bytes": 28,
+        "sha256": "5999cce4b0f2b14bc235c0c605607fc1839813e25eedba887cad8280004efd7c"
+      },
+      {
+        "path": "bound.mjs",
+        "bytes": 38243,
+        "sha256": "d28b1fa12b7712ddc2b87e0ee31ba8bd017ab528fdb4fcd7482b97f076f33b7b"
+      },
+      {
+        "path": "build.mjs",
+        "bytes": 7132,
+        "sha256": "efe6d3fd565d03956b523a1bb26f1c188aa91ff00ea33aa97d47f07204668ff8"
+      },
+      {
+        "path": "compare.mjs",
+        "bytes": 20000,
+        "sha256": "4967106bacd92c2c0a4fb96b48f091d562d9ddfcfd4504368b8ada400e86cc50"
+      },
+      {
+        "path": "lib/local.mjs",
+        "bytes": 11133,
+        "sha256": "703aafa1767ab70758eba02f4e7099aa082ca0f8d69e66afda7f75bf3b56ef93"
+      },
+      {
+        "path": "lib/slh-model.mjs",
+        "bytes": 8780,
+        "sha256": "5462c98311ecfdbc902bf3264ce6d5e83a3a48778e3702c45453e34d39ab23dc"
+      },
+      {
+        "path": "lib/steer.mjs",
+        "bytes": 9656,
+        "sha256": "ed416177b30d08c9c1da0aaf7e356f3b02741c944655e6a153c7ef7a82e912f3"
+      },
+      {
+        "path": "native/slh-steer.c",
+        "bytes": 7705,
+        "sha256": "604cccfadb9f73c675c2d83994e1d2db20ef3823f73cb3b25c72a36dd4ae5e7c"
+      },
+      {
+        "path": "origins.json",
+        "bytes": 4915,
+        "sha256": "49c6efb83ad7418652dff29345e45f3130f1e3404f4dc84d9fe2a9404ef53341"
+      },
+      {
+        "path": "package-lock.json",
+        "bytes": 9339,
+        "sha256": "546bf0bb0b1a0996b1285a3658a9f2a7096c4f5fdc192cd390c5fdca2b2a3582"
+      },
+      {
+        "path": "package.json",
+        "bytes": 499,
+        "sha256": "6781e5e488640682b5f46203a24c82969ffd73cb3e8019b8d6bb1ff7bdfdd3e9"
+      },
+      {
+        "path": "probe.mjs",
+        "bytes": 50136,
+        "sha256": "5fe0a4fe00a07d89eab6d6900d4fc200481f819fea595bcc2bf1797982e96098"
+      },
+      {
+        "path": "reference/sdk/intents.mjs",
+        "bytes": 3170,
+        "sha256": "c1ba3e8ac041a6df036c2a383163e04346ed9379caeb622b803cddc6e49910c6"
+      },
+      {
+        "path": "reference/sdk/receipts.mjs",
+        "bytes": 3282,
+        "sha256": "5e7189bf3360f3758c4b7288c0aa4224a450cb7dcd8cfec9920865b81995d4b6"
+      },
+      {
+        "path": "reference/src/PQAgentAccount.sol",
+        "bytes": 9703,
+        "sha256": "2c59eabdde55737f2812fbeabe82acd88691e90124095858f19bc650b4985b88"
+      },
+      {
+        "path": "reference/transcript.mjs",
+        "bytes": 4355,
+        "sha256": "5fc9d20fbb157dc99f540ddc820af2e0c32e57dc21a61711a90e856700595b23"
+      },
+      {
+        "path": "sdk/intents.mjs",
+        "bytes": 7098,
+        "sha256": "c6f081f96026e9028208b9c7e74a513c9feb1b2d0d4c4ae0a9669eb209522bdf"
+      },
+      {
+        "path": "sdk/receipts.mjs",
+        "bytes": 3961,
+        "sha256": "f0da8044defe0ff235e1a0f4f7d362aa22af62d90659aa60892032741643d393"
+      },
+      {
+        "path": "sdk/signer.mjs",
+        "bytes": 4813,
+        "sha256": "30fcb536973433b7537da682a45739e3fbd26b90a98c5692fddaae9f3c8b1238"
+      },
+      {
+        "path": "src/RehearsalToken.sol",
+        "bytes": 395,
+        "sha256": "9e4a5bd9f6d4ed0295d8632f98ea6d071c2d6465e0714368aade433262efc71e"
+      },
+      {
+        "path": "src/SlhAgentAccount.sol",
+        "bytes": 14378,
+        "sha256": "6b1e190b94571bbb1240c1761f968c64150ceb6186549e18c91857049ebe6986"
+      },
+      {
+        "path": "src/SlhDsaSha2192sCapped.sol",
+        "bytes": 15750,
+        "sha256": "48d1d71726a39de6e444330299bab7c6eedf8529abe24f6ca55bd7e752c8672a"
+      },
+      {
+        "path": "test/sdk.test.mjs",
+        "bytes": 14424,
+        "sha256": "942abab243ae247bda028efb2d1a3fbd12dda2283efbe3df57ed8fd6b7789112"
+      },
+      {
+        "path": "vendor/brainchain/LICENSE",
+        "bytes": 1067,
+        "sha256": "ac6afeea13870172a2ca2aa483be854fd294e1c7a985b2505826436ff0faa640"
+      },
+      {
+        "path": "vendor/brainchain/src/DecisionLog.sol",
+        "bytes": 11142,
+        "sha256": "1e99c0be6f61fef2aeebcbd80c44ddd19d18f1d027def73204fab02ac99c4105"
+      },
+      {
+        "path": "vendor/brainchain/src/ModelRegistry.sol",
+        "bytes": 1836,
+        "sha256": "73a4309a0ae6cfb71039c736a6711f084c3faea7343e9c0450791829faa9dbaf"
+      },
+      {
+        "path": "vendor/brainchain/src/PayoutPreferences.sol",
+        "bytes": 1013,
+        "sha256": "58ea4bf81b1a824e50eac07fcece80823a797d866261ff8bc29699fefbb85ec9"
+      },
+      {
+        "path": "vendor/brainchain/src/TaskBoard.sol",
+        "bytes": 27102,
+        "sha256": "5b44f2ebb7f6b867432909309293cb5d68ee679093afe5c8a10d272c87f46fd4"
+      },
+      {
+        "path": "vendor/brainchain/src/flywheel/WorkerStaking.sol",
+        "bytes": 7247,
+        "sha256": "8a227cd1b983eb576c94b3a339d60fadc02e0ccfd19eae26f9c64affc61276a5"
+      },
+      {
+        "path": "vendor/openzeppelin/LICENSE",
+        "bytes": 1107,
+        "sha256": "0e05b4f45c8769ece14ba2d202bf6f5ed7132600b642c981266f7255e0187ea3"
+      },
+      {
+        "path": "vendor/openzeppelin/contracts/interfaces/draft-IERC6093.sol",
+        "bytes": 6532,
+        "sha256": "4aea87243e6de38804bf8737bf86f750443d3b5e63dd0fd0b7ad92f77cdbd3e3"
+      },
+      {
+        "path": "vendor/openzeppelin/contracts/token/ERC20/ERC20.sol",
+        "bytes": 11143,
+        "sha256": "2d874da1c1478ed22a2d30dcf1a6ec0d09a13f897ca680d55fb49fbcc0e0c5b1"
+      },
+      {
+        "path": "vendor/openzeppelin/contracts/token/ERC20/IERC20.sol",
+        "bytes": 2779,
+        "sha256": "6f2faae462e286e24e091d7718575179644dc60e79936ef0c92e2d1ab3ca3cee"
+      },
+      {
+        "path": "vendor/openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol",
+        "bytes": 683,
+        "sha256": "1d079c20a192a135308e99fa5515c27acfbb071e6cdb0913b13634e630865939"
+      },
+      {
+        "path": "vendor/openzeppelin/contracts/token/ERC20/extensions/IERC20Permit.sol",
+        "bytes": 3803,
+        "sha256": "912509e0e9bf74e0f8a8c92d031b5b26d2d35c6d4abf3f56251be1ea9ca946bf"
+      },
+      {
+        "path": "vendor/openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol",
+        "bytes": 5770,
+        "sha256": "471157c89111d7b9eab456b53ebe9042bc69504a64cb5cc980d38da9103379ae"
+      },
+      {
+        "path": "vendor/openzeppelin/contracts/utils/Address.sol",
+        "bytes": 6262,
+        "sha256": "b3710b1712637eb8c0df81912da3450da6ff67b0b3ed18146b033ed15b1aa3b9"
+      },
+      {
+        "path": "vendor/openzeppelin/contracts/utils/Context.sol",
+        "bytes": 963,
+        "sha256": "847fda5460fee70f56f4200f59b82ae622bb03c79c77e67af010e31b7e2cc5b6"
+      },
+      {
+        "path": "vendor/openzeppelin/contracts/utils/ReentrancyGuard.sol",
+        "bytes": 3240,
+        "sha256": "8d0bac508a25133c9ff80206f65164cef959ec084645d1e7b06050c2971ae0fc"
+      },
+      {
+        "path": "vendor/scl/LICENSE",
+        "bytes": 1070,
+        "sha256": "3d1d72d138fe69058becf7fcbe0ae559bf58d35f2948f1e0e98f01aeb350aadb"
+      },
+      {
+        "path": "vendor/slh/Sha512Prefix.sol",
+        "bytes": 44401,
+        "sha256": "722af0cb511c369e2a35a9a77d6c425c8943f7a4c7785b6c61a05feb33a00e13"
+      },
+      {
+        "path": "vendor/slh/SlhDsaSha2192sPrefix.sol",
+        "bytes": 15733,
+        "sha256": "c3d68d69e7b53ce0de82170fd514665e075c99eb99bd1532d6af2048d5b863eb"
+      },
+      {
+        "path": "verify-receipt.mjs",
+        "bytes": 453,
+        "sha256": "e25e7cdfa5e16d64b8e78a93de0b36cc422bb19138a4ee0ec4f88bfeaf223e68"
+      }
+    ],
+    "installedDependencies": {
+      "entries": 2132,
+      "sha256": "76f62ad1823d236763124451907385bcc842c9fa374e963df67ea5e7604ea0b9"
+    },
+    "mlInputs": [
+      {
+        "path": "ops/pq-agent/src/PQAgentAccount.sol",
+        "bytes": 9703,
+        "sha256": "2c59eabdde55737f2812fbeabe82acd88691e90124095858f19bc650b4985b88"
+      },
+      {
+        "path": "ops/pq-agent/src/PQVerifier.sol",
+        "bytes": 235,
+        "sha256": "8291d0020a82b18f4ba829b9c46d05ab0e967b38cd62fc9967860b7b053da8d1"
+      },
+      {
+        "path": "ops/pq-agent/sdk/signer.mjs",
+        "bytes": 1770,
+        "sha256": "b958d655735b7f4f2580e8b108ca0511d6e66d2c52779d3b6c2128740f779c8c"
+      },
+      {
+        "path": "ops/pq-agent/sdk/intents.mjs",
+        "bytes": 3170,
+        "sha256": "c1ba3e8ac041a6df036c2a383163e04346ed9379caeb622b803cddc6e49910c6"
+      },
+      {
+        "path": "ops/pq-agent/out/PQAgentAccount.sol/PQAgentAccount.json",
+        "bytes": 322689,
+        "sha256": "153d06edb7dc0064f7d8d58e0ed22c02385001520b0ea24dfac9a2aabff0257e"
+      },
+      {
+        "path": "ops/pq-agent/out/PQVerifier.sol/PQVerifier.json",
+        "bytes": 132459,
+        "sha256": "4c2aa5a8dccc8afc05e0be0de906379e43f1349f3bd45a1e62013266839c0f95"
+      },
+      {
+        "path": "ops/pq-agent/lib/ethdilithium/test/f1600_170.hex",
+        "bytes": 43244,
+        "sha256": "f26320c4be54bdf71270d0ca92a6cf665966f0a320b84676aa75d5fa3dc612c4"
+      },
+      {
+        "path": "ops/pq-agent/lib/ethdilithium/js/mldsa65.js",
+        "bytes": 7486,
+        "sha256": "a2e4b3daa8f38c88d787934b8a20f3d741120e38a10df8fcae0bd7bbfd805bac"
+      },
+      {
+        "path": "ops/pq-agent/reports/deployment.json",
+        "bytes": 13789,
+        "sha256": "40a220c7fbc5b0b037f18ee68a8f8a2ede054b377dc16ab1c8e3d7ab2284c028"
+      }
+    ],
+    "mlCreationCodeHashes": {
+      "verifier": "0x52e7eef2d729678605cabcd5764143146149529e26726e5142ef596cb3d9885c",
+      "account": "0x06f5f1f19c3ae6a800779a930da92bb67d2ea7ab8ef32084ae5ed0dd1f16a701"
+    },
+    "mlHelperRuntimeCodeHash": "0x4afb4435879cdf8e50474c7aab2bc3a679caed432550ad6dba64f509309a817b",
+    "anvilSha256": "ecbb4b717269b7d59602dbc3fe73927b7cb29cc56b7a5a3e00d89fef2c91cc18"
+  },
+  "slhReport": {
+    "file": "account.json",
+    "sha256": "499e8fff836261b552c18f75a2ba5e9f9430600479f86f6c77ce6e9654b371a0"
+  },
+  "transcript": {
+    "file": "comparison-transcript.json",
+    "sha256": "b5bb0c4c5f36bd5557524b2623fb13824f38cf1f093a10061980acc58e33a0fe",
+    "items": 8
+  },
+  "sizes": {
+    "slh": {
+      "suite": "SLH-DSA-SHA2-192s",
+      "publicKeyBytes": 48,
+      "keyMaterialInCalldata": 48,
+      "signatureBytes": 16224,
+      "medianSignMs": 1815.6
+    },
+    "mlDsa65": {
+      "suite": "ML-DSA-65",
+      "publicKeyBytes": 1952,
+      "keyMaterialInCalldata": 38112,
+      "signatureBytes": 3309,
+      "medianSignMs": 6.8
+    }
+  },
+  "table": [
+    {
+      "step": "deploy verifier",
+      "slh": {
+        "gasUsed": 4323153,
+        "minimumGasLimit": null,
+        "calldataBytes": 19939,
+        "intrinsicCalldataGas": 336408,
+        "verificationGas": null,
+        "targetCallGas": null,
+        "accountGas": null
+      },
+      "mlDsa65": {
+        "gasUsed": 9810859,
+        "minimumGasLimit": null,
+        "calldataBytes": 45541,
+        "intrinsicCalldataGas": 744578,
+        "verificationGas": null,
+        "targetCallGas": null,
+        "accountGas": null
+      },
+      "gasRatio": 0.44
+    },
+    {
+      "step": "deploy account",
+      "slh": {
+        "gasUsed": 2032420,
+        "minimumGasLimit": null,
+        "calldataBytes": 9848,
+        "intrinsicCalldataGas": 203264,
+        "verificationGas": null,
+        "targetCallGas": null,
+        "accountGas": null
+      },
+      "mlDsa65": {
+        "gasUsed": 1926854,
+        "minimumGasLimit": null,
+        "calldataBytes": 9185,
+        "intrinsicCalldataGas": 182932,
+        "verificationGas": null,
+        "targetCallGas": null,
+        "accountGas": null
+      },
+      "gasRatio": 1.05
+    },
+    {
+      "step": "authorize session (root)",
+      "slh": {
+        "gasUsed": 11322794,
+        "minimumGasLimit": 11384052,
+        "calldataBytes": 16772,
+        "intrinsicCalldataGas": 284036,
+        "verificationGas": 10904724,
+        "targetCallGas": 0,
+        "accountGas": 134034
+      },
+      "mlDsa65": {
+        "gasUsed": 1891500,
+        "minimumGasLimit": 1896486,
+        "calldataBytes": 41796,
+        "intrinsicCalldataGas": 559416,
+        "verificationGas": 1191750,
+        "targetCallGas": 0,
+        "accountGas": 140334
+      },
+      "gasRatio": 5.99
+    },
+    {
+      "step": "post first task (session)",
+      "slh": {
+        "gasUsed": 11439857,
+        "minimumGasLimit": 11467543,
+        "calldataBytes": 16900,
+        "intrinsicCalldataGas": 285064,
+        "verificationGas": 10853186,
+        "targetCallGas": 239128,
+        "accountGas": 62479
+      },
+      "mlDsa65": {
+        "gasUsed": 2079433,
+        "minimumGasLimit": 2107119,
+        "calldataBytes": 41892,
+        "intrinsicCalldataGas": 560748,
+        "verificationGas": 1193904,
+        "targetCallGas": 238054,
+        "accountGas": 86727
+      },
+      "gasRatio": 5.5
+    },
+    {
+      "step": "post second task (session)",
+      "slh": {
+        "gasUsed": 11409009,
+        "minimumGasLimit": 11436695,
+        "calldataBytes": 16900,
+        "intrinsicCalldataGas": 284932,
+        "verificationGas": 10873770,
+        "targetCallGas": 204928,
+        "accountGas": 45379
+      },
+      "mlDsa65": {
+        "gasUsed": 2024861,
+        "minimumGasLimit": 2052547,
+        "calldataBytes": 41892,
+        "intrinsicCalldataGas": 560664,
+        "verificationGas": 1190716,
+        "targetCallGas": 203854,
+        "accountGas": 69627
+      },
+      "gasRatio": 5.63
+    },
+    {
+      "step": "revoke session (root)",
+      "slh": {
+        "gasUsed": 11168006,
+        "minimumGasLimit": 11335022,
+        "calldataBytes": 16612,
+        "intrinsicCalldataGas": 283096,
+        "verificationGas": 10856214,
+        "targetCallGas": 0,
+        "accountGas": 28696
+      },
+      "mlDsa65": {
+        "gasUsed": 1823636,
+        "minimumGasLimit": 1828637,
+        "calldataBytes": 41668,
+        "intrinsicCalldataGas": 558724,
+        "verificationGas": 1191668,
+        "targetCallGas": 0,
+        "accountGas": 73244
+      },
+      "gasRatio": 6.12
+    },
+    {
+      "step": "advance epoch, revoke all (root)",
+      "slh": {
+        "gasUsed": 11222121,
+        "minimumGasLimit": 11393001,
+        "calldataBytes": 16580,
+        "intrinsicCalldataGas": 282464,
+        "verificationGas": 10918452,
+        "targetCallGas": 0,
+        "accountGas": 21205
+      },
+      "mlDsa65": null,
+      "gasRatio": null
+    },
+    {
+      "step": "withdraw liquid balance (root)",
+      "slh": {
+        "gasUsed": 11222874,
+        "minimumGasLimit": 11363148,
+        "calldataBytes": 16644,
+        "intrinsicCalldataGas": 283080,
+        "verificationGas": 10888151,
+        "targetCallGas": 30704,
+        "accountGas": 20939
+      },
+      "mlDsa65": {
+        "gasUsed": 1830942,
+        "minimumGasLimit": 1840743,
+        "calldataBytes": 41700,
+        "intrinsicCalldataGas": 558828,
+        "verificationGas": 1194894,
+        "targetCallGas": 29630,
+        "accountGas": 47590
+      },
+      "gasRatio": 6.13
+    },
+    {
+      "step": "withdraw deadline refunds (root)",
+      "slh": {
+        "gasUsed": 11156271,
+        "minimumGasLimit": 11312864,
+        "calldataBytes": 16644,
+        "intrinsicCalldataGas": 282780,
+        "verificationGas": 10838948,
+        "targetCallGas": 13604,
+        "accountGas": 20939
+      },
+      "mlDsa65": {
+        "gasUsed": 1812300,
+        "minimumGasLimit": 1822302,
+        "calldataBytes": 41700,
+        "intrinsicCalldataGas": 558816,
+        "verificationGas": 1193364,
+        "targetCallGas": 12530,
+        "accountGas": 47590
+      },
+      "gasRatio": 6.16
+    },
+    {
+      "step": "reject replayed post (precheck)",
+      "slh": {
+        "gasUsed": 302464,
+        "minimumGasLimit": null,
+        "calldataBytes": 16900,
+        "intrinsicCalldataGas": 285064,
+        "verificationGas": 0,
+        "targetCallGas": null,
+        "accountGas": null
+      },
+      "mlDsa65": {
+        "gasUsed": 575737,
+        "minimumGasLimit": null,
+        "calldataBytes": 41892,
+        "intrinsicCalldataGas": 560748,
+        "verificationGas": 0,
+        "targetCallGas": null,
+        "accountGas": null
+      },
+      "gasRatio": 0.53
+    },
+    {
+      "step": "reject bit-flipped signature (full verification)",
+      "slh": {
+        "gasUsed": 11174271,
+        "minimumGasLimit": null,
+        "calldataBytes": 16900,
+        "intrinsicCalldataGas": 285088,
+        "verificationGas": 10858193,
+        "targetCallGas": null,
+        "accountGas": null
+      },
+      "mlDsa65": {
+        "gasUsed": 1808690,
+        "minimumGasLimit": null,
+        "calldataBytes": 41892,
+        "intrinsicCalldataGas": 560676,
+        "verificationGas": 1190929,
+        "targetCallGas": null,
+        "accountGas": null
+      },
+      "gasRatio": 6.18
+    },
+    {
+      "step": "reject over per-post cap (precheck)",
+      "slh": {
+        "gasUsed": 304911,
+        "minimumGasLimit": null,
+        "calldataBytes": 16900,
+        "intrinsicCalldataGas": 285100,
+        "verificationGas": 0,
+        "targetCallGas": null,
+        "accountGas": null
+      },
+      "mlDsa65": {
+        "gasUsed": 577874,
+        "minimumGasLimit": null,
+        "calldataBytes": 41892,
+        "intrinsicCalldataGas": 560676,
+        "verificationGas": 0,
+        "targetCallGas": null,
+        "accountGas": null
+      },
+      "gasRatio": 0.53
+    }
+  ],
+  "summary": {
+    "slhMaxSignedActionGas": 11439857,
+    "mlMaxSignedActionGas": 2079433,
+    "slhToMlGasRatioRange": [
+      5.5,
+      6.16
+    ],
+    "slhCalldataBytesRange": [
+      16612,
+      16900
+    ],
+    "mlCalldataBytesRange": [
+      41668,
+      41892
+    ]
+  },
+  "ml": {
+    "deployments": [
+      {
+        "label": "deploy RehearsalToken",
+        "address": "0xEC0071bedB72BDb8875C3c19430D3f79a2f61817",
+        "gasUsed": 465917,
+        "calldata": {
+          "bytes": 2440,
+          "zeroBytes": 38,
+          "intrinsicGas": 91738
+        },
+        "runtimeBytes": 1644,
+        "runtimeCodeHash": "0x59c8cffa2b01a5cf079ee24776e444d06383e72f49e85b8bf2bcaf77541d48ce"
+      },
+      {
+        "label": "deploy DecisionLog",
+        "address": "0xC3EF6c308cC0184a469945e3974B7914942D427c",
+        "gasUsed": 1070801,
+        "calldata": {
+          "bytes": 4843,
+          "zeroBytes": 42,
+          "intrinsicGas": 130288
+        },
+        "runtimeBytes": 4463,
+        "runtimeCodeHash": "0x1418cbf92c4c3aca9de2f4541ad97ec2d1cf0df7c72f5e8fe70c10fc0c56755b"
+      },
+      {
+        "label": "deploy ModelRegistry",
+        "address": "0x5eDCF624ea9Efe3F77F8cED537e44733eaE01913",
+        "gasUsed": 327850,
+        "calldata": {
+          "bytes": 1371,
+          "zeroBytes": 28,
+          "intrinsicGas": 74686
+        },
+        "runtimeBytes": 1147,
+        "runtimeCodeHash": "0x7c66120f63e0fc94df92860a9422af92a5122f778c2459b54588ffc2a034a946"
+      },
+      {
+        "label": "deploy TaskBoard",
+        "address": "0x142e392014deE8C3F33990dF5351389Ac8e6248A",
+        "gasUsed": 3997902,
+        "calldata": {
+          "bytes": 19836,
+          "zeroBytes": 1411,
+          "intrinsicGas": 354684
+        },
+        "runtimeBytes": 17597,
+        "runtimeCodeHash": "0x70a38fa02e1c2fa955f9ed63e40d318fa6f17f8c31b05fb76e1171847fec1db7"
+      },
+      {
+        "label": "deploy ML-DSA Keccak helper",
+        "address": "0x16216472ACeefe477637eaF8F26DF69e57727F7c",
+        "gasUsed": 4716322,
+        "calldata": {
+          "bytes": 21633,
+          "zeroBytes": 1127,
+          "intrinsicGas": 386958
+        },
+        "runtimeBytes": 21622,
+        "runtimeCodeHash": "0x4afb4435879cdf8e50474c7aab2bc3a679caed432550ad6dba64f509309a817b"
+      },
+      {
+        "label": "deploy ML-DSA-65 verifier",
+        "address": "0xa544A877427E7248444221a9AD35ea35281D3195",
+        "gasUsed": 5094537,
+        "calldata": {
+          "bytes": 23908,
+          "zeroBytes": 6617,
+          "intrinsicGas": 357620
+        },
+        "runtimeBytes": 23642,
+        "runtimeCodeHash": "0xe829d2c13c13e831941017e052462cd9cc0b8e1d9500853d939638c62db78201"
+      },
+      {
+        "label": "deploy ML-DSA-65 account",
+        "address": "0x65d1B97dc851D5919e69193c8772230FD8938305",
+        "gasUsed": 1926854,
+        "calldata": {
+          "bytes": 9185,
+          "zeroBytes": 1467,
+          "intrinsicGas": 182932
+        },
+        "runtimeBytes": 8549,
+        "runtimeCodeHash": "0x636c069cb00c72b16396291e078eae04591a0518e08baa0be70513acb173af06"
+      }
+    ],
+    "actions": [
+      {
+        "label": "authorize first bounded session (root)",
+        "method": "authorize",
+        "gasUsed": 1891500,
+        "minimumGasLimit": 1896486,
+        "calldata": {
+          "bytes": 41796,
+          "zeroBytes": 10860,
+          "intrinsicGas": 559416
+        },
+        "intrinsicCalldataGas": 559416,
+        "verificationGas": 1191750,
+        "verifierForwardedGas": 11212588,
+        "verifierCalled": true,
+        "verifierError": null,
+        "targetCallGas": 0,
+        "accountGas": 140334,
+        "targetCalls": [],
+        "transactionHash": "0x616d2685e079bb472c0799a8a330678c3d6a5ca46a027b34548c7288db96f3f2"
+      },
+      {
+        "label": "post first capped task (session, 10 of 25)",
+        "method": "postTask",
+        "gasUsed": 2079433,
+        "minimumGasLimit": 2107119,
+        "calldata": {
+          "bytes": 41892,
+          "zeroBytes": 10877,
+          "intrinsicGas": 560748
+        },
+        "intrinsicCalldataGas": 560748,
+        "verificationGas": 1193904,
+        "verifierForwardedGas": 11204606,
+        "verifierCalled": true,
+        "verifierError": null,
+        "targetCallGas": 238054,
+        "accountGas": 86727,
+        "targetCalls": [
+          {
+            "role": "token",
+            "type": "CALL",
+            "selector": "0x095ea7b3",
+            "gasUsed": 24325
+          },
+          {
+            "role": "board",
+            "type": "CALL",
+            "selector": "0xff6a51ce",
+            "gasUsed": 211404
+          },
+          {
+            "role": "token",
+            "type": "CALL",
+            "selector": "0x095ea7b3",
+            "gasUsed": 2325
+          }
+        ],
+        "transactionHash": "0x065a4fc0ce1747ef880e0e045fe69305116dab5a0acd65676b053eddc4d1b892"
+      },
+      {
+        "label": "post second capped task (session, bounty 8)",
+        "method": "postTask",
+        "gasUsed": 2024861,
+        "minimumGasLimit": 2052547,
+        "calldata": {
+          "bytes": 41892,
+          "zeroBytes": 10884,
+          "intrinsicGas": 560664
+        },
+        "intrinsicCalldataGas": 560664,
+        "verificationGas": 1190716,
+        "verifierForwardedGas": 11204688,
+        "verifierCalled": true,
+        "verifierError": null,
+        "targetCallGas": 203854,
+        "accountGas": 69627,
+        "targetCalls": [
+          {
+            "role": "token",
+            "type": "CALL",
+            "selector": "0x095ea7b3",
+            "gasUsed": 24325
+          },
+          {
+            "role": "board",
+            "type": "CALL",
+            "selector": "0xff6a51ce",
+            "gasUsed": 177204
+          },
+          {
+            "role": "token",
+            "type": "CALL",
+            "selector": "0x095ea7b3",
+            "gasUsed": 2325
+          }
+        ],
+        "transactionHash": "0xc9a6fc3782f54ca5a2cf33be968733ebef9237cea665f2c136c7d57c6250bd0a"
+      },
+      {
+        "label": "revoke first session (root)",
+        "method": "revoke",
+        "gasUsed": 1823636,
+        "minimumGasLimit": 1828637,
+        "calldata": {
+          "bytes": 41668,
+          "zeroBytes": 10747,
+          "intrinsicGas": 558724
+        },
+        "intrinsicCalldataGas": 558724,
+        "verificationGas": 1191668,
+        "verifierForwardedGas": 11211870,
+        "verifierCalled": true,
+        "verifierError": null,
+        "targetCallGas": 0,
+        "accountGas": 73244,
+        "targetCalls": [],
+        "transactionHash": "0x7e960189dd36d2c2f0a7aea61030d324116d33ad8f28210b27ead3c26a10c8ae"
+      },
+      {
+        "label": "withdraw liquid balance (root, 82)",
+        "method": "withdraw",
+        "gasUsed": 1830942,
+        "minimumGasLimit": 1840743,
+        "calldata": {
+          "bytes": 41700,
+          "zeroBytes": 10781,
+          "intrinsicGas": 558828
+        },
+        "intrinsicCalldataGas": 558828,
+        "verificationGas": 1194894,
+        "verifierForwardedGas": 11216089,
+        "verifierCalled": true,
+        "verifierError": null,
+        "targetCallGas": 29630,
+        "accountGas": 47590,
+        "targetCalls": [
+          {
+            "role": "token",
+            "type": "CALL",
+            "selector": "0xa9059cbb",
+            "gasUsed": 29630
+          }
+        ],
+        "transactionHash": "0x57c27e1b6b64c990626a6c0c0b2add83c64268b2fb6067741ce77b69bc3f83d7"
+      },
+      {
+        "label": "forward deadline refunds (root withdraw, 18)",
+        "method": "withdraw",
+        "gasUsed": 1812300,
+        "minimumGasLimit": 1822302,
+        "calldata": {
+          "bytes": 41700,
+          "zeroBytes": 10782,
+          "intrinsicGas": 558816
+        },
+        "intrinsicCalldataGas": 558816,
+        "verificationGas": 1193364,
+        "verifierForwardedGas": 11216101,
+        "verifierCalled": true,
+        "verifierError": null,
+        "targetCallGas": 12530,
+        "accountGas": 47590,
+        "targetCalls": [
+          {
+            "role": "token",
+            "type": "CALL",
+            "selector": "0xa9059cbb",
+            "gasUsed": 12530
+          }
+        ],
+        "transactionHash": "0xe7291da21013aa67e8e0052e5a3bc977fa176f16642aa906893a63f2cd51146a"
+      }
+    ],
+    "rejections": [
+      {
+        "label": "session: executed first post replayed",
+        "expected": "BadNonce",
+        "observed": "BadNonce",
+        "classification": "precheck",
+        "gasUsed": 575737,
+        "executionGas": 14989,
+        "verificationGas": 0,
+        "calldata": {
+          "bytes": 41892,
+          "zeroBytes": 10877,
+          "intrinsicGas": 560748
+        }
+      },
+      {
+        "label": "session: bit flip in signature byte 0",
+        "expected": "BadSignature",
+        "observed": "BadSignature",
+        "classification": "full verification",
+        "gasUsed": 1808690,
+        "executionGas": 1248014,
+        "verificationGas": 1190929,
+        "calldata": {
+          "bytes": 41892,
+          "zeroBytes": 10883,
+          "intrinsicGas": 560676
+        }
+      },
+      {
+        "label": "session: per-post cap (11 > 10)",
+        "expected": "CapExceeded",
+        "observed": "CapExceeded",
+        "classification": "precheck",
+        "gasUsed": 577874,
+        "executionGas": 17198,
+        "verificationGas": 0,
+        "calldata": {
+          "bytes": 41892,
+          "zeroBytes": 10883,
+          "intrinsicGas": 560676
+        }
+      }
+    ],
+    "refunds": [
+      {
+        "taskId": "1",
+        "gasUsed": 69147
+      },
+      {
+        "taskId": "2",
+        "gasUsed": 47247
+      }
+    ],
+    "signatures": [
+      {
+        "role": "owner",
+        "digest": "0x4e6982ac2a642677622dec4a7a091d4407cb8e51334f67e1d3352f11ba7106d1",
+        "signMs": 7.3
+      },
+      {
+        "role": "session",
+        "digest": "0x3401005a31415fb53e324d5fe0839401498da8214ff054faf5754c7354f2e446",
+        "signMs": 19.9
+      },
+      {
+        "role": "session",
+        "digest": "0x56877713e57d8131f615ee8ba8ca1dd967f5a18f379ed9f39a0bc3ad5ba196af",
+        "signMs": 5.7
+      },
+      {
+        "role": "owner",
+        "digest": "0x1ecb656c6efa0de39ba61ab1f37d4c098f38bfb087ac3cd39a6790d613ae5098",
+        "signMs": 9.7
+      },
+      {
+        "role": "owner",
+        "digest": "0xca66790d809fa00cdd75ec72cf60a0fc565347fd0fd890c56eb37a9e39f526bd",
+        "signMs": 6.3
+      },
+      {
+        "role": "owner",
+        "digest": "0x1491bd6c35a00dd7b4979f17677e9e45659e9aae1adb0381eb01b5e6a19407a7",
+        "signMs": 3.3
+      }
+    ]
+  },
+  "notes": [
+    "Both lanes use the same TaskBoard, token and registry builds on separate fresh nodes with the same genesis and fee settings.",
+    "The ML-DSA-65 lane uses the account and verifier bytecode deployed on BrainChain testnet 274630 (creation-code hashes checked against its manifest). It has no epoch or revoke-all action and no spend-cap field.",
+    "Gas is Cancun execution gas. Nitro data fees scale with calldata and are not included; the ML-DSA lane carries a 38,112-byte expanded key in every call."
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "coreRevision": "9a056ff7e27f1a416cb7634b5e0da244d6c1e87a",
+  "openzeppelinRevision": "dbb6104ce834628e473d2173bbc9d47f81a9eec3",
+  "openzeppelinVersion": "5.0.2",
+  "solidityImports": {
+    "@openzeppelin/contracts/utils/ReentrancyGuard.sol": {
+      "path": "vendor/openzeppelin/contracts/utils/ReentrancyGuard.sol",
+      "bytes": 3240,
+      "sha256": "8d0bac508a25133c9ff80206f65164cef959ec084645d1e7b06050c2971ae0fc"
+    },
+    "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol": {
+      "path": "vendor/openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol",
+      "bytes": 5770,
+      "sha256": "471157c89111d7b9eab456b53ebe9042bc69504a64cb5cc980d38da9103379ae"
+    },
+    "@openzeppelin/contracts/utils/Address.sol": {
+      "path": "vendor/openzeppelin/contracts/utils/Address.sol",
+      "bytes": 6262,
+      "sha256": "b3710b1712637eb8c0df81912da3450da6ff67b0b3ed18146b033ed15b1aa3b9"
+    },
+    "@openzeppelin/contracts/token/ERC20/extensions/IERC20Permit.sol": {
+      "path": "vendor/openzeppelin/contracts/token/ERC20/extensions/IERC20Permit.sol",
+      "bytes": 3803,
+      "sha256": "912509e0e9bf74e0f8a8c92d031b5b26d2d35c6d4abf3f56251be1ea9ca946bf"
+    },
+    "@openzeppelin/contracts/token/ERC20/IERC20.sol": {
+      "path": "vendor/openzeppelin/contracts/token/ERC20/IERC20.sol",
+      "bytes": 2779,
+      "sha256": "6f2faae462e286e24e091d7718575179644dc60e79936ef0c92e2d1ab3ca3cee"
+    },
+    "@openzeppelin/contracts/token/ERC20/ERC20.sol": {
+      "path": "vendor/openzeppelin/contracts/token/ERC20/ERC20.sol",
+      "bytes": 11143,
+      "sha256": "2d874da1c1478ed22a2d30dcf1a6ec0d09a13f897ca680d55fb49fbcc0e0c5b1"
+    },
+    "@openzeppelin/contracts/interfaces/draft-IERC6093.sol": {
+      "path": "vendor/openzeppelin/contracts/interfaces/draft-IERC6093.sol",
+      "bytes": 6532,
+      "sha256": "4aea87243e6de38804bf8737bf86f750443d3b5e63dd0fd0b7ad92f77cdbd3e3"
+    },
+    "@openzeppelin/contracts/utils/Context.sol": {
+      "path": "vendor/openzeppelin/contracts/utils/Context.sol",
+      "bytes": 963,
+      "sha256": "847fda5460fee70f56f4200f59b82ae622bb03c79c77e67af010e31b7e2cc5b6"
+    },
+    "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol": {
+      "path": "vendor/openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol",
+      "bytes": 683,
+      "sha256": "1d079c20a192a135308e99fa5515c27acfbb071e6cdb0913b13634e630865939"
+    },
+    "brainchain/TaskBoard.sol": {
+      "path": "vendor/brainchain/src/TaskBoard.sol",
+      "bytes": 27102,
+      "sha256": "5b44f2ebb7f6b867432909309293cb5d68ee679093afe5c8a10d272c87f46fd4"
+    },
+    "brainchain/PayoutPreferences.sol": {
+      "path": "vendor/brainchain/src/PayoutPreferences.sol",
+      "bytes": 1013,
+      "sha256": "58ea4bf81b1a824e50eac07fcece80823a797d866261ff8bc29699fefbb85ec9"
+    },
+    "brainchain/flywheel/WorkerStaking.sol": {
+      "path": "vendor/brainchain/src/flywheel/WorkerStaking.sol",
+      "bytes": 7247,
+      "sha256": "8a227cd1b983eb576c94b3a339d60fadc02e0ccfd19eae26f9c64affc61276a5"
+    },
+    "brainchain/ModelRegistry.sol": {
+      "path": "vendor/brainchain/src/ModelRegistry.sol",
+      "bytes": 1836,
+      "sha256": "73a4309a0ae6cfb71039c736a6711f084c3faea7343e9c0450791829faa9dbaf"
+    },
+    "brainchain/DecisionLog.sol": {
+      "path": "vendor/brainchain/src/DecisionLog.sol",
+      "bytes": 11142,
+      "sha256": "1e99c0be6f61fef2aeebcbd80c44ddd19d18f1d027def73204fab02ac99c4105"
+    }
+  },
+  "licenses": [
+    {
+      "path": "vendor/openzeppelin/LICENSE",
+      "sha256": "0e05b4f45c8769ece14ba2d202bf6f5ed7132600b642c981266f7255e0187ea3"
+    },
+    {
+      "path": "vendor/brainchain/LICENSE",
+      "sha256": "ac6afeea13870172a2ca2aa483be854fd294e1c7a985b2505826436ff0faa640"
+    },
+    {
+      "path": "vendor/scl/LICENSE",
+      "sha256": "3d1d72d138fe69058becf7fcbe0ae559bf58d35f2948f1e0e98f01aeb350aadb"
+    }
+  ],
+  "accountReferences": [
+    {
+      "path": "reference/src/PQAgentAccount.sol",
+      "sha256": "2c59eabdde55737f2812fbeabe82acd88691e90124095858f19bc650b4985b88"
+    },
+    {
+      "path": "reference/sdk/intents.mjs",
+      "sha256": "c1ba3e8ac041a6df036c2a383163e04346ed9379caeb622b803cddc6e49910c6"
+    },
+    {
+      "path": "reference/sdk/receipts.mjs",
+      "sha256": "5e7189bf3360f3758c4b7288c0aa4224a450cb7dcd8cfec9920865b81995d4b6"
+    },
+    {
+      "path": "reference/transcript.mjs",
+      "sha256": "5fc9d20fbb157dc99f540ddc820af2e0c32e57dc21a61711a90e856700595b23"
+    }
+  ],
+  "slhAncestorReportSha256": "009ca7afe1b6a106e001e3b2f09ec1fd4f95df7c47daeea47bd78f1bafb0009f",
+  "slhSourceFiles": [
+    {
+      "path": "vendor/slh/SlhDsaSha2192sPrefix.sol",
+      "sha256": "c3d68d69e7b53ce0de82170fd514665e075c99eb99bd1532d6af2048d5b863eb"
+    },
+    {
+      "path": "vendor/slh/Sha512Prefix.sol",
+      "sha256": "722af0cb511c369e2a35a9a77d6c425c8943f7a4c7785b6c61a05feb33a00e13"
+    }
+  ]
+}

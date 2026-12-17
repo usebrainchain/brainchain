@@ -1,5 +1,23 @@
 # Experiments
 
+## SLH-DSA agent account under a 12M gas limit
+
+The [local SLH-DSA-SHA2-192s experiment](pq-slh-account/README.md) runs the full account flow. An owner
+limits a session's spending, the agent posts tasks and funds escrow, a worker signs a receipt and the owner
+revokes authority. All 100 local test tokens returned after the unfilled tasks were refunded.
+
+On 17 December 2026, [Anvil](pq-slh-account/reports/gas-replay.json) and
+[Geth](pq-slh-account/reports/geth-replay.json) each executed the same 207 signed transactions.
+They covered 69 intents at three gas limits, with one first post per brief URI length from 0 to 64 bytes.
+Both recorded a peak of **11,519,081 gas**. All receipts agreed on gas, status and logs. Raw state roots
+differed because Anvil recorded empty and zero entries. [Replay with Go and xz](pq-slh-account/lean/geth-replay/README.md)
+to check each transaction and both representations of state without an RPC endpoint or wallet.
+
+This account uses a restricted 3,300-step signature profile. The [Lean results](pq-slh-account/lean/REPRODUCE.md)
+describe the assumptions for the gas bounds. The SLH account has no public deployment or external audit.
+The [Offchain roadmap](https://www.offchain.io/blog/news/Post-Quantum-Cryptography) informs the separation
+between account authorization and the rest of the chain. BrainChain has not selected a production suite.
+
 ## PQ agent accounts
 
 [pq-agent](pq-agent/) contains the standalone source and selected public evidence for the 6 December 2026 BrainChain testnet exercise. ML-DSA-65 root authorization granted a session key capped posting authority; the exercise posted tasks 559 and 560, verified a signed worker receipt, revoked the grant, and withdrew the unspent test tokens. The existing core contracts and deployed mainnet contracts are unchanged.
@@ -70,6 +88,11 @@ The separate [temporary-buffer experiment](pq-slh-verifier/MEMORY.md) reduces th
 
 The package retains 37 paired cases, 35 intermediate transcripts, 63 continuation cases, 20 helper compositions, 63 triple compositions and 38 full-hash cases, plus the 14 additional official valid signatures. The largest generic-message sample still costs **13,397,482 gas**. [Reproduction commands](pq-slh-budget/README.md#reproduce) pin the compiler, dependencies, native executables and fixtures; [internal review](pq-slh-budget/REVIEW.md) describes the checks and their limits.
 
-The original measured packages remain unchanged. These are sampled direct-verifier measurements for the fixed 32-byte research context, not worst-case bounds or a complete account/relay integration. Public-chain fees, conformance certification, account/receipt integration, migration/recovery design and external cryptographic review remain open; no production suite has been selected.
+The original measured packages remain unchanged. These standalone measurements cover sampled verifier calls
+for the fixed 32-byte research context. The separate [account experiment](pq-slh-account/README.md) adds a
+capped verifier, account and receipt integration, local relaying and gas analysis. Public-chain fees,
+conformance certification, migration, recovery and external cryptographic review remain open.
+
+## Public ML-DSA-65 experiment scope
 
 This is an unaudited account experiment, not a quantum-resistant chain. The Keccak helper is pinned bytecode with no available upstream source generator. The root is immutable with no rotation or lost-root recovery. Negative checks are recorded `eth_call` summaries; their full signed calldata is excluded. Receipt verification authenticates the statement and expected context, not correct work, acceptance or payment. Parent-chain finality, sequencing, bridges, contract administration and existing worker settlement remain separate assumptions. Follow the [public roadmap](https://usebrainchain.com/roadmap#quantum) for remaining work.

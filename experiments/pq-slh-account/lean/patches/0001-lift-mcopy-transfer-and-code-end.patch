@@ -1,0 +1,168 @@
+From bd9c9bc966c467ecea36397d5bce6a220e2e1bea Mon Sep 17 00:00:00 2001
+From: brainchaindev <hello@usebrainchain.com>
+Date: Mon, 7 Dec 2026 17:21:13 +0000
+Subject: [PATCH] lift: MCOPY transfer and a code/data boundary for the
+ producer
+
+---
+ Blanc/Lift/Transfer.lean | 30 ++++++++++++++++++++++++++++--
+ scripts/lift/lift.py     | 32 +++++++++++++++++++++++++++++++-
+ 2 files changed, 59 insertions(+), 3 deletions(-)
+
+diff --git a/Blanc/Lift/Transfer.lean b/Blanc/Lift/Transfer.lean
+index adbc0c6..f69f762 100644
+--- a/Blanc/Lift/Transfer.lean
++++ b/Blanc/Lift/Transfer.lean
+@@ -53,6 +53,7 @@ def liftRegularTransfer : Rinst → Pattern → Option Pattern
+   | .codecopy, words => dropTransfer 3 words
+   | .returndatasize, words => some (none :: words)
+   | .returndatacopy, words => dropTransfer 3 words
++  | .mcopy, words => dropTransfer 3 words
+   | .mstore8, words => dropTwoTransfer words
+   | .tload, words => unaryTransfer words
+   | .tstore, words => dropTwoTransfer words
+@@ -340,7 +341,7 @@ private theorem liftRegularTransfer_map {r : Rinst} {words output : Pattern}
+       simpa only [Option.map_eq_some_iff, Option.map_some] using
+         congrArg (Option.map (List.map φ)) checked
+   case mod | or | xor | byte | shl => exact binaryTransfer_map φ hφ checked
+-  case calldatacopy | codecopy | returndatacopy =>
++  case calldatacopy | codecopy | returndatacopy | mcopy =>
+       rw [← dropTransfer_map φ hφ 3 words]
+       simpa only [Option.map_eq_some_iff, Option.map_some] using
+         congrArg (Option.map (List.map φ)) checked
+@@ -358,7 +359,7 @@ private theorem liftRegularTransfer_append {r : Rinst}
+   case address | origin | chainid | selfbalance | codesize | number | msize => cases checked; rfl
+   case log n => exact dropTransfer_append (n.val + 2) checked
+   case mod | or | xor | byte | shl => exact binaryTransfer_append checked
+-  case calldatacopy | codecopy | returndatacopy => exact dropTransfer_append 3 checked
++  case calldatacopy | codecopy | returndatacopy | mcopy => exact dropTransfer_append 3 checked
+   case returndatasize => cases checked; rfl
+   case mstore8 | tstore => exact dropTwoTransfer_append checked
+   all_goals exact regularTransfer_append checked
+@@ -1004,6 +1005,27 @@ theorem run_balance_stack {sevm : Sevm} {s r : Devm} {x : B256} {xs : Stack}
+         rfl
+       · simp only [hg, hl, ↓reduceIte, reduceCtorEq] at h
+ 
++/-- `MCOPY` pops its destination, source and length and pushes nothing; only memory changes. -/
++theorem of_run_mcopy {sevm : Sevm} {s s' : Devm} (h : Ninst.Run sevm s (.reg .mcopy) s') :
++    ∃ x y z, Stack.Pop [x, y, z] s.stack s'.stack := by
++  rcases of_run_reg h with ⟨pc, run⟩
++  simp only [Rinst.run, Rinst.runCore] at run
++  split at run
++  swap
++  · cases run
++  rcases Except.bind_eq_ok run with ⟨⟨di, s₁⟩, h1, run₁⟩
++  rcases Except.bind_eq_ok run₁ with ⟨⟨si, s₂⟩, h2, run₂⟩
++  rcases Except.bind_eq_ok run₂ with ⟨⟨ln, s₃⟩, h3, run₃⟩
++  rcases Except.bind_eq_ok run₃ with ⟨s₄, h4, h5⟩
++  rcases Devm.pop_of_popToNat h1 with ⟨x, p1⟩
++  rcases Devm.pop_of_popToNat h2 with ⟨y, p2⟩
++  rcases Devm.pop_of_popToNat h3 with ⟨z, p3⟩
++  have hb := Devm.burn_of_chargeGas h4
++  refine ⟨x, y, z, ?_⟩
++  cases h5
++  rw [Devm.memWrite_stack, Devm.memRead_stack, ← hb.stack]
++  exact (Devm.pop_append p1 (Devm.pop_append p2 p3)).stack
++
+ /-- Success-only soundness: a successful run of an accepted instruction leaves
+ a stack matching the transferred pattern. The fork premise serves only the call family, so it is
+ either the no-state-gas lane or this node's not being a call-family instruction. -/
+@@ -1124,6 +1146,10 @@ theorem ninstTransfer_run_lane {sevm : Sevm} {devm devm' : Devm} {n : Ninst}
+           rcases of_run_returndatacopy run with ⟨x, y, z, hp⟩
+           rw [← dropTransfer_eq_drop checked]
+           exact matches_pop matched hp
++      | mcopy =>
++          rcases of_run_mcopy run with ⟨x, y, z, hp⟩
++          rw [← dropTransfer_eq_drop checked]
++          exact matches_pop matched hp
+       | returndatasize =>
+           cases checked
+           rcases of_run_returndatasize run with ⟨x, hp⟩
+diff --git a/scripts/lift/lift.py b/scripts/lift/lift.py
+index b5d5fe0..4b3a219 100644
+--- a/scripts/lift/lift.py
++++ b/scripts/lift/lift.py
+@@ -56,6 +56,12 @@ state with at most K per control context (then widened to the constants all agre
+ on), a `mems` list beside `cert`, and a generated Check proving `Cert.checkM` and
+ `Cert.jumpsOkM` (what `lift_soundM`/`lift_exactM` consume).
+ 
++`--code-end ADDR` (registry option `"code_end"`) marks the first byte of a data region that
++solc appends after the last instruction (constant tables, string literals): no tree, callee
++exploration, jump destination or opcode scan reaches it, and the run fails if control could.  The
++boundary must fall on an instruction start after an instruction that cannot fall through.  Off
++by default, so every registered certificate regenerates byte-identically.
++
+ Supported opcodes.  `LEAN_REG` maps each regular opcode the producer may emit to
+ its Lean `Ninst`; every row is checked, on each run, against the arms of
+ `ninstTransfer`/`liftRegularTransfer` (`Blanc/Lift/Transfer.lean`) and
+@@ -169,6 +175,7 @@ OPCODE_EFFECTS: Dict[int, Tuple[str, int, int]] = {
+     0x5b: ("JUMPDEST", 0, 0),
+     0x5c: ("TLOAD", 1, 1),
+     0x5d: ("TSTORE", 2, 0),
++    0x5e: ("MCOPY", 3, 0),
+     0x5f: ("PUSH0", 0, 1),
+     0xf0: ("CREATE", 3, 1),
+     0xf1: ("CALL", 7, 1),
+@@ -208,7 +215,7 @@ LEAN_REG: Dict[int, str] = {
+     0x46: ".reg .chainid", 0x47: ".reg .selfbalance", 0x50: ".reg .pop",
+     0x51: ".reg .mload", 0x52: ".reg .mstore", 0x53: ".reg .mstore8",
+     0x54: ".reg .sload", 0x55: ".reg .sstore", 0x59: ".reg .msize", 0x5a: ".reg .gas",
+-    0x5c: ".reg .tload", 0x5d: ".reg .tstore",
++    0x5c: ".reg .tload", 0x5d: ".reg .tstore", 0x5e: ".reg .mcopy",
+     0xa0: ".reg (.log 0)", 0xa1: ".reg (.log 1)", 0xa2: ".reg (.log 2)",
+     0xa3: ".reg (.log 3)", 0xa4: ".reg (.log 4)",
+     0xf1: ".exec .call", 0xfa: ".exec .staticcall", 0xf5: ".exec .create2",
+@@ -402,6 +409,8 @@ def run_registry(args: argparse.Namespace) -> int:
+                 argv.append("--fold")
+             if opts.get("fold_div_or") is True:
+                 argv.append("--fold-div-or")
++            if "code_end" in opts:
++                argv += ["--code-end", str(opts["code_end"])]
+             if "max_run" in opts:
+                 argv += ["--max-run", str(opts["max_run"])]
+             if opts.get("pc") is True:
+@@ -606,6 +615,11 @@ parser.add_argument("--fold", action="store_true",
+                     help="fold ADD/MUL/SUB/LT/GT/EQ/AND/ISZERO over constant operands (mirror of foldConst)")
+ parser.add_argument("--fold-div-or", action="store_true",
+                     help="also fold unsigned DIV and bitwise OR over constants (requires --fold)")
++parser.add_argument("--code-end", type=lambda v: int(v, 0), default=None,
++                    help="first byte of a data region after the code (registry option code_end): the "
++                         "bytes from here on are not decoded as instructions, so no tree, callee "
++                         "exploration or jump destination reaches them. The decode must end exactly "
++                         "here, after an instruction that cannot fall through; off by default")
+ parser.add_argument("--max-run", type=int, default=None,
+                     help="name the rest of a straight-line .next run after this many nodes (a long "
+                          "run of unoptimized code exceeds the elaborator's recursion depth); off by default")
+@@ -717,6 +731,20 @@ while pc < len(code):
+         pc += 1
+         inst_map[cur_pc] = (op, 1, b"")
+ 
++# --code-end: everything from the boundary on is data (solc places constant tables and string
++# literals after the last instruction).  The producer refuses a boundary inside an instruction or
++# after one that falls through; the Lean checker never relies on this, it decodes every node itself.
++CODE_END = args.code_end
++if CODE_END is not None:
++    if not 0 < CODE_END <= len(code) or CODE_END not in inst_map:
++        print(f"Error: --code-end 0x{CODE_END:x} is not an instruction boundary of the {len(code)}-byte runtime", file=sys.stderr)
++        sys.exit(1)
++    _last = max(p for p in inst_map if p < CODE_END)
++    if inst_map[_last][0] not in (0x00, 0x56, 0xf3, 0xfd, 0xfe, 0xff):
++        print(f"Error: the instruction at 0x{_last:04x} before --code-end can fall through into data", file=sys.stderr)
++        sys.exit(1)
++    inst_map = {p: v for p, v in inst_map.items() if p < CODE_END}
++
+ jumpdests = {p for p in inst_map if inst_map[p][0] == 0x5b}
+ 
+ trailer_len = 0
+@@ -1431,6 +1459,8 @@ def build_tree(cur_pc: int, cur_st: List[Tuple[Any, ...]], cur_rets: int, path:
+         raise RuntimeError(msg)
+     new_path = path | {state_key}
+     
++    if CODE_END is not None and cur_pc >= CODE_END:
++        raise RuntimeError(f"Control reaches the data region at 0x{cur_pc:04x} (--code-end 0x{CODE_END:x})")
+     if cur_pc not in inst_map:
+         return ('undefined', cur_pc)
+     
+-- 
+2.43.0
+

@@ -1,0 +1,6 @@
+# shellcheck shell=bash disable=SC2034
+# Both bootstrap.sh and check.sh source these pins.
+BLANC_BASE=bdb298483ac6cf82e70732df378aa8b443f7ec1c
+PROOFS_REV=b19e99b1422ba319951c605a16652e1bd4b3360d
+PROOFS_TREE=93aead88e4c8949a6adf547b19646ab2309ba9bb
+SLH_TREE=83206af4e6cd15591caadd5b0ac1bd6eb78918d6
