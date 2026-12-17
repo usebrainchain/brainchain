@@ -68,12 +68,12 @@ The brain key and the owner work as they do for JudgedCapture. Each payment is d
 
 ## Deployment
 
-[`script/DeployStagedCapture.s.sol`](../script/DeployStagedCapture.s.sol) deploys with a cap of 25 USDC per payment, all stages together, which the owner can change later through `queueCap`. A plain run only simulates the deployment:
+[`script/DeployStagedCapture.s.sol`](../script/DeployStagedCapture.s.sol) deploys on Base or on Base Sepolia, where the escrow and its collector have the same address and code, with that chain's USDC and a cap of 25 USDC per payment, all stages together. The owner can change the cap later through `queueCap`. A plain run only simulates the deployment:
 
 ```
-OWNER=<Base Safe> BRAIN=<brain key> forge script script/DeployStagedCapture.s.sol --rpc-url https://mainnet.base.org
+OWNER=<Safe> BRAIN=<brain key> forge script script/DeployStagedCapture.s.sol --rpc-url https://sepolia.base.org
 ```
 
 The script refuses `--broadcast` unless `DEPLOY_STAGED_CAPTURE=true` is also set.
 
-The unit and invariant tests run against the escrow and collector code read from Base, and the fork test pays a three-stage job in USDC on a fork of Base. `StagedCapture` is not deployed yet and has not had an external audit.
+The unit and invariant tests run against the escrow and collector code read from Base, and the fork test pays a three-stage job in USDC on a fork of Base or Base Sepolia. `StagedCapture` is not deployed yet and has not had an external audit.

@@ -998,8 +998,15 @@ contract DeployStagedCaptureHarness is DeployStagedCapture {
 }
 
 contract DeployStagedCaptureTest is StagedCaptureSetup {
+    DeployStagedCaptureHarness internal script;
+
+    function setUp() public override {
+        super.setUp();
+        script = new DeployStagedCaptureHarness();
+    }
+
     function test_theScriptDeploysWithTheCapOfTwentyFiveUsdc() public {
-        DeployStagedCaptureHarness script = new DeployStagedCaptureHarness();
+        vm.chainId(8453);
         vm.expectRevert(bytes("OWNER has no code: it should be the Base Safe"));
         script.deploy(owner, brain);
 
@@ -1010,5 +1017,19 @@ contract DeployStagedCaptureTest is StagedCaptureSetup {
         assertEq(address(deployed.escrow()), address(ESCROW));
         assertEq(deployed.owner(), owner);
         assertEq(deployed.brain(), brain);
+    }
+
+    function test_theScriptTakesBaseSepoliaUsdcOnBaseSepolia() public {
+        vm.chainId(84532);
+        vm.etch(owner, hex"00");
+        StagedCapture deployed = script.deploy(owner, brain);
+        assertEq(deployed.token(), 0x036CbD53842c5426634e7929541eC2318f3dCF7e);
+        assertEq(address(deployed.escrow()), address(ESCROW));
+    }
+
+    function test_theScriptRefusesAnyOtherChain() public {
+        vm.etch(owner, hex"00");
+        vm.expectRevert(bytes("not Base (8453) or Base Sepolia (84532): pass --rpc-url"));
+        script.deploy(owner, brain);
     }
 }
