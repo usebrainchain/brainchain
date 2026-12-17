@@ -4,6 +4,8 @@ When an agent pays for a task on Base, the payment can wait in escrow until Brai
 
 The escrow is the commerce-payments `AuthCaptureEscrow` that the x402 `auth-capture` scheme uses. [`JudgedCapture`](../src/escrow/JudgedCapture.sol) is the operator of each payment: the one address the escrow lets capture or void it. It acts only on the final decision about a payment, signed by BrainChain's brain key.
 
+For a job paid in stages from one authorization, [`StagedCapture`](staged-capture.md) applies the same rules to each stage.
+
 ## How a payment ends
 
 The payer signs once, an ERC-3009 authorization for the full amount. Anyone may submit it to `JudgedCapture.authorize`, which checks the payment and moves the amount into the escrow. From then on it ends in one of three ways.

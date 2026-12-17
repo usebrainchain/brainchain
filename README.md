@@ -40,6 +40,7 @@ Every set from 3.3.0 on has a source tag: `v3.6.0` is the commit the live set wa
 These contracts are in this repository but not deployed yet:
 
 - [`JudgedCapture`](src/escrow/JudgedCapture.sol), an escrow operator for x402 payments on Base ([docs/escrow.md](docs/escrow.md));
+- [`StagedCapture`](src/escrow/StagedCapture.sol), the same escrow paid out stage by stage from one authorization ([docs/staged-capture.md](docs/staged-capture.md));
 - [`Erc8183Evaluator`](src/evaluators/Erc8183Evaluator.sol) and [`Erc8183AppealHook`](src/evaluators/Erc8183AppealHook.sol), which let an ERC-8183 job name BrainChain as its evaluator ([docs/erc8183-evaluator.md](docs/erc8183-evaluator.md)).
 
 Two Safe modules are live on the treasury Safe on Robinhood Chain.
@@ -178,7 +179,7 @@ Run the invariants longer with `FOUNDRY_INVARIANT_RUNS=1000 forge test --match-c
 
 Measure coverage with `forge coverage --ir-minimum`. Plain `forge coverage` turns the optimizer off and fails with a stack-too-deep error.
 
-Fork suites in [`test/fork`](test/fork) run against live chain state. Each test skips on any other chain, or when the RPC it needs is not set. Run the Robinhood Chain suites (desks, payouts, Float, Proofs, Pons) with `--fork-url https://rpc.mainnet.chain.robinhood.com`, and `JudgedCapture` with `--fork-url` on Base. The admin and Safe suites open their own forks from `BRAINCHAIN_RPC` and `ROBINHOOD_RPC`. One of them, `AdminHandover`, replays the handover of the chain-level powers from the deployer key to the admin timelocks. That handover has already happened on mainnet, so both of its tests skip against today's chains. The desks, payouts and Float also have unit tests that run without a fork.
+Fork suites in [`test/fork`](test/fork) run against live chain state. Each test skips on any other chain, or when the RPC it needs is not set. Run the Robinhood Chain suites (desks, payouts, Float, Proofs, Pons) with `--fork-url https://rpc.mainnet.chain.robinhood.com`, and `JudgedCapture` and `StagedCapture` with `--fork-url` on Base. The admin and Safe suites open their own forks from `BRAINCHAIN_RPC` and `ROBINHOOD_RPC`. One of them, `AdminHandover`, replays the handover of the chain-level powers from the deployer key to the admin timelocks. That handover has already happened on mainnet, so both of its tests skip against today's chains. The desks, payouts and Float also have unit tests that run without a fork.
 
 The verifier has its own tests:
 
@@ -218,7 +219,7 @@ The [tool's README](tools/verify-decision/README.md) lists every check. [docs/de
 | [`test/`](test) | Unit, invariant and fork tests |
 | [`script/`](script) | Deployment scripts |
 | [`deployments/`](deployments) | Addresses of the active and retired sets on mainnet and testnet |
-| [`docs/`](docs) | Architecture, decision records, escrow, the ERC-8183 evaluator and operator roles |
+| [`docs/`](docs) | Architecture, decision records, escrow, staged payments, the ERC-8183 evaluator and operator roles |
 | [`tools/verify-decision/`](tools/verify-decision) | `brainchain-verify`, published to npm |
 | [`tools/latency.mjs`](tools/latency.mjs) | Time per task step, read from board events (`node tools/latency.mjs`) |
 
