@@ -909,7 +909,7 @@ contract JudgedCaptureTest is JudgedCaptureSetup {
     }
 }
 
-/// Runs the script's deployment without a broadcast, against the escrow code from Base.
+/// Runs the script's deployment without a broadcast, against the escrow code from Base. The chain picks the token.
 contract DeployJudgedCaptureHarness is DeployJudgedCapture {
     function deploy(address owner, address brain) external returns (JudgedCapture) {
         return _deploy(owner, brain);
@@ -917,17 +917,56 @@ contract DeployJudgedCaptureHarness is DeployJudgedCapture {
 }
 
 contract DeployJudgedCaptureTest is JudgedCaptureSetup {
-    function test_theScriptDeploysWithTheCapOfTwentyFiveUsdc() public {
-        DeployJudgedCaptureHarness script = new DeployJudgedCaptureHarness();
-        vm.expectRevert(bytes("OWNER has no code: it should be the Base Safe"));
+    address constant USDC = 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913;
+    address constant USDG = 0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168;
+
+    DeployJudgedCaptureHarness script;
+
+    function setUp() public override {
+        super.setUp();
+        script = new DeployJudgedCaptureHarness();
+    }
+
+    function _deploysWith(address expected) internal {
+        vm.expectRevert(bytes("OWNER has no code: it should be the owners' Safe on this chain"));
         script.deploy(owner, brain);
 
         vm.etch(owner, hex"00");
         JudgedCapture deployed = script.deploy(owner, brain);
         assertEq(deployed.cap(), 25e6);
-        assertEq(deployed.token(), 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913);
+        assertEq(deployed.token(), expected);
         assertEq(address(deployed.escrow()), address(ESCROW));
         assertEq(deployed.owner(), owner);
         assertEq(deployed.brain(), brain);
+    }
+
+    function test_theScriptDeploysWithTheCapOfTwentyFiveUsdcOnBase() public {
+        vm.chainId(8453);
+        _deploysWith(USDC);
+    }
+
+    function test_theScriptDeploysWithTheCapOfTwentyFiveUsdgOnRobinhoodChain() public {
+        vm.chainId(4663);
+        _deploysWith(USDG);
+    }
+
+    function test_theScriptRefusesEveryOtherChain() public {
+        vm.etch(owner, hex"00");
+        vm.expectRevert(bytes("not Base (8453) or Robinhood Chain (4663): pass --rpc-url"));
+        script.deploy(owner, brain);
+        vm.chainId(84532);
+        vm.expectRevert(bytes("not Base (8453) or Robinhood Chain (4663): pass --rpc-url"));
+        script.deploy(owner, brain);
+    }
+
+    function test_theScriptRefusesAnEscrowWithOtherCode() public {
+        vm.chainId(4663);
+        vm.etch(owner, hex"00");
+        vm.etch(address(ESCROW), hex"00");
+        vm.expectRevert(bytes("the escrow is not commerce-payments v1.1.0"));
+        script.deploy(owner, brain);
+        vm.etch(address(ESCROW), "");
+        vm.expectRevert(bytes("the escrow is not commerce-payments v1.1.0"));
+        script.deploy(owner, brain);
     }
 }
