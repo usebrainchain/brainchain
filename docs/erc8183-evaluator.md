@@ -5,7 +5,7 @@ An ERC-8183 job can name BrainChain as its evaluator. BrainChain's decision then
 Two contracts do this:
 
 - [`Erc8183Evaluator`](../src/evaluators/Erc8183Evaluator.sol) is the job's evaluator. It completes or rejects a job only on a decision signed by BrainChain's brain key, about that job and the deliverable its provider submitted. It works only with hooks its owner has allowed.
-- [`Erc8183AppealHook`](../src/evaluators/Erc8183AppealHook.sol) is the job's hook. It holds the evaluator's decision for an appeal window, takes the appeal and its bond, and pays the bond out when the job settles.
+- [`Erc8183AppealHook`](../src/evaluators/Erc8183AppealHook.sol) is the job's hook. It holds the evaluator's decision for an appeal window, takes the appeal and its bond, pays the bond out when the job settles, and caps the budget of the jobs it serves.
 
 Neither contract is deployed yet. They follow ERC-8183 (status Draft) as written in the reference repository, [erc-8183/base-contracts](https://github.com/erc-8183/base-contracts) at commit `142e669`, and its job contract `ERC8183`.
 
@@ -23,10 +23,11 @@ The client creates the job with this evaluator and this hook:
 jobs.createJob(provider, evaluator, expiredAt, description, appealHook, providerAgentId);
 ```
 
-Four conditions apply.
+Five conditions apply.
 
 - The evaluator's owner must have allowed the hook, and the job contract's admin must have whitelisted it. The reference contract refuses any hook off its whitelist.
 - The hook must hold a bond for the job's token. Funding is refused for a token without one.
+- The job's budget must be within the hook's cap for its token. Funding above the cap is refused.
 - The client pins the terms it agreed to when it funds the job. `fund`'s `optParams` carry `abi.encode(uint256 bond, uint32 window, uint32 rulingPeriod)`, read from the hook's `bondOf(token)`, `window` and `rulingPeriod`. Funding is refused if the terms are missing or have changed.
 - `expiredAt` must leave room for the appeal window and the ruling period after the decision. Funding is refused if it cannot leave that room even for a decision made at once.
 
@@ -104,6 +105,10 @@ A confirmed appeal pays the bond to the side that won. The brain issued the firs
 
 If the job cannot settle through the hook, `releaseBond` returns a held bond to the appellant. It works only when the job has expired through `claimRefund` or the job contract's admin has detached the hook. A job that completes or rejects with the hook attached settles its bond in the hook's `afterAction`. The reference contract pays a provider's payout receiver, and calls its `onDisbursement`, before that callback, so the narrower rule keeps a receiver from releasing a confirmed bond back to the appellant first.
 
+## The cap
+
+The hook's owner sets a cap per token with `setCap`: the largest budget a job paid in that token can be funded with. Funding above it is refused, so no decision applied through the hook moves more than the cap of a client's money. A token with no cap takes no paid job. A new cap applies to jobs funded after it, and a funded job keeps its budget.
+
 ## What the hook can hold
 
 ERC-8183 lets a hook revert `complete` and `reject`. The appeal hook uses that to keep the evaluator's settlement waiting until the window closes, or until the appeal is ruled on or its ruling period runs out. The evaluator's own calls are the only ones it gates, since only the evaluator can complete or reject a funded job.
@@ -145,10 +150,27 @@ The evaluator holds no job money. If the job contract's admin sets an evaluator 
 - The hook serves one job contract and one evaluator.
 - Timing depends on the reference contract's one-hour evaluation grace period. A job contract without one leaves no time to call `finalize` after the last step.
 - The hook pays bonds directly. A recipient the token refuses would block the job's settlement until it expires.
-- The reference contract's admin can withdraw any token from it while it is paused (`emergencyWithdraw`), escrowed budgets included. Neither contract here can prevent that.
+- The reference contract's admin can withdraw any token from it while it is paused (`emergencyWithdraw`), escrowed budgets included, and can upgrade it, since it is deployed behind a UUPS proxy. Neither contract here can prevent that.
+- A job on the same job contract that names no hook, or another hook, is a plain ERC-8183 escrow. The evaluator never decides it, and the hook's cap does not apply to it.
+
+## Deploying on Base
+
+[`script/DeployErc8183Base.s.sol`](../script/DeployErc8183Base.s.sol) deploys three contracts on Base:
+
+- the reference job contract, `ERC8183` from erc-8183/base-contracts at `142e669`, behind an ERC-1967 proxy. Its bytecode is kept in [`test/fixtures/erc8183-reference-142e669.json`](../test/fixtures/erc8183-reference-142e669.json), and [`script/erc8183/build-reference.sh`](../script/erc8183/build-reference.sh) rebuilds it from the reference repository and compares the two;
+- the evaluator, with a one-day delay and a confidence bar of 80%, the task board's grade bar;
+- the hook, with a 24-hour appeal window, a 48-hour ruling period, a 1 USDC bond and a 25 USDC cap.
+
+All three belong to the owners' Safe from their first block, and the key that sends the deployment holds no role in any of them. Each is created through the CREATE2 factory at a fixed salt, so its address follows from the Safe and the brain key alone. The script then prints the Safe's five calls: allow USDC and whitelist the hook on the job contract, set the hook's bond and cap, and propose the hook to the evaluator. A day later, anyone calls `acceptHook` and the evaluator can take its first job. Run with `--sig "status()"`, the script checks a deployment and reports which of the calls are in place.
+
+A client funding a job under these terms sets `expiredAt` at least 72 hours after it expects the first decision: a 24-hour window and a 48-hour ruling period.
+
+[`script/erc8183/rehearse-fork.sh`](../script/erc8183/rehearse-fork.sh) runs the whole sequence on a local fork of Base with fresh keys: it creates the Safe, broadcasts the deployment, makes the Safe's calls, waits out the delay, and settles jobs in USDC through an appeal that reverses the decision, an appeal that confirms it, a job with no appeal, and a budget over the cap.
 
 ## Tests
 
 The tests run every path against a reduced copy of the reference job contract, [`test/erc8183/ERC8183.sol`](../test/erc8183/ERC8183.sol). ERC-8183 is not published as a package. The copy keeps the reference job lifecycle, fees, hook calls and hook data, payout receivers with their `onDisbursement` callback in the reference order, pausing, hook detaching and the grace period. It leaves out milestone claims, the admin's emergency withdrawal, upgrades and signed authorizations. An earlier copy also left out payout receivers, which hid that the reference pays a receiver before the hook's `afterAction`.
+
+[`test/Erc8183Reference.t.sol`](../test/Erc8183Reference.t.sol) runs the deployment script against the reference contract itself, built from the fixture, with the Safe's calls as the script prints them. It covers completion, both kinds of appeal, the cap, pinned terms, expiry, admin rights, a job without the hook, and a milestone the client pays before delivery, which the reduced copy leaves out.
 
 An invariant suite drives jobs through decisions, appeals, rulings, expiry, brain key rotations and revocations, detached hooks and pauses. It checks that the job contract holds exactly the open budgets, that the hook holds exactly the pending bonds, that the evaluator's key is the one its owner named, and that every client, provider, treasury and evaluator balance matches what the signed decisions and the standard's expiry rule give it.
