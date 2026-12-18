@@ -90,6 +90,8 @@ export interface DecisionReport {
   run?: Run;
   /** On a grade or ruling whose brief fences a JSON schema: the result checked against it, as recomputed here. */
   shape?: Shape;
+  /** On a grade or ruling an external check decided: what it was, what it said and which key signed it. */
+  oracle?: { kind: string; outcome: string; checker: string };
   panel?: PanelReport;
   block?: number;
   recordedAt?: string;
@@ -138,6 +140,8 @@ export interface Context {
   keysets?: (digest: string, servedAt: number) => Promise<Attestation | undefined>;
   /** Whether Phala's app contract on Base allows a compose hash (hex) to boot. Read from Base's public RPCs when absent. */
   releases?: (compose: string) => Promise<boolean>;
+  /** The keys whose Lean verdicts BrainChain stands behind; LEAN_CHECKERS when absent. */
+  leanCheckers?: readonly string[];
 }
 
 /** A session record a judge's receipt cites, and the host it was read from. */
@@ -230,6 +234,8 @@ interface Published {
   key?: "passed" | "failed";
   /** Whether every quote was on the page it cites, where the page could be read; a failed check refunds at full confidence. */
   quotes?: "passed" | "failed";
+  /** Grades and rulings an external check decided, with no judge asked: its signed verdict. */
+  oracle?: unknown;
   /** Records made before evidence was kept have none of these three. */
   versions?: unknown;
   payments?: unknown;
@@ -1020,7 +1026,7 @@ export async function verifyDecision(ctx: Context, id: bigint, receipt?: GivenRe
     c.check(
       "options",
       same(Object.keys(record.probabilities).sort(), [...options].sort()),
-      "probabilities cover exactly the options Jev was asked",
+      record.oracle !== undefined ? "probabilities cover exactly the options the rule decides between" : "probabilities cover exactly the options Jev was asked",
       "the probabilities do not match the options in the question",
     );
   }
@@ -1054,7 +1060,7 @@ export async function verifyDecision(ctx: Context, id: bigint, receipt?: GivenRe
     c.check(
       "top-option",
       chosen !== undefined && chosen >= top - 1e-9,
-      `${named(record.answer)} is Jev's most likely option, at ${chosen}`,
+      record.oracle !== undefined ? `${named(record.answer)} is the option the rule chose, at ${chosen}` : `${named(record.answer)} is Jev's most likely option, at ${chosen}`,
       `${named(record.answer)} is not Jev's most likely option`,
     );
   }
@@ -1106,6 +1112,7 @@ export async function verifyDecision(ctx: Context, id: bigint, receipt?: GivenRe
   checkKey(c, decision, record, state, task !== undefined);
   checkQuotes(c, decision, record, state, report.withheld === true);
   checkSources(c, decision, record, state);
+  if ((judged || decision.kind === Kind.Hire) && record.oracle !== undefined) report.oracle = await checkOracle(ctx, c, decision, record, state, report.withheld === true);
   if (decision.kind === Kind.Change) await checkChange(ctx, c, id, decision, record, state);
 
   let sent: Promise<Address> | undefined;
@@ -1215,7 +1222,7 @@ async function checkBrief(ctx: Context, c: Checks, task: bigint, decision: Decis
   c.check(
     "levels",
     same(question.criteria, ascending),
-    "the levels Jev scored against are the brief's, lowest first",
+    record.oracle !== undefined ? "the levels the rule scores against are the brief's, lowest first" : "the levels Jev scored against are the brief's, lowest first",
     "the levels in the question are not the brief's",
   );
   if (predatesPaidLevels(record)) return c.add("confidence-recomputed", "skip", PREDATES_PAID_LEVELS);
@@ -1551,7 +1558,8 @@ function checkSources(c: Checks, decision: Decision, record: Published, state: S
   );
 }
 
-const predatesPaidLevels = (record: Published): boolean => record.scoreConfidence === undefined && record.panel === undefined;
+// A grade decided by an external check gates on the paid levels from the start, with no score of Jev's to keep.
+const predatesPaidLevels = (record: Published): boolean => record.scoreConfidence === undefined && record.panel === undefined && record.oracle === undefined;
 const PREDATES_PAID_LEVELS =
   "grade confidence: this grade predates the rule that gates on the paid levels, so its confidence is Jev's score confidence, which the probabilities alone do not give";
 
@@ -1912,6 +1920,191 @@ interface Decided {
   sender: () => Promise<Address>;
 }
 
+/**
+ * The keys whose Lean verdicts BrainChain stands behind: the lean-check service's, which only that service holds. A
+ * verdict signed by any other key decides nothing, however well it binds the task.
+ */
+export const LEAN_CHECKERS: readonly string[] = ["0xf4Dce863d7E45F14b554d4C393F04a8b02793f6A"];
+
+/** The brain's LEAN_CHECKER, LEAN_RULE and OPEN_PROOF_RULE (decisions.ts), copied. */
+const LEAN_CHECKER = "lean-check";
+const LEAN_RULE =
+  "Decided by rule, with no judge asked: the work is paid when BrainChain's Lean check accepts the delivered file as a proof of the statement the brief pins, and refunded when the check rejects it. The oracle field holds the check's verdict, signed by the checker.";
+const OPEN_PROOF_RULE =
+  "Decided by rule, with no judge asked: an open Lean task hires the staked worker whose attempt is the first, in the order BrainChain received the attempts, that BrainChain's Lean check accepts. An attempt still waiting for its check holds later ones back until it is decided, until the check has failed to decide it for two hours, or until the task is near its deadline. The oracle field holds the winning attempt's verdict, signed by the checker, and the attempts are every attempt sent for the task, in that order.";
+
+/** An attempt on an open Lean task as a hire's record lists it (viewOf in the brain's open-proofs.ts). */
+interface AttemptView {
+  attempt: number;
+  solver: string;
+  sha256: string;
+  receivedAt: string;
+  state: string;
+  stage?: string;
+  verdict?: string;
+  passedOver?: string;
+}
+
+const ATTEMPT_STATES = new Set(["queued", "checking", "accepted", "rejected", "undecided", "closed"]);
+
+function isAttempt(value: unknown): value is AttemptView {
+  const a = value as Partial<AttemptView> | null | undefined;
+  return (
+    typeof a === "object" &&
+    a !== null &&
+    Number.isSafeInteger(a.attempt) &&
+    typeof a.solver === "string" &&
+    ADDRESS.test(a.solver) &&
+    typeof a.sha256 === "string" &&
+    /^[0-9a-f]{64}$/.test(a.sha256) &&
+    typeof a.receivedAt === "string" &&
+    !Number.isNaN(Date.parse(a.receivedAt)) &&
+    typeof a.state === "string" &&
+    ATTEMPT_STATES.has(a.state)
+  );
+}
+
+/**
+ * What a hire by an open Lean task's attempts must show: every attempt in the order received, and the hired one the
+ * earliest the check accepted that the board did not pass over, sent by the worker hired, for the file the verdict
+ * names. Returns the problems, and the winning attempt with any earlier one still waiting for its check, which the
+ * rule lets through only near the deadline or once its worker can no longer be hired: the record cannot show which.
+ */
+function attemptsProblems(attempts: unknown, oracle: Oracle, proofSha256: unknown, hired: string): { problems: string[]; won?: AttemptView; waiting: AttemptView[]; count: number } {
+  if (!Array.isArray(attempts) || attempts.length === 0) return { problems: ["the request lists no attempts, so the order the rule hires by cannot be read"], waiting: [], count: 0 };
+  if (!attempts.every(isAttempt)) return { problems: ["the request's attempts are not attempts as the brain lists them"], waiting: [], count: attempts.length };
+  const problems: string[] = [];
+  attempts.forEach((a, i) => {
+    if (a.attempt !== i + 1) problems.push(`attempt ${a.attempt} is listed in place ${i + 1}`);
+    if (i > 0 && Date.parse(a.receivedAt) < Date.parse(attempts[i - 1]!.receivedAt)) problems.push(`attempt ${a.attempt} was received before attempt ${attempts[i - 1]!.attempt}`);
+  });
+  const won = attempts.find((a) => a.state === "accepted" && a.passedOver === undefined);
+  if (!won) return { problems: [...problems, "no attempt in the request is accepted and not passed over, so none could be hired"], waiting: [], count: attempts.length };
+  if (won.verdict !== oracle.verdictSha256) problems.push(`the earliest accepted attempt not passed over is attempt ${won.attempt}, and the verdict the record holds is not its verdict`);
+  if (!eq(won.solver, hired)) problems.push(`the earliest accepted attempt not passed over, attempt ${won.attempt}, was sent by ${won.solver}, not by the worker hired, ${hired}`);
+  if (won.sha256 !== proofSha256) problems.push(`the verdict is about another file than attempt ${won.attempt}'s`);
+  const waiting = attempts.filter((a) => a.attempt < won.attempt && (a.state === "queued" || a.state === "checking"));
+  return { problems, won, waiting, count: attempts.length };
+}
+
+/** An external check's verdict as a record keeps it (lean-check.ts in the brain). */
+interface Oracle {
+  kind: "lean";
+  outcome: "accepted" | "rejected";
+  verdict: string;
+  verdictSha256: string;
+  signature: Hex;
+  checker: Address;
+}
+
+function isOracle(value: unknown): value is Oracle {
+  const o = value as Partial<Oracle> | null | undefined;
+  return (
+    typeof o === "object" &&
+    o !== null &&
+    o.kind === "lean" &&
+    (o.outcome === "accepted" || o.outcome === "rejected") &&
+    typeof o.verdict === "string" &&
+    typeof o.verdictSha256 === "string" &&
+    /^[0-9a-f]{64}$/.test(o.verdictSha256) &&
+    typeof o.signature === "string" &&
+    /^0x[0-9a-f]+$/i.test(o.signature) &&
+    typeof o.checker === "string" &&
+    ADDRESS.test(o.checker)
+  );
+}
+
+const sha256Hex = (text: string): string => createHash("sha256").update(text, "utf8").digest("hex");
+const LEAN_BLOCK = /```lean[^\S\n]+check[^\S\n]*\n([\s\S]*?)```/gi;
+const WHOLE_LEAN_FENCE = /^```(?:lean4?)?[^\S\n]*\n([\s\S]*?)\n?```$/i;
+
+/** The Lean file a result delivers, as the brain reads it (proofOf in lean-proof.ts): the result, or the one lean fence it is. */
+function leanFileOf(result: string): string {
+  const fenced = WHOLE_LEAN_FENCE.exec(result.trim())?.[1];
+  return fenced !== undefined && !fenced.includes("```") ? `${fenced}\n` : result;
+}
+
+/**
+ * A decision the Lean check made by rule: the verdict recovers to a checker BrainChain publishes, binds this task and
+ * the statement the brief's lean check block pins, and the request holds it too, so inputHash commits it. A grade or
+ * ruling follows the verdict on the delivered file at 100% with no judge asked. A hire on an open Lean task goes to the
+ * worker whose attempt is the earliest the check accepted, in the order received, for the file that verdict names.
+ */
+async function checkOracle(ctx: Context, c: Checks, decision: Decision, record: Published, state: State, withheld: boolean): Promise<DecisionReport["oracle"]> {
+  const hire = decision.kind === Kind.Hire;
+  const fail = (message: string): undefined => void c.add("oracle", "fail", `oracle: ${message}`);
+  const oracle = record.oracle;
+  if (!isOracle(oracle)) return fail("the record's oracle is not a Lean check's verdict as the brain records it: kind lean, an outcome of accepted or rejected, the verdict, its SHA-256, its signature and the checker");
+  const report = { kind: oracle.kind, outcome: oracle.outcome, checker: oracle.checker };
+  const problems: string[] = [];
+  if (sha256Hex(oracle.verdict) !== oracle.verdictSha256) problems.push("the verdict's SHA-256 is not the one the record names");
+  const kept = (state as { oracle?: Record<string, unknown> }).oracle;
+  if (!kept || kept.kind !== oracle.kind || kept.outcome !== oracle.outcome || kept.verdict !== oracle.verdict || kept.signature !== oracle.signature || kept.checker !== oracle.checker) {
+    problems.push("the request does not hold the same verdict, so inputHash does not commit it");
+  }
+  if (record.model !== LEAN_CHECKER || record.second !== undefined || record.panel !== undefined || record.jevPaid !== undefined) problems.push(`a decision by rule names ${LEAN_CHECKER} and asks no judge, and this record names ${String(record.model)}${record.second || record.panel ? " and judges" : ""}`);
+  const instructions = String(record.request.questions.decision.instructions ?? "");
+  if (hire ? instructions !== OPEN_PROOF_RULE : !instructions.endsWith(LEAN_RULE)) problems.push("the question does not state the rule as BrainChain words it");
+
+  let signer: string | undefined;
+  try {
+    signer = await recoverMessageAddress({ message: oracle.verdict, signature: oracle.signature });
+  } catch {
+    problems.push("the signature is not an EIP-191 signature of the verdict");
+  }
+  if (signer && !eq(signer, oracle.checker)) problems.push(`the verdict is signed by ${signer}, not the checker ${oracle.checker} the record names`);
+  const checkers = ctx.leanCheckers ?? LEAN_CHECKERS;
+  if (!checkers.some((key) => eq(key, oracle.checker))) problems.push(`${oracle.checker} is not a Lean checker BrainChain publishes`);
+
+  const verdict = parseJson(oracle.verdict) as Record<string, unknown> | undefined;
+  if (!verdict || verdict.version !== 1) problems.push("the verdict is not a version 1 verdict");
+  else {
+    if (String(verdict.task).toLowerCase() !== decision.subject.toLowerCase()) problems.push(`the verdict is about ${String(verdict.task)}, not this decision's subject`);
+    if (verdict.outcome !== oracle.outcome) problems.push(`the verdict says ${String(verdict.outcome)}, the record ${oracle.outcome}`);
+    if (typeof verdict.checker !== "string" || !eq(verdict.checker, oracle.checker)) problems.push("the verdict names another checker");
+    const blocks = [...(state.task?.brief ?? "").matchAll(LEAN_BLOCK)];
+    const pinned = blocks.length === 1 ? (parseJson(blocks[0]![1]!) as Record<string, unknown> | undefined) : undefined;
+    if (!pinned) problems.push("the brief does not pin one statement in a lean check block");
+    else for (const field of ["decl", "commit", "kind"]) if (pinned[field] !== verdict[field]) problems.push(`the verdict's ${field} is ${JSON.stringify(verdict[field])}, and the brief pins ${JSON.stringify(pinned[field])}`);
+    if (!hire && typeof state.result === "string" && !withheld && sha256Hex(leanFileOf(state.result)) !== verdict.proofSha256) problems.push("the verdict is about another file than the one delivered");
+  }
+
+  const at = `${record.answer} at ${percent(Math.round(record.confidence * 10_000))}`;
+  let hired: ReturnType<typeof attemptsProblems> | undefined;
+  let want: string;
+  if (hire) {
+    want = record.answer;
+    if (oracle.outcome !== "accepted") problems.push(`a hire goes to an attempt the check accepted, and this verdict says ${oracle.outcome}`);
+    if (!ADDRESS.test(record.answer) || record.confidence !== 1) problems.push(`a hire by rule names the worker at 100%, not ${at}`);
+    hired = attemptsProblems((state as { attempts?: unknown }).attempts, oracle, verdict?.proofSha256, record.answer);
+    problems.push(...hired.problems);
+  } else {
+    const pays = oracle.outcome === "accepted";
+    want = decision.kind === Kind.Ruling ? (pays ? "pay" : "refund") : pays ? "accept" : "reject";
+    if (record.answer !== want || record.confidence !== 1) problems.push(`the check ${oracle.outcome} the file, so the answer must be ${want} at 100%, not ${at}`);
+  }
+  if (problems.length > 0) {
+    fail(problems.join("; "));
+    return report;
+  }
+  const decl = String(verdict!.decl);
+  const commit = String(verdict!.commit).slice(0, 8);
+  const sha = short(`0x${String(verdict!.proofSha256)}`);
+  if (hired?.won) {
+    const { won, waiting, count } = hired;
+    const passed = waiting.length === 0 ? "" : `. ${list(waiting.map((a) => `attempt ${a.attempt}`))} still waited for ${waiting.length === 1 ? "its" : "their"} check, which the rule lets through only near the deadline or once its worker can no longer be hired, and the record does not show which`;
+    c.add(
+      "oracle",
+      "ok",
+      `oracle: BrainChain's Lean check (${oracle.checker}) accepted attempt ${won.attempt} of ${count}, file SHA-256 ${sha}, for ${decl} at formal-conjectures ${commit}, the statement the brief pins; no earlier attempt was accepted without being passed over, so the rule hires its worker ${named(won.solver)} at 100%, with no judge asked${passed}`,
+    );
+    return report;
+  }
+  const file = withheld ? "the delivered file (served without the work, so its SHA-256 is the verdict's word)" : `the delivered file, SHA-256 ${sha}`;
+  c.add("oracle", "ok", `oracle: BrainChain's Lean check (${oracle.checker}) ${oracle.outcome} ${file} for ${decl} at formal-conjectures ${commit}, the statement the brief pins; the answer is ${want} at 100%, decided by rule with no judge asked`);
+  return report;
+}
+
 const BYTES32 = /^0x[0-9a-f]{64}$/i;
 const eq = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
 const hostOf = (uri: string): string | undefined => (/^https?:\/\//i.test(uri) && URL.canParse(uri) ? new URL(uri).origin : undefined);
@@ -1925,20 +2118,23 @@ const hostOf = (uri: string): string | undefined => (/^https?:\/\//i.test(uri) &
  * key and whether its quotes were on their pages. None of it is withheld with
  * the work.
  */
-function evidenceOf(record: Published, inputHash: Hex, version: 1 | 2): Hex | undefined {
+function evidenceOf(record: Published, inputHash: Hex, version: 1 | 2 | 3): Hex | undefined {
+  if (version === 3 && !isOracle(record.oracle)) return undefined;
   try {
     const panel = record.panel as { judges?: Judge[]; rule?: unknown; degraded?: unknown; weights?: unknown } | undefined;
     const judges = [record.second, ...(panel?.judges ?? [])]
       .filter((judge) => judge !== undefined)
       .map(({ model, probabilities, requestHash, receipt }) => ({ model, probabilities, requestHash, receipt }));
+    const v2 = version >= 2;
+    const oracle = version === 3 ? (record.oracle as Oracle) : undefined;
     const evidence = {
-      ...(version === 2 ? { version } : {}),
+      ...(v2 ? { version } : {}),
       input: inputHash.toLowerCase(),
       judges: [{ model: record.model, probabilities: record.probabilities }, ...judges],
       payments: record.payments ?? [],
       versions: record.versions,
       // Weights beside the rule only under weighted, so a record under any other rule hashes as it did before weights.
-      ...(version === 2 && panel
+      ...(v2 && panel
         ? {
             panel: {
               rule: panel.rule,
@@ -1947,11 +2143,12 @@ function evidenceOf(record: Published, inputHash: Hex, version: 1 | 2): Hex | un
             },
           }
         : {}),
-      ...(version === 2 && record.passFrom !== undefined ? { passFrom: record.passFrom } : {}),
-      ...(version === 2 && record.checks !== undefined ? { checks: record.checks } : {}),
-      ...(version === 2 && record.shape !== undefined ? { shape: record.shape } : {}),
-      ...(version === 2 && record.key !== undefined ? { key: record.key } : {}),
-      ...(version === 2 && record.quotes !== undefined ? { quotes: record.quotes } : {}),
+      ...(v2 && record.passFrom !== undefined ? { passFrom: record.passFrom } : {}),
+      ...(v2 && record.checks !== undefined ? { checks: record.checks } : {}),
+      ...(v2 && record.shape !== undefined ? { shape: record.shape } : {}),
+      ...(v2 && record.key !== undefined ? { key: record.key } : {}),
+      ...(v2 && record.quotes !== undefined ? { quotes: record.quotes } : {}),
+      ...(oracle ? { oracle: { kind: oracle.kind, outcome: oracle.outcome, verdict: oracle.verdictSha256 } } : {}),
     };
     return keccak256(toBytes(canonicalStringify(evidence)));
   } catch (error) {
@@ -1965,8 +2162,11 @@ const EVIDENCE_V1 = ["inputHash", "every judge's answer and receipt", "the payme
 const EVIDENCE_V2 = [...EVIDENCE_V1, "the panel's rule", "the pass level", "the checks", "the shape"];
 
 /** What the hash covers: the sealed key and the quote check are named only on a record that holds them. */
-function covers(record: Published, version: 1 | 2): string {
-  const parts = version === 1 ? EVIDENCE_V1 : [...EVIDENCE_V2, ...(record.key !== undefined ? ["the answer key"] : []), ...(record.quotes !== undefined ? ["the quote check"] : [])];
+function covers(record: Published, version: 1 | 2 | 3): string {
+  const parts =
+    version === 1
+      ? EVIDENCE_V1
+      : [...EVIDENCE_V2, ...(record.key !== undefined ? ["the answer key"] : []), ...(record.quotes !== undefined ? ["the quote check"] : []), ...(version === 3 ? ["the Lean check's verdict"] : [])];
   return `the hash over ${list(parts)}`;
 }
 
@@ -1985,15 +2185,19 @@ function checkEvidence(c: Checks, record: Published, inputHash: Hex, uri: string
   if (anchor === null) return fail("the Recorded event's payloadURI ends in a fragment other than #evidence= and a hash");
   if (anchor === undefined && record.evidence === undefined) return undefined;
   const kept = typeof record.evidence === "string" ? record.evidence.toLowerCase() : undefined;
-  // Version 2 also hashes the panel's rule, the pass level and the checks. The chain's hash says which version a record was decided under: a copy cannot match the other.
-  const byVersion = ([2, 1] as const).map((version) => ({ version, hash: evidenceOf(record, inputHash, version) }));
+  // Version 2 also hashes the panel's rule, the pass level and the checks, and version 3 an external check's verdict. The chain's hash says which version a record was decided under: a copy cannot match another.
+  // A record an external check decided was only ever hashed under version 3, which covers the verdict.
+  const versions = record.oracle === undefined ? ([2, 1] as const) : ([3] as const);
+  const byVersion = versions.map((version) => ({ version, hash: evidenceOf(record, inputHash, version) }));
+  if (record.oracle !== undefined && !byVersion[0]!.hash) return fail("the record's oracle is not an external check's verdict as the brain records it, so its evidence hash cannot be rebuilt");
   if (byVersion.some(({ hash }) => !hash)) return fail("the record's judges, payments or versions are not as the brain records them, so its evidence hash cannot be rebuilt");
   const target = anchor ?? kept;
   const matched = byVersion.find(({ hash }) => hash === target);
   if (!matched) {
-    const [v2, v1] = byVersion.map(({ hash }) => short(hash!));
+    const rebuilt = byVersion.map(({ version, hash }) => `${short(hash!)} under ${version === byVersion[0]!.version ? "evidence version " : "version "}${version}`);
     const against = anchor ? `${short(anchor)}, the hash its Recorded event's payloadURI carries` : `the record's ${short(String(record.evidence))}`;
-    return fail(`the hash rebuilds to ${v2} under evidence version 2 and to ${v1} under version 1, and neither is ${against}`);
+    if (byVersion.length === 1) return fail(`the hash rebuilds to ${rebuilt[0]}, the only version a record decided by an external check is hashed under, and that is not ${against}`);
+    return fail(`the hash rebuilds to ${rebuilt[0]} and to ${rebuilt[1]}, and neither is ${against}`);
   }
   const { version, hash: recomputed } = matched;
   const over = `${covers(record, version)} is ${short(recomputed!)}${version === 1 ? " (evidence version 1, from before the panel's rule, the pass level and the checks were hashed)" : ""}`;
