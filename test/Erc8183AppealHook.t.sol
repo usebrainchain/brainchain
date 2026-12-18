@@ -108,6 +108,52 @@ contract Erc8183AppealHookTest is Erc8183Setup {
         acp.fund(id, address(usdc), BUDGET, pinned());
     }
 
+    function test_fundingRefusesABudgetOverTheCap() public {
+        uint256 id = createJob(address(evaluator), address(hook));
+        vm.prank(provider);
+        acp.setBudget(id, address(usdc), BUDGET + 1, "");
+        vm.prank(client);
+        vm.expectRevert(Erc8183AppealHook.OverCap.selector);
+        acp.fund(id, address(usdc), BUDGET + 1, pinned());
+
+        // The provider brings the budget down to the cap, and funding goes through.
+        vm.prank(provider);
+        acp.setBudget(id, address(usdc), BUDGET, "");
+        vm.prank(client);
+        acp.fund(id, address(usdc), BUDGET, pinned());
+        assertEq(uint8(stage(id)), uint8(Erc8183AppealHook.Stage.Funded));
+        assertEq(usdc.balanceOf(address(acp)), BUDGET);
+    }
+
+    function test_aTokenWithNoCapTakesNoPaidJob() public {
+        vm.prank(safe);
+        hook.setCap(address(usdc), 0);
+        uint256 id = createJob(address(evaluator), address(hook));
+        vm.prank(provider);
+        acp.setBudget(id, address(usdc), 1, "");
+        vm.prank(client);
+        vm.expectRevert(Erc8183AppealHook.OverCap.selector);
+        acp.fund(id, address(usdc), 1, pinned());
+    }
+
+    function test_aLowerCapLeavesFundedJobsAsTheyAre() public {
+        uint256 id = submittedJob();
+        vm.prank(safe);
+        hook.setCap(address(usdc), BUDGET / 2);
+
+        uint256 next = createJob(address(evaluator), address(hook));
+        vm.prank(provider);
+        acp.setBudget(next, address(usdc), BUDGET, "");
+        vm.prank(client);
+        vm.expectRevert(Erc8183AppealHook.OverCap.selector);
+        acp.fund(next, address(usdc), BUDGET, pinned());
+
+        decide(id, true, 9_000);
+        vm.warp(block.timestamp + WINDOW + 1);
+        evaluator.finalize(address(acp), id);
+        assertEq(uint8(status(id)), uint8(IERC8183.JobStatus.Completed));
+    }
+
     function test_fundingRefusesAnExpiryTooCloseForAnAppeal() public {
         vm.prank(client);
         uint256 id = acp.createJob(
@@ -345,8 +391,10 @@ contract Erc8183AppealHookTest is Erc8183Setup {
 
     function test_anAppealRefusesATokenThatSkims() public {
         SkimmingToken skimming = new SkimmingToken();
-        vm.prank(safe);
+        vm.startPrank(safe);
         hook.setBond(address(skimming), BOND);
+        hook.setCap(address(skimming), BUDGET);
+        vm.stopPrank();
         vm.prank(admin);
         acp.setPaymentTokenAllowed(address(skimming), true);
         skimming.mint(client, BUDGET);
@@ -524,12 +572,16 @@ contract Erc8183AppealHookTest is Erc8183Setup {
         vm.expectRevert(Erc8183AppealHook.NotOwner.selector);
         hook.setBond(address(usdc), 1);
         vm.expectRevert(Erc8183AppealHook.NotOwner.selector);
+        hook.setCap(address(usdc), 1);
+        vm.expectRevert(Erc8183AppealHook.NotOwner.selector);
         hook.setTerms(1 hours, 1 hours);
         vm.stopPrank();
 
         vm.startPrank(safe);
         vm.expectRevert(Erc8183AppealHook.ZeroAddress.selector);
         hook.setBond(address(0), 1);
+        vm.expectRevert(Erc8183AppealHook.ZeroAddress.selector);
+        hook.setCap(address(0), 1);
         vm.expectRevert(Erc8183AppealHook.BadTerms.selector);
         hook.setTerms(0, 1 hours);
         vm.expectRevert(Erc8183AppealHook.BadTerms.selector);
@@ -540,10 +592,14 @@ contract Erc8183AppealHookTest is Erc8183Setup {
         hook.setTerms(1 hours, 30 days + 1);
         hook.setTerms(30 days, 30 days);
         hook.setBond(address(usdc), 7);
+        vm.expectEmit(address(hook));
+        emit Erc8183AppealHook.CapSet(address(usdc), 25e6);
+        hook.setCap(address(usdc), 25e6);
         vm.stopPrank();
         assertEq(hook.window(), 30 days);
         assertEq(hook.rulingPeriod(), 30 days);
         assertEq(hook.bondOf(address(usdc)), 7);
+        assertEq(hook.capOf(address(usdc)), 25e6);
     }
 
     function test_hookConstructorAndOwnership() public {
@@ -597,8 +653,10 @@ contract Erc8183AppealHookGateTest is Erc8183Setup {
     function setUp() public override {
         super.setUp();
         gate = new Erc8183AppealHook(acp, judge, safe, WINDOW, RULING);
-        vm.prank(safe);
+        vm.startPrank(safe);
         gate.setBond(address(usdc), BOND);
+        gate.setCap(address(usdc), BUDGET);
+        vm.stopPrank();
         vm.prank(admin);
         acp.setHookWhitelist(address(gate), true);
         vm.prank(client);

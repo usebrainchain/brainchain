@@ -79,6 +79,7 @@ abstract contract Erc8183Setup is Test {
 
         vm.startPrank(safe);
         hook.setBond(address(usdc), BOND);
+        hook.setCap(address(usdc), BUDGET);
         evaluator.proposeHook(address(hook));
         vm.stopPrank();
         vm.warp(block.timestamp + BRAIN_DELAY);

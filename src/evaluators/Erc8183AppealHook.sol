@@ -23,6 +23,10 @@ import {IERC8183, IERC8183Hook} from "../interfaces/IERC8183.sol";
 /// `abi.encode(uint256 bond, uint32 window, uint32 rulingPeriod)`, so the
 /// owner cannot change them between creation and funding.
 ///
+/// Each token served has a cap on a job's budget. Funding above it is refused,
+/// so no decision the evaluator applies through this hook moves more than the
+/// cap of a client's money.
+///
 /// A bond that an appeal ruling confirms goes to the side that won, so the
 /// judge gains nothing by upholding its own decision. Every other bond goes
 /// back to the appellant: when the ruling reverses the decision, when the
@@ -80,12 +84,14 @@ contract Erc8183AppealHook is IERC8183Hook {
     error WrongOutcome();
     error NotReleasable();
     error TransferMismatch();
+    error OverCap();
 
     event TermsFixed(uint256 indexed jobId, address indexed token, uint256 bond, uint32 window, uint32 rulingPeriod);
     event WindowOpened(uint256 indexed jobId, bool completes, uint256 closesAt);
     event Appealed(uint256 indexed jobId, address indexed appellant, uint256 bond);
     event BondSettled(uint256 indexed jobId, address indexed to, uint256 bond);
     event BondSet(address indexed token, uint256 bond);
+    event CapSet(address indexed token, uint256 cap);
     event TermsSet(uint32 window, uint32 rulingPeriod);
     event OwnershipTransferStarted(address indexed owner, address indexed pendingOwner);
     event OwnerSet(address indexed owner);
@@ -102,6 +108,8 @@ contract Erc8183AppealHook is IERC8183Hook {
     uint32 public rulingPeriod;
     /// The appeal bond for jobs paid in `token`. Zero: this hook does not serve the token.
     mapping(address token => uint256) public bondOf;
+    /// The largest budget a job paid in `token` may be funded with. Zero: no paid job.
+    mapping(address token => uint256) public capOf;
     mapping(uint256 jobId => Hold) private _holds;
 
     constructor(IERC8183 jobContract_, address evaluator_, address owner_, uint32 window_, uint32 rulingPeriod_) {
@@ -212,6 +220,15 @@ contract Erc8183AppealHook is IERC8183Hook {
         emit BondSet(token, bond);
     }
 
+    /// @notice Sets the largest budget for jobs funded from now on in `token`.
+    /// Jobs already funded keep their budgets.
+    function setCap(address token, uint256 cap) external {
+        if (msg.sender != owner) revert NotOwner();
+        if (token == address(0)) revert ZeroAddress();
+        capOf[token] = cap;
+        emit CapSet(token, cap);
+    }
+
     /// @notice Sets the window and ruling period for jobs funded from now on.
     function setTerms(uint32 window_, uint32 rulingPeriod_) external {
         if (msg.sender != owner) revert NotOwner();
@@ -233,13 +250,15 @@ contract Erc8183AppealHook is IERC8183Hook {
     }
 
     /// @dev Funding fixes the terms, and is refused for a job this hook cannot
-    /// carry: another evaluator, a token without a bond, terms other than the
-    /// client pinned, or an expiry too close for a window and a ruling.
+    /// carry: another evaluator, a token without a bond, a budget over the
+    /// token's cap, terms other than the client pinned, or an expiry too close
+    /// for a window and a ruling.
     function _fix(uint256 jobId, bytes memory pinned) private {
         IERC8183.Job memory job = jobContract.getJob(jobId);
         if (job.evaluator != evaluator) revert WrongEvaluator();
         uint256 bond = bondOf[job.paymentToken];
         if (bond == 0) revert TokenNotServed();
+        if (job.budget > capOf[job.paymentToken]) revert OverCap();
         (uint32 window_, uint32 rulingPeriod_) = (window, rulingPeriod);
         if (pinned.length != 96) revert TermsNotPinned();
         if (keccak256(pinned) != keccak256(abi.encode(bond, window_, rulingPeriod_))) revert TermsChanged();

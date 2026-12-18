@@ -15,6 +15,8 @@ import {MockERC20} from "./MockERC20.sol";
 /// it signs and the standard's rules alone where each job's money should end up.
 contract Erc8183Handler is Test {
     uint256 internal constant BOND = 50e6;
+    /// The hook's cap on a budget; the handler also asks for budgets above it.
+    uint256 internal constant CAP = 500_000e6;
     uint32 internal constant WINDOW = 1 days;
     uint32 internal constant RULING = 2 days;
     uint16 internal constant BAR = 6_000;
@@ -100,13 +102,20 @@ contract Erc8183Handler is Test {
 
     function open(uint256 budget, uint256 duration) external {
         if (paused) return;
-        budget = bound(budget, 1, 1_000_000e6);
+        budget = bound(budget, 1, 2 * CAP);
         duration = bound(duration, WINDOW + RULING, 20 days);
         vm.prank(client);
         uint256 id =
             acp.createJob(provider, address(evaluator), uint48(block.timestamp + duration), "brief", address(hook), 0);
         vm.prank(provider);
         acp.setBudget(id, address(usdc), budget, "");
+        if (budget > CAP) {
+            vm.prank(client);
+            try acp.fund(id, address(usdc), budget, abi.encode(BOND, WINDOW, RULING)) {
+                breaches++;
+            } catch {}
+            return;
+        }
         vm.prank(client);
         acp.fund(id, address(usdc), budget, abi.encode(BOND, WINDOW, RULING));
         vm.prank(provider);
@@ -393,6 +402,7 @@ contract Erc8183InvariantsTest is StdInvariant, Test {
         hook = new Erc8183AppealHook(acp, address(evaluator), safe, 1 days, 2 days);
         vm.startPrank(safe);
         hook.setBond(address(usdc), 50e6);
+        hook.setCap(address(usdc), 500_000e6);
         evaluator.proposeHook(address(hook));
         vm.stopPrank();
         vm.warp(block.timestamp + 2 days);
