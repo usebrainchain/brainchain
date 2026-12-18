@@ -1930,8 +1930,14 @@ export const LEAN_CHECKERS: readonly string[] = ["0xf4Dce863d7E45F14b554d4C393F0
 const LEAN_CHECKER = "lean-check";
 const LEAN_RULE =
   "Decided by rule, with no judge asked: the work is paid when BrainChain's Lean check accepts the delivered file as a proof of the statement the brief pins, and refunded when the check rejects it. The oracle field holds the check's verdict, signed by the checker.";
-const OPEN_PROOF_RULE =
-  "Decided by rule, with no judge asked: an open Lean task hires the staked worker whose attempt is the first, in the order BrainChain received the attempts, that BrainChain's Lean check accepts. An attempt still waiting for its check holds later ones back until it is decided, until the check has failed to decide it for two hours, or until the task is near its deadline. The oracle field holds the winning attempt's verdict, signed by the checker, and the attempts are every attempt sent for the task, in that order.";
+/**
+ * The open Lean task rule as each release words it: an attempt the check has not decided holds later ones back for two
+ * hours until release 19, and for three hours from it.
+ */
+const OPEN_PROOF_RULES: readonly string[] = ["two hours", "three hours"].map(
+  (wait) =>
+    `Decided by rule, with no judge asked: an open Lean task hires the staked worker whose attempt is the first, in the order BrainChain received the attempts, that BrainChain's Lean check accepts. An attempt still waiting for its check holds later ones back until it is decided, until the check has failed to decide it for ${wait}, or until the task is near its deadline. The oracle field holds the winning attempt's verdict, signed by the checker, and the attempts are every attempt sent for the task, in that order.`,
+);
 
 /** An attempt on an open Lean task as a hire's record lists it (viewOf in the brain's open-proofs.ts). */
 interface AttemptView {
@@ -2044,7 +2050,7 @@ async function checkOracle(ctx: Context, c: Checks, decision: Decision, record: 
   }
   if (record.model !== LEAN_CHECKER || record.second !== undefined || record.panel !== undefined || record.jevPaid !== undefined) problems.push(`a decision by rule names ${LEAN_CHECKER} and asks no judge, and this record names ${String(record.model)}${record.second || record.panel ? " and judges" : ""}`);
   const instructions = String(record.request.questions.decision.instructions ?? "");
-  if (hire ? instructions !== OPEN_PROOF_RULE : !instructions.endsWith(LEAN_RULE)) problems.push("the question does not state the rule as BrainChain words it");
+  if (hire ? !OPEN_PROOF_RULES.includes(instructions) : !instructions.endsWith(LEAN_RULE)) problems.push("the question does not state the rule as BrainChain words it");
 
   let signer: string | undefined;
   try {

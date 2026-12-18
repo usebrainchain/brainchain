@@ -5159,6 +5159,56 @@ describe("records the Lean check decided", () => {
     assert.ok(failed(unhashed).includes("evidence"));
     assert.match(check(unhashed, "evidence").message, /the only version a record decided by an external check is hashed under/);
   });
+  describe("a Lean answer: a paid grade of a Lean file, outside any task", () => {
+    // Made by the brain's decideLeanAnswer and withEvidence (release 19): a file sent to POST /x402/grades under the brief
+    // GET /lean/brief builds, paid on Base, decided by the check's verdict under the grade's own x402-grade subject.
+    // An earlier test's receipt for decision 1 would be read as this grade's.
+    beforeEach(() => pages.delete(`/receipts/${set.log.toLowerCase()}/1.json`));
+    const answer = (name, options = {}) => {
+      const { record, chain } = fixture(name);
+      return verifyDecision({ ...onChain({ publish: record, kind: 2, subject: chain.subject, answer: chain.answer, bps: chain.confidenceBps, recordedAt: 1_795_000_000n, ...options }), leanCheckers: [CHECKER.address] }, 1n);
+    };
+
+    it("are the records the brain committed, under the grade's subject", () => {
+      for (const name of ["answer-accepted", "answer-rejected"]) {
+        const { grade, record, chain } = fixture(name);
+        assert.equal(keccak256(toBytes(canonicalStringify(record.request))), chain.inputHash, name);
+        assert.equal(record.evidence, evidenceV3(record).evidence, name);
+        assert.equal(chain.subject, paidSubject(BigInt(grade)), name);
+        assert.equal(JSON.parse(record.oracle.verdict).task, chain.subject, name);
+      }
+    });
+
+    it("holds an accepted file as a paid grade the check decided, at 100% with no judge", async () => {
+      const report = await answer("answer-accepted");
+      assert.deepEqual(failed(report), []);
+      assert.equal(report.outside, true);
+      assert.equal(outcomeOf([report]), "match");
+      assert.deepEqual(report.oracle, { kind: "lean", outcome: "accepted", checker: CHECKER.address });
+      assert.match(check(report, "subject").message, /x402-grade/);
+      assert.match(check(report, "oracle").message, /^oracle: BrainChain's Lean check \(0x\w+\) accepted the delivered file, SHA-256 0x\w{4}…\w{4} for RefactorableNumber\.zelinsky_refactorable_progression_conjecture at formal-conjectures 9097e2f9, the statement the brief pins; the answer is accept at 100%/);
+      assert.match(check(report, "evidence").message, /the Lean check's verdict is /);
+    });
+
+    it("holds a rejected file served without the work, taking the verdict's word for the file", async () => {
+      const { record } = fixture("answer-rejected");
+      const report = await answer("answer-rejected", { serve: redacted(record), withheld: true });
+      assert.deepEqual(failed(report), []);
+      assert.equal(outcomeOf([report]), "withheld");
+      assert.equal(report.withheld, true);
+      assert.match(check(report, "oracle").message, /rejected the delivered file \(served without the work, so its SHA-256 is the verdict's word\).*the answer is reject at 100%/);
+    });
+
+    it("fails the verdict when the chain records the decision under another subject: a Lean task's, or another grade's", async () => {
+      for (const subject of [taskSubject(7n), paidSubject(BigInt(`0x${"a3".repeat(32)}`))]) {
+        const report = await answer("answer-accepted", { subject });
+        assert.ok(failed(report).includes("subject"));
+        assert.ok(failed(report).includes("oracle"));
+        assert.match(check(report, "oracle").message, /the verdict is about 0x[0-9a-f]{64}, not this decision's subject$/);
+      }
+    });
+  });
+
   describe("a hire by the attempts on an open Lean task", () => {
     // Made by the brain's decideHireByProof and withEvidence (release 17): three attempts, the
     // first rejected at lint, the second the one the check accepted, the third accepted later and not hired.
@@ -5217,12 +5267,27 @@ describe("records the Lean check decided", () => {
       assert.match(check(none, "oracle").message, /the request lists no attempts, so the order the rule hires by cannot be read/);
     });
 
+    /** The hire with its rule worded otherwise, resealed. */
+    const ruled = (f, instructions) => {
+      const r = reseal(f, { state: {} });
+      r.record = evidenceV3({ ...r.record, request: { ...r.record.request, questions: { decision: { ...r.record.request.questions.decision, instructions } } } });
+      r.chain = { ...r.chain, inputHash: keccak256(toBytes(canonicalStringify(r.record.request))) };
+      return r;
+    };
+
+    it("holds a hire under release 19's rule, where an undecided attempt holds later ones back for three hours", async () => {
+      const f = fixture("hire");
+      const rule = f.record.request.questions.decision.instructions;
+      assert.match(rule, /for two hours/);
+      const report = await run(ruled(f, rule.replace("for two hours", "for three hours")), { hired: f.chain.answer });
+      assert.deepEqual(failed(report), []);
+      assert.match(check(report, "oracle").message, /accepted attempt 2 of 3/);
+      assert.match(check(await run(ruled(f, rule.replace("for two hours", "for four hours")), { hired: f.chain.answer }), "oracle").message, /the question does not state the rule as BrainChain words it/);
+    });
+
     it("fails a hire stated under another rule, or by a checker BrainChain does not publish", async () => {
       const f = fixture("hire");
-      const reworded = reseal(f, { state: {} });
-      reworded.record = evidenceV3({ ...reworded.record, request: { ...reworded.record.request, questions: { decision: { ...reworded.record.request.questions.decision, instructions: "Jev picks." } } } });
-      reworded.chain = { ...reworded.chain, inputHash: keccak256(toBytes(canonicalStringify(reworded.record.request))) };
-      assert.match(check(await run(reworded, { hired: f.chain.answer }), "oracle").message, /the question does not state the rule as BrainChain words it/);
+      assert.match(check(await run(ruled(f, "Jev picks."), { hired: f.chain.answer }), "oracle").message, /the question does not state the rule as BrainChain words it/);
       const stranger = await run(f, { hired: f.chain.answer, checkers: [] });
       assert.deepEqual(failed(stranger), ["oracle"]);
     });

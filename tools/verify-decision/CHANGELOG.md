@@ -2,6 +2,16 @@
 
 Changes to `brainchain-verify`, the npm package built from this directory. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are npm publish dates, in UTC.
 
+## [0.19.1] - 2026-12-18
+
+### Added
+
+- Lean answers: a Lean file paid for as a grade at `POST /x402/grades` (release 19) is held like any paid grade, and its `oracle` line checks the verdict against the grade's `x402-grade` subject. A rejected answer served without the file takes the verdict's word for its SHA-256.
+
+### Fixed
+
+- Hires on an open Lean task under release 19's rule, where an attempt the check has not decided holds later ones back for three hours (two before). 0.19.0 knows only the two-hour wording and fails those records.
+
 ## [0.19.0] - 2026-12-18
 
 ### Added
