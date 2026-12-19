@@ -976,6 +976,53 @@ describe("a panel of judges", () => {
     assert.deepEqual(failed(await verify(recorded(sure))), []);
   });
 
+  it("checks a change the panel decided as it checks a ruling, each member's probability on adopting", async () => {
+    // decideChange with CHANGE_PANEL: Jev's fields as on a change Jev decides alone, the judges' as on a ruling.
+    const data = encodeFunctionData({ abi: taskBoardAbi, functionName: "setWorkerAllowed", args: [STRANGER, false] });
+    const subject = keccak256(encodeAbiParameters([{ type: "uint256" }, { type: "address" }, { type: "address" }, { type: "bytes" }], [BigInt(network.chainId), set.executor, set.board, data]));
+    const changed = (answer, confidence, fields) => ({
+      answer,
+      confidence,
+      kind: "change",
+      model: "jev-1.14.0",
+      probabilities: { adopt: 0.95, keep: 0.05 },
+      choiceConfidence: 0.9,
+      jevPaid: 0.95,
+      question: "Adopt?",
+      request: { state: JSON.stringify({ call: { target: set.board, function: "setWorkerAllowed", args: [STRANGER, false] } }), questions: { decision: { type: "choice", criteria: { adopt: "a", keep: "k" }, instructions: "i" } } },
+      subject,
+      second: judge(SECOND, { adopt: 0.92, keep: 0.08 }, 0.92, 2),
+      usage: { jev: { ms: 250 }, second: { ms: 700 } },
+      ...fields,
+    });
+    const onChain = (publish) => ({ kind: 4, subject, publish: throughGateway(publish), answer: publish.answer === "adopt" ? YES : NO, bps: Math.round(publish.confidence * 10_000) });
+    const RULED = { "lower-of": 0.92, majority: 0.95, median: 0.95 };
+    const thirdSure = judge(THIRD, { adopt: 0.97, keep: 0.03 }, 0.97, 3);
+
+    const report = await verify(onChain(changed("adopt", 0.92, { panel: { rule: "lower-of", rules: RULED, judges: [thirdSure] } })));
+    assert.deepEqual(failed(report), []);
+    assert.equal(status(report, "top-option"), undefined);
+    assert.equal(check(report, "second-grader").message, `the second grader (${SECOND}) puts 0.92 on adopting, with receipt rcpt-2`);
+    assert.equal(check(report, "judge").message, `the judge ${THIRD} puts 0.97 on adopting, with receipt rcpt-3`);
+    assert.equal(check(report, "confidence-recomputed").message, "confidence recomputed: Jev puts 0.95 on adopt; under lower-of the panel puts 0.9200 on adopting, so adopt at 0.9200");
+    assert.equal(status(report, "judge-receipt"), "ok");
+    assert.deepEqual(report.panel, { rule: "lower-of", judges: [{ model: "jev-1.14.0", paid: 0.95 }, { model: SECOND, paid: 0.92 }, { model: THIRD, paid: 0.97 }], degraded: false });
+    // Jev's own 0.95 is not what the panel decided.
+    assert.ok(failed(await verify(onChain(changed("adopt", 0.95, { panel: { rule: "lower-of", rules: RULED, judges: [thirdSure] } })))).includes("confidence-recomputed"));
+
+    // Jev and the second grader alone under lower-of record no panel, as on a ruling: the lower of the two decides.
+    const two = await verify(onChain(changed("adopt", 0.92)));
+    assert.deepEqual(failed(two), []);
+    assert.equal(check(two, "confidence-recomputed").message, "confidence recomputed: Jev puts 0.95 on adopt; the second grader holds 0.9200, so the lower, 0.9200, counts, so adopt at 0.9200");
+    assert.ok(failed(await verify(onChain(changed("adopt", 0.95)))).includes("confidence-recomputed"));
+
+    const short = changed("keep", 0.15, { second: undefined, usage: { jev: { ms: 250 } }, panel: { rule: "lower-of", rules: { "lower-of": 0.85, majority: 0.85, median: 0.9 }, judges: [judge(THIRD, { adopt: 0.85, keep: 0.15 }, 0.85, 3)], degraded: { missing: [SECOND], bar: 0.9 } } });
+    const degraded = await verify(onChain(short));
+    assert.deepEqual(failed(degraded), []);
+    assert.match(check(degraded, "panel").message, new RegExp(`without ${SECOND}, so it adopts only from 90%`));
+    assert.match(check(degraded, "confidence-recomputed").message, /under lower-of the panel puts 0\.8500 on adopting; a panel short of a member adopts only from 90%, so keep at 0\.1500$/);
+  });
+
   it("accepts a panel that decided without Jev, with none of Jev's probabilities", async () => {
     const degraded = { missing: ["jev-latest"], bar: 0.9 };
     const judges = { second: judge(SECOND, { pay: 0.95, refund: 0.05 }, 0.95, 2), panel: { rule: "lower-of", rules: { "lower-of": 0.95, majority: 0.95, median: 0.95 }, judges: [judge(THIRD, { pay: 0.95, refund: 0.05 }, 0.95, 3)], degraded } };

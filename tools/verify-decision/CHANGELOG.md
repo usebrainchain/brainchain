@@ -2,6 +2,12 @@
 
 Changes to `brainchain-verify`, the npm package built from this directory. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are npm publish dates, in UTC.
 
+## [Unreleased]
+
+### Added
+
+- Rule changes decided by the panel. A brain that puts a proposed change to Jev and each judge decides it by `lower-of` or `majority` over their probabilities of adopting, as it decides a ruling over their probabilities of paying. Such a change record holds `jevPaid`, `second` and, with a third member or another rule, `panel`, where each member's `paid` is its probability of adopting. It is now checked as a ruling is: each judge's probability recomputed from its own, every candidate rule, the answer and confidence from the rule the record names (adopting only from 90% when the panel decided without a member), and the judges' receipts. 0.19.1 fails these records on `confidence-recomputed`. A change Jev decided alone reads as before.
+
 ## [0.19.1] - 2026-12-18
 
 ### Added

@@ -63,12 +63,12 @@ export interface Run {
   mode?: "data";
 }
 
-/** A grade or ruling decided by a panel, as its record states it. */
+/** A grade, ruling or change decided by a panel, as its record states it. */
 export interface PanelReport {
   rule: string;
   /** Each member's weight, Jev first, as the record carries them. */
   weights?: number[];
-  /** Every member that answered, Jev first, with its probability of paying. */
+  /** Every member that answered, Jev first, with its probability of paying, or of adopting on a change. */
   judges: { model: string; paid: number }[];
   degraded: boolean;
   /** When degraded: the members the panel decided without, and what it then had to put on paying to pay. */
@@ -1019,8 +1019,10 @@ export async function verifyDecision(ctx: Context, id: bigint, receipt?: GivenRe
   }
 
   const judged = decision.kind === Kind.Grade || decision.kind === Kind.Ruling;
+  // A change a panel decided is recorded as a ruling is, its members' probabilities on adopting.
+  const paneled = judged || (decision.kind === Kind.Change && twice(record));
   const options = optionsOf(record.request.questions.decision);
-  if (judged && record.panel !== undefined && Object.keys(record.probabilities).length === 0) {
+  if (paneled && record.panel !== undefined && Object.keys(record.probabilities).length === 0) {
     c.add("options", "ok", "the record holds no probabilities of Jev's, as a panel that decided without Jev records it");
   } else {
     c.check(
@@ -1030,7 +1032,7 @@ export async function verifyDecision(ctx: Context, id: bigint, receipt?: GivenRe
       "the probabilities do not match the options in the question",
     );
   }
-  if (judged && hasPanel(record)) report.panel = panelReport(record);
+  if (paneled && hasPanel(record)) report.panel = panelReport(record);
 
   let expectedAnswer: Hex | undefined;
   if (decision.kind === Kind.Hire) {
@@ -1055,7 +1057,7 @@ export async function verifyDecision(ctx: Context, id: bigint, receipt?: GivenRe
   );
 
   const chosen = record.probabilities[record.answer];
-  if (decision.kind !== Kind.Grade && !(decision.kind === Kind.Ruling && twice(record))) {
+  if (decision.kind !== Kind.Grade && !((decision.kind === Kind.Ruling || decision.kind === Kind.Change) && twice(record))) {
     const top = Math.max(...Object.values(record.probabilities));
     c.check(
       "top-option",
@@ -1077,6 +1079,8 @@ export async function verifyDecision(ctx: Context, id: bigint, receipt?: GivenRe
   }
   if (decision.kind === Kind.Ruling && twice(record)) {
     checkPaying(c, record, { paidOf: (probabilities) => probabilities.pay ?? 0, yes: "pay", no: "refund" });
+  } else if (decision.kind === Kind.Change && twice(record)) {
+    checkPaying(c, record, { paidOf: (probabilities) => probabilities.adopt ?? 0, yes: "adopt", no: "keep", outcome: ADOPTING });
   } else if (decision.kind === Kind.Ruling || decision.kind === Kind.Change) {
     c.check(
       "confidence-recomputed",
@@ -1120,7 +1124,7 @@ export async function verifyDecision(ctx: Context, id: bigint, receipt?: GivenRe
   const decided: Decided = { id, decision, record, task, outside, block: recorded.blockNumber, payloadURI: e.payloadURI, sender };
   const anchored = checkEvidence(c, record, decision.inputHash, e.payloadURI);
   if (anchored) report.evidence = anchored;
-  if (judged) await checkJudgeReceipts(ctx, c, record, decision.recordedAt, report.withheld === true);
+  if (paneled) await checkJudgeReceipts(ctx, c, record, decision.recordedAt, report.withheld === true);
   if (record.versions !== undefined) await checkVersions(ctx, c, record.versions, await sender(), recorded.blockNumber);
   const kept = receipt ?? (await servedReceipt(ctx, c, decided));
   if (kept) report.receipt = await checkReceipt(ctx, c, decided, kept, receipt === undefined);
@@ -1613,7 +1617,13 @@ interface Paying {
   no: string;
   /** How Jev's probability of paying adds up, on a grade. */
   how?: string;
+  /** What the probability is of, in the steps' words: PAYING unless a change's ADOPTING. */
+  outcome?: Wording;
 }
+
+type Wording = readonly [gerund: string, verb: string];
+const PAYING: Wording = ["paying", "pays"];
+const ADOPTING: Wording = ["adopting", "adopts"];
 
 /**
  * The rule grades and rulings share since they are graded twice: the
@@ -1631,7 +1641,7 @@ function checkPaying(c: Checks, record: Published, p: Paying): void {
     c.check(
       "second-grader",
       Math.abs(second - record.second.paid) < 1e-6 && Math.abs((record.jevPaid ?? jev) - jev) < 1e-6,
-      `the second grader (${record.second.model}) puts ${second} on paying${record.second.receipt ? `, with receipt ${record.second.receipt.id}` : ", without a receipt"}`,
+      `the second grader (${record.second.model}) puts ${second} on ${(p.outcome ?? PAYING)[0]}${record.second.receipt ? `, with receipt ${record.second.receipt.id}` : ", without a receipt"}`,
       `the second grader's probability of paying recomputes to ${second}, not the recorded ${record.second.paid}`,
     );
     paying = Math.min(paying, second);
@@ -1655,8 +1665,8 @@ function checkPanel(c: Checks, record: Published, p: Paying): void {
   const { rule, rules, judges, degraded, weights } = record.panel;
   const options = optionsOf(record.request.questions.decision);
   const jev = Object.keys(record.probabilities).length > 0 ? p.paidOf(record.probabilities) : undefined;
-  const second = record.second && { name: record.second.model, paid: checkJudge(c, "second-grader", `the second grader (${record.second.model})`, record.second, p.paidOf, options) };
-  const after = judges.map((judge) => ({ name: judge.model, paid: checkJudge(c, "judge", `the judge ${judge.model}`, judge, p.paidOf, options) }));
+  const second = record.second && { name: record.second.model, paid: checkJudge(c, "second-grader", `the second grader (${record.second.model})`, record.second, p, options) };
+  const after = judges.map((judge) => ({ name: judge.model, paid: checkJudge(c, "judge", `the judge ${judge.model}`, judge, p, options) }));
   const members = [...(jev === undefined ? [] : [{ name: "Jev", paid: jev }]), ...(second ? [second] : []), ...after];
   if (members.length < 2) {
     c.add("panel", "fail", `panel: ${members.length === 1 ? "one member" : "no member"} answered, and the brain never decides on one alone`);
@@ -1701,7 +1711,8 @@ function checkPanel(c: Checks, record: Published, p: Paying): void {
   if (!isRule(rule)) wrong.push(`the record names the rule "${rule}", which is none of ${list([...PANEL_RULES])}`);
 
   const without = missing.map((name) => (jev === undefined && name === record.model ? `Jev (${name})` : name));
-  const bar = degraded ? `, without ${list(without)}, so it pays only from ${percent(Math.round(degraded.bar * 10_000))}` : "";
+  const [gerund, verb] = p.outcome ?? PAYING;
+  const bar = degraded ? `, without ${list(without)}, so it ${verb} only from ${percent(Math.round(degraded.bar * 10_000))}` : "";
   const weighting = weighed ? `, with weights ${list(weighed.map(String))}, Jev first` : "";
   const valued = weighed && Object.hasOwn(rules, "weighted") ? PANEL_RULES : BASE_RULES;
   c.check(
@@ -1728,19 +1739,20 @@ function checkPanel(c: Checks, record: Published, p: Paying): void {
   const terms = weighed && order ? order.flatMap((paid, i) => (paid === undefined ? [] : [`${weighed[i]} × ${paid}`])).join(" + ") : "";
   const scale = weighed && order ? Number(order.reduce<number>((sum, paid, i) => (paid === undefined ? sum : sum + weighed[i]!), 0).toFixed(4)) : 1;
   const sum = rule !== "weighted" || !terms ? "" : degraded ? `(${terms}) / ${scale} = ` : `${terms} = `;
-  const steps = [jev === undefined ? "Jev did not answer" : (p.how ?? `Jev puts ${jev} on ${p.yes}`), `under ${rule} the panel puts ${sum}${paying.toFixed(4)} on paying`];
+  const steps = [jev === undefined ? "Jev did not answer" : (p.how ?? `Jev puts ${jev} on ${p.yes}`), `under ${rule} the panel puts ${sum}${paying.toFixed(4)} on ${gerund}`];
   checkDecided(c, record, p, paying, steps, `the panel's ${rule} rule`, degraded?.bar);
 }
 
-/** A judge's probability of paying, recomputed from its own probabilities, with the receipt it carries named. */
-function checkJudge(c: Checks, name: string, who: string, judge: Judge, paidOf: Paying["paidOf"], options: string[]): number {
-  const paid = paidOf(judge.probabilities);
+/** A judge's probability of paying, or of adopting a change, recomputed from its own probabilities, with the receipt it carries named. */
+function checkJudge(c: Checks, name: string, who: string, judge: Judge, p: Paying, options: string[]): number {
+  const paid = p.paidOf(judge.probabilities);
+  const [gerund] = p.outcome ?? PAYING;
   const covers = same(Object.keys(judge.probabilities).sort(), [...options].sort());
   c.check(
     name,
     covers && close(judge.paid, paid),
-    `${who} puts ${paid} on paying${judge.receipt ? `, with receipt ${judge.receipt.id}` : ", without a receipt"}`,
-    covers ? `${who} puts ${paid} on paying by its probabilities, not the recorded ${judge.paid}` : `the probabilities of ${who} do not cover exactly the options Jev was asked`,
+    `${who} puts ${paid} on ${gerund}${judge.receipt ? `, with receipt ${judge.receipt.id}` : ", without a receipt"}`,
+    covers ? `${who} puts ${paid} on ${gerund} by its probabilities, not the recorded ${judge.paid}` : `the probabilities of ${who} do not cover exactly the options Jev was asked`,
   );
   return paid;
 }
@@ -1772,7 +1784,7 @@ function checkDecided(c: Checks, record: Published, p: Paying, paying: number, s
   } else if (record.quotes === "passed") {
     steps.push("every quote is on the page it cites, where the page could be read");
   }
-  if (bar !== undefined) steps.push(`a panel short of a member pays only from ${percent(Math.round(bar * 10_000))}`);
+  if (bar !== undefined) steps.push(`a panel short of a member ${(p.outcome ?? PAYING)[1]} only from ${percent(Math.round(bar * 10_000))}`);
   const yes = paying >= (bar ?? 0.5);
   const confidence = yes ? paying : 1 - paying;
   c.check(
