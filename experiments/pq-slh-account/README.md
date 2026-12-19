@@ -1,5 +1,36 @@
 # SLH-DSA agent account (local)
 
+## One gas short
+
+On 19 December 2026 we tested what happens when an agent runs out of gas **after the transfer into escrow**.
+Across 65 local task cases, the board briefly held five test tokens before the transaction failed.
+Every transfer rolled back. The next block accepted the same SLH-DSA authorization with one additional unit of gas.
+A further submission with a fresh relayer nonce failed before the account called the verifier.
+
+The most demanding sample succeeded at **11,546,767 gas** and failed at **11,546,766**.
+Its receipt charged **11,519,081**. That distinction matters when a relayer sets a gas limit.
+
+[Geth](reports/geth-boundary.json) and [Anvil](reports/anvil-boundary.json) each ran the same 276 new
+transactions across 69 signed intents. The [replay guide](lean/geth-replay/README.md#failure-retry-and-duplicate)
+covers all five actions, state comparisons and the [fixed-trace Lean proof](lean/geth-replay/TraceBudget.lean).
+From this directory, anyone with Go and xz can replay the signed fixtures in Geth and compare the Anvil results.
+
+```sh
+bash lean/geth-replay/check.sh
+```
+
+To explore the individual transactions offline, render the report with Node.js. The resulting page embeds both
+client reports and their checksums. Open it in a browser to compare cases and inspect the transaction hashes.
+
+```sh
+node lean/render-retry.mjs > ../one-gas-short.html
+```
+
+These are local Cancun executions on a restricted SLH-DSA profile. The 65 posts start from independent copies
+of the same grant. The 12M limit remains conditional outside these samples.
+
+## Account and escrow flow
+
 The [local account flow](reports/account.json) mined **12 signed actions**, each with a **12,000,000 gas limit**.
 The most expensive action in that flow was the first TaskBoard post at **11,439,857 gas**. A session posted
 tasks within its spending caps, a worker signed a receipt, the root revoked a grant and advanced the authorization
@@ -555,8 +586,9 @@ apart from its timestamp and the exact transcript bytes to match the [retained c
 
 ### Retained files
 
-The account, boundary and comparison runs date to 16 December 2026. The three-limit replay and Geth
-cross-check date to 17 December. All use the same 3,300-step cap.
+The original account, step-cap and comparison runs date to 16 December 2026. The three-limit replay and Geth
+cross-check date to 17 December. The adjacent-limit and retry runs date to 19 December.
+All use the same 3,300-step cap.
 
 | Report | SHA-256 |
 | --- | --- |
@@ -569,6 +601,8 @@ cross-check date to 17 December. All use the same 3,300-step cap.
 | [gas-replay.json](reports/gas-replay.json) | `6db40550842bbdae9d006ba53a9d475005a9b633a5def81de6e9ac7678796687` |
 | [gas-replay-fixture.json.xz](reports/gas-replay-fixture.json.xz) | `4708c85de33d3432f9b7fcba3e6a20925b7dc6b62b98cfa0af62bbb8867b3026` |
 | [geth-replay.json](reports/geth-replay.json) | `f98b4883608c993d83479ab22d515610a2cdcd3217e3fe68d6805efc8f08b76d` |
+| [geth-boundary.json](reports/geth-boundary.json) | `2d0aab712700056a8f852a6ff0c3062487afdaa469dd48792f238bce0ed42767` |
+| [anvil-boundary.json](reports/anvil-boundary.json) | `b16ab44920eb3dcbf63396b65b0a17cfc8e929232d229240cb16dfa7d9dc1f09` |
 
 The transcripts contain public test inputs. Never use keys derived from the public test seeds for funds.
 

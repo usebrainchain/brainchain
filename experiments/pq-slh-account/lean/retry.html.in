@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>One gas short · BrainChain</title>
+<style>
+:root{color-scheme:dark;--ink:#f8f7f4;--rose:#f386a1;--muted:#b4b1ac;--line:#393634;--bg:#0b0b0b}
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(1140px,91%);background:var(--bg);color:var(--ink);font:17px/1.48 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{height:88px;border-bottom:1px solid var(--line)}
+.brand{font-size:26px;font-weight:650;letter-spacing:-.055em}
+.label,dt,footer,button,a,figcaption{font:12px/1.4 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.07em}
+.label,footer,p,dt,figcaption{color:var(--muted)}
+h1,h2,h3,p,figure,dl{margin:0}
+h1{font-size:clamp(54px,8.5vw,110px);line-height:1;letter-spacing:-.047em;word-spacing:.04em;font-weight:600;margin:12px 0 22px}
+h1 span,strong,.accent{color:var(--rose)}
+h2{font-size:32px;line-height:1.13;letter-spacing:-.045em;font-weight:550}
+h3{font-size:25px;line-height:1.15;letter-spacing:-.04em;margin:11px 0}
+.intro{display:grid;grid-template-columns:1fr 240px;gap:3vw;padding:46px 0 44px;align-items:end}
+.intro p{max-width:730px;font-size:clamp(18px,2.1vw,22px);line-height:1.4;color:#d9d5d0}
+.count{border-left:1px solid var(--line);padding-left:30px}
+.count b{font-size:56px;display:block;letter-spacing:-.07em;font-weight:500;line-height:1.12}
+.count p{font-size:15px;margin-top:8px;color:var(--muted)}
+section{border-top:1px solid var(--line);padding:30px 0}
+select,button,a{color:var(--ink);background:#191919;border:1px solid #494644;border-radius:4px;padding:11px 14px;cursor:pointer;text-decoration:none}
+button:hover,a:hover,select:hover{border-color:var(--rose)}
+:focus-visible{outline:2px solid var(--rose);outline-offset:4px}
+select{font-size:16px;max-width:100%;margin-left:10px}
+.row label{max-width:100%}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:26px 0 18px}
+article{border-top:2px solid #777;padding:16px 0 6px}
+article:nth-child(2){border-color:var(--rose)}
+article p{font-size:16px;max-width:335px}
+.num{font-size:clamp(26px,3vw,40px);font-weight:550;letter-spacing:-.05em;line-height:1.1;margin:7px 0 16px;font-variant-numeric:tabular-nums}
+.num small{font-size:13px;font-weight:400;letter-spacing:0;color:var(--muted)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);background:#181818;padding:20px;gap:18px}
+dd{margin:3px 0 0;font-size:23px;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+details{margin-top:19px}
+summary{cursor:pointer;color:var(--ink);font-size:15px}
+details dl{margin:16px 0}
+details dd,code{font:13px/1.55 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;margin-bottom:12px}
+#bars{height:145px;display:flex;align-items:end;gap:3px;border-top:1px dashed #555;border-bottom:1px solid var(--line);margin:10px 0}
+#bars button{flex:1;background:none;border:0;border-radius:0;height:100%;display:flex;align-items:end;padding:0}
+#bars i{display:block;width:100%;background:#787474}
+#bars button:hover i,#bars button[aria-pressed=true] i{background:var(--rose)}
+figure{margin-top:26px}
+figcaption{display:flex;justify-content:space-between;gap:10px}
+.small{font-size:15px;margin-top:14px;max-width:850px}
+footer{padding:22px 0 38px;border-top:1px solid var(--line)}
+.files{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+@media(max-width:760px){header{height:auto;padding:20px 0}.brand{font-size:22px}.intro,.grid{grid-template-columns:1fr}.intro{padding:32px 0;gap:24px}.count{padding-left:14px}.count b{font-size:32px}.metrics{grid-template-columns:1fr 1fr}.row label{width:100%}select{display:block;margin:7px 0 0;width:100%}.grid{gap:12px}article p{max-width:none}h2{font-size:27px}.label,dt,figcaption{font-size:11px}#bars{gap:1px}}
+</style>
+</head>
+<body>
+<header><div class="brand">BrainChain</div><div class="label">Account research &nbsp; / &nbsp; 19 Dec 2026</div></header>
+<main>
+<div class="intro">
+<div><div class="label accent">Post-quantum signatures &nbsp; / &nbsp; SLH-DSA-SHA2-192s</div>
+<h1>One gas short<span>.</span></h1>
+<p>What if an agent runs out of gas after moving funds into escrow? In all 65 local tests, the transfer rolled back. The agent retried with the same signature and funded escrow exactly once.</p></div>
+<div class="count"><b>69 / 69</b><div class="label accent">Retries succeeded</div><p>65 task posts and 4 owner actions. Both clients rejected every duplicate.</p></div>
+</div>
+<section>
+<div class="row"><h2>Follow a signed instruction</h2><label><span class="label">Case</span><select id="cases"></select></label></div>
+<div id="sequence" aria-live="polite">
+<div class="grid">
+<article><div class="label">01 &nbsp; / &nbsp; Attempt</div><h3>Rolled back</h3><div class="num"><span id="fail"></span> <small>gas limit</small></div><p id="fault"></p></article>
+<article><div class="label accent">02 &nbsp; / &nbsp; Next block</div><h3>Retry succeeded</h3><div class="num"><span id="retry"></span> <small>gas limit</small></div><p id="effect"></p></article>
+<article><div class="label">03 &nbsp; / &nbsp; Following block</div><h3>Duplicate rejected</h3><div class="num">12,000,000 <small>gas limit</small></div><p id="duplicate"></p></article>
+</div>
+<dl class="metrics">
+<div><dt>Retry receipt gas</dt><dd id="receipt"></dd></div>
+<div><dt>Before refunds</dt><dd id="debit"></dd></div>
+<div><dt>Limit minus receipt</dt><dd id="gap"></dd></div>
+<div><dt>Room under 12M</dt><dd class="accent" id="margin"></dd></div>
+</dl>
+<p class="small" id="control"></p>
+</div>
+<details><summary>Inspect the local transaction hashes and failure point</summary><dl id="hashes"></dl></details>
+</section>
+<section>
+<div class="row"><h2>65 first posts, one grant</h2><button id="peak">Select highest limit</button></div>
+<p class="small">Each bar shows the passing gas limit for a different task brief URI. Each task started with a fresh copy of the same authorized state. Choose a bar to inspect the case above.</p>
+<figure>
+<figcaption><span>11,550,000 gas</span><span class="accent" id="bar-label"></span></figcaption>
+<div id="bars" role="group" aria-label="Task cases by URI length"></div>
+<figcaption><span>11,400,000 gas</span><span>URI length &nbsp; 0 → 64 bytes</span></figcaption>
+</figure>
+<p class="small">The highest passing limit was <strong>11,546,767</strong> gas. The board received the tokens before the account’s final storage write. That write needed at least 2,301 gas available. With only 2,300 left, the entire task transaction failed.</p>
+</section>
+<section>
+<h2>How to check it</h2>
+<p class="small">Anvil 1.5.1 and Geth 1.16.7 each ran 276 new transactions under local Cancun rules. Every case used a direct success control and a separate three-block sequence. Each submission carried the same account calldata. The relayer signed a new outer transaction and paid gas even on failures.</p>
+<p class="small">The clients store empty accounts and zero slots differently. The replay checks both sets of roots against the same underlying balances, nonces, code and storage. The reports below are embedded copies. To execute the tests, run <code>bash lean/geth-replay/check.sh</code> from the evidence package with Go and xz.</p>
+<div class="files"><a id="geth" download="geth-boundary.json">Geth report ↓</a><a id="anvil" download="anvil-boundary.json">Anvil report ↓</a></div>
+<details><summary>Report checksums · SHA-256</summary><dl><dt>Geth</dt><dd>__GETH_SHA__</dd><dt>Anvil</dt><dd>__ANVIL_SHA__</dd></dl></details>
+<p class="small">These results cover 69 signed inputs and a restricted SLH-DSA profile. The Lean proof covers the gas calculation for a fixed path. Other paths, rollup fees, public deployment and chain-wide security remain outside this test.</p>
+</section>
+</main>
+<footer><span>BrainChain</span><span>Local replay &nbsp; / &nbsp; Chain 31337</span></footer>
+<script>
+const el = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("en-US");
+const data = {geth:"__GETH_DATA__", anvil:"__ANVIL_DATA__"};
+for (const [name,bytes] of Object.entries(data)) {
+  const raw=Uint8Array.from(atob(bytes),c=>c.charCodeAt(0));
+  el(name).href=URL.createObjectURL(new Blob([raw],{type:"application/json"}));
+}
+const rows=JSON.parse(atob(data.geth)).cases;
+const actions={postTask:"Task post",authorize:"Authorize session",revoke:"Revoke session",revokeAll:"Revoke all sessions",withdraw:"Withdraw"};
+const effects={postTask:"The task posted and five test tokens entered escrow once.",authorize:"The owner granted the agent a spending allowance.",withdraw:"The owner withdrew ten test tokens.",revoke:"The owner revoked the grant.",revokeAll:"The owner advanced the authorization epoch."};
+const why={"BadNonce()":"The original authorization nonce was already spent.","GrantRevoked()":"The grant was already revoked.","StaleEpoch()":"The authorization belonged to a previous epoch."};
+const posts=rows.filter(c=>c.method==="postTask").sort((a,b)=>a.uriBytes-b.uriBytes);
+const peak=rows.reduce((best,c)=>best.limit>c.limit?best:c);
+const choose=el("cases");
+const write=(id,value)=>{el(id).textContent=value};
+for (const c of [...posts,...rows.filter(c=>c.method!=="postTask")]){
+  const label=actions[c.method]+(c.uriBytes==null?"":" · "+c.uriBytes+" B URI");
+  choose.add(new Option(label,c.digest));
+}
+function select(c) {
+  choose.value=c.digest;
+  for (const [id,n] of Object.entries({fail:c.limit-1,retry:c.limit,receipt:c.gasUsed,debit:c.beforeRefund,gap:c.limit-c.gasUsed,margin:12000000-c.limit})) write(id,fmt(n));
+  write("fault",c.method==="postTask"?"Five test tokens reached escrow. A final storage write failed and the transfer rolled back.":"The signature verifier ran out of gas. The account kept its previous state.");
+  write("effect","The relayer added one unit of gas and reused the signature. "+effects[c.method]);
+  write("duplicate",why[c.duplicateError]+" The account rejected the duplicate before signature verification.");
+  write("control","A separate control succeeded at "+fmt(c.limit)+" gas from the original state. The retry matched its logs, return value and gas charge.");
+  el("hashes").replaceChildren();
+  for(const [name,value] of Object.entries({"Signed intent":c.digest,"Failed transaction":c.failHash,"Retry":c.retryHash,"Duplicate":c.duplicateHash,"Direct control":c.passHash,"Duplicate error":c.duplicateError,"Fault in Geth":c.fault.op+" · PC "+c.fault.pc+" · "+c.fault.gas+" gas left"})){
+    const dt=document.createElement("dt"),dd=document.createElement("dd");
+    dt.textContent=name;dd.textContent=value;el("hashes").append(dt,dd);
+  }
+  write("bar-label",c.method==="postTask"?c.uriBytes+" B · "+fmt(c.limit)+" gas":"Owner action selected");
+  [...el("bars").children].forEach((b,i)=>b.setAttribute("aria-pressed",String(posts[i]===c)));
+}
+for(const c of posts){
+  const button=document.createElement("button"),bar=document.createElement("i");
+  button.title=c.uriBytes+(c.uriBytes===1?" byte · ":" bytes · ")+fmt(c.limit)+" gas";
+  button.setAttribute("aria-label",button.title);
+  bar.style.height=((c.limit-11400000)/1500)+"%";
+  button.append(bar);button.onclick=()=>select(c);el("bars").append(button);
+}
+choose.onchange=()=>select(rows.find(c=>c.digest===choose.value));
+el("peak").onclick=()=>select(peak);
+select(peak);
+</script>
+</body>
+</html>

@@ -6,6 +6,12 @@ The [local SLH-DSA-SHA2-192s experiment](pq-slh-account/README.md) runs the full
 limits a session's spending, the agent posts tasks and funds escrow, a worker signs a receipt and the owner
 revokes authority. All 100 local test tokens returned after the unfilled tasks were refunded.
 
+On 19 December 2026, [One gas short](pq-slh-account/README.md#one-gas-short) tested failed transactions
+and retries. In all 65 local escrow cases, running out of gas after the token transfer rolled it back.
+With one more unit of gas, the same signed instruction funded escrow once. Anvil and Geth each ran
+276 transactions, including four owner cases. Both rejected every duplicate. The highest passing
+gas limit in the sample was **11,546,767**.
+
 On 17 December 2026, [Anvil](pq-slh-account/reports/gas-replay.json) and
 [Geth](pq-slh-account/reports/geth-replay.json) each executed the same 207 signed transactions.
 They covered 69 intents at three gas limits, with one first post per brief URI length from 0 to 64 bytes.
