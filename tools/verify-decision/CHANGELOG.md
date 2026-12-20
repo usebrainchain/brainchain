@@ -2,6 +2,12 @@
 
 Changes to `brainchain-verify`, the npm package built from this directory. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are npm publish dates, in UTC.
 
+## [Unreleased]
+
+### Added
+
+- `upgrade <file|url>` checks the evidence file a new contract set is proposed with. A `code-<contract>` line holds each of the set's seven contracts to the SHA-256 of its code on chain. A `proofs-<contract>` line holds each Lean proof kit to the commit and hashes the evidence names, to the contract's address and code, and to accepted verdicts that rest on Lean's own axioms alone. Contracts without a proof and the test run are skip lines that say so. It prints the file's SHA-256, which the proposal names as `evidenceHash`. `deployments/evidence/3.6.0.json` in the repository is the file for the set live on mainnet.
+
 ## [0.19.1] - 2026-12-18
 
 ### Added

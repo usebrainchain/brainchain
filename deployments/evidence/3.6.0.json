@@ -1,0 +1,91 @@
+{
+  "format": 1,
+  "release": "3.6.0",
+  "chainId": 274663,
+  "contracts": {
+    "log": {
+      "address": "0x53e0137e45C8bAc1018802aD36060cDda3B159F0",
+      "codeSha256": "ec474943665a8e18954ecaf935f00a0d41a17b9dae29169dd586a77cc282b2d7"
+    },
+    "executor": {
+      "address": "0x0eDd6c7dC362BC8ee4601A09d72eB7c651FcD88f",
+      "codeSha256": "1eaf452b420dabde6aef8e313153336b61e1ba9126ece3e8473547c0885ba06f"
+    },
+    "board": {
+      "address": "0xf72857aABB25Fe1393b57d2356A090A7000ED13e",
+      "codeSha256": "f6b5c6254c9462c1f08fba8cc04eabcdb742d84eea66709d56d14fefc321b7ea"
+    },
+    "models": {
+      "address": "0xceF60eE00778ba0d7511c13f2c2F26333Eb22acb",
+      "codeSha256": "b2d3a4b1e5bca76d53c2aed561706e89db38e2d88a75deae411509e348d138ea"
+    },
+    "staking": {
+      "address": "0x1FD895474772081B20914839a9dD9042bCB60Ff0",
+      "codeSha256": "7f95b0237002593126eb06c660c56cc697d9a5f98beb7d5df3f6d292e84111c1"
+    },
+    "bonds": {
+      "address": "0xfEFE2AEd07a28792fe395B07235c3d949be808f0",
+      "codeSha256": "246947bbc9148d1d843d160131231b86b548ee78592a522269c9310e635de5fb"
+    },
+    "gate": {
+      "address": "0x3e5e23a5fF6548958ab3dDf42c51A59713cE550C",
+      "codeSha256": "3afb4a48cdac97d7ab4d728c09f1c20c107279c7e73c523db29b98dec9d7aac1"
+    }
+  },
+  "proofs": {
+    "repository": "https://github.com/usebrainchain/brainchain-contract-proofs",
+    "commit": "b19e99b1422ba319951c605a16652e1bd4b3360d",
+    "kits": [
+      {
+        "contract": "executor",
+        "path": "kits/executor",
+        "kit": "5d78768a2f6ff5a36c2e3b4cd007777c67186ecf81681ed3117f5ecdbfbc8fe0",
+        "verdicts": "72567a802a79a2237800db3dc4f3f2afefa0a0a18caf792e704370c59aa26a56"
+      },
+      {
+        "contract": "board",
+        "path": "kits/board",
+        "kit": "f1df40d4511a86480940d107a66462551322befada09fbf40993587e453d3581",
+        "verdicts": "3a5bacd47dca194ac0b3311920b17e4033b7b93a839ba0089a42bce7224acbe2"
+      },
+      {
+        "contract": "board",
+        "path": "kits/board-acceptance",
+        "kit": "2a95f4f792e9fb0abe805c4b95798028290150f5b7306b28d71dd24d60871003",
+        "verdicts": "724c4a29ca3c7e705fb984d06cdfe4789d6fe2473e008d4354e5e4e2ee4e3190"
+      },
+      {
+        "contract": "board",
+        "path": "kits/board-payments",
+        "kit": "999dce04ea7dc2928212b8c5a5b0b0c65d90b49f619bc9def56853e66f7b83f6",
+        "verdicts": "8290d17c161a1178a26f252eb999ea76e43e68e58422536d7cf88a0d67570ee5"
+      },
+      {
+        "contract": "board",
+        "path": "kits/board-ruling",
+        "kit": "23c7d6ea8f3cb1cb4f6460eef9208323d37f833da65296b2207c62eecb91f47d",
+        "verdicts": "75c926a94365b7957a85844e4615679c379fc89bb14eaa330a7cff63a8931b5f"
+      },
+      {
+        "contract": "board",
+        "path": "kits/board-ruling-log",
+        "kit": "6a0324626a73c0f71edeb17d611da33c4392dbd4459cd2b8cd4d602c5dab963a",
+        "verdicts": "e4cb709f5eba21e171ffe4a8e299b91e3db4d53504dc58972266cabad266dc50"
+      },
+      {
+        "contract": "gate",
+        "path": "kits/gate",
+        "kit": "62422e0b497244640635ac8591f4d388985855e83e2ef4bcc4b1f7e145517087",
+        "verdicts": "87e842954c0eb773204ae1ca0b8a6bb4a90d68522f5c0af2f9f4710d7bf25250"
+      }
+    ]
+  },
+  "tests": {
+    "repository": "https://github.com/usebrainchain/brainchain",
+    "commit": "0c6e7a4645d3ccaf0a99e22c1b78938e56bd8cfb",
+    "command": "forge test",
+    "passed": 615,
+    "failed": 0,
+    "skipped": 25
+  }
+}

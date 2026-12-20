@@ -10,6 +10,8 @@ It checks what the brain host signs about an agent as well: its numbered record,
 
 And it checks the orders BrainChain's desks send through 0x on Robinhood Chain: that 0x signed the quote for that exact order, and that the chain settled the order as quoted. See [desk orders](#desk-orders).
 
+It also checks the evidence a new contract set is proposed with: that the code on chain is the code the Lean proofs are about. See [contract upgrades](#contract-upgrades).
+
 ```sh
 npx brainchain-verify mainnet 1 --set v3-5
 npx brainchain-verify mainnet --task 11 --set v3-1
@@ -21,6 +23,7 @@ npx brainchain-verify mainnet --record 20424
 npx brainchain-verify mainnet --licence 20424
 npx brainchain-verify mainnet --papers 20424
 npx brainchain-verify desk-order 0x4829f77f52142de55f083691099fdfb5bf13ca97bbf15e1a7dc3881b74ea869f
+npx brainchain-verify upgrade https://raw.githubusercontent.com/usebrainchain/brainchain/main/deployments/evidence/3.6.0.json
 ```
 
 Requires Node.js 22 or later.
@@ -38,6 +41,7 @@ brainchain-verify <mainnet|testnet|chainId> --licence <agentId> [--service <url>
 brainchain-verify <mainnet|testnet|chainId> --papers <agentId> [--service <url>] [--rpc <url>] [--registry-rpc <url>] [--json]
 brainchain-verify <mainnet|testnet|chainId> --item <itemId> [--service <url>] [--rpc <url>] [--json]
 brainchain-verify desk-order <tx> [--quote <file|url>] [--rpc <url>] [--json]
+brainchain-verify upgrade <file|url> [--rpc <url>] [--json]
 ```
 
 | Argument | Meaning |
@@ -46,7 +50,7 @@ brainchain-verify desk-order <tx> [--quote <file|url>] [--rpc <url>] [--json]
 | `<decisionId>` | The decision's number in its `DecisionLog`, from 1. |
 | `--task <id>` | Check every decision about one task, oldest first. A task id the active set does not hold yet is read from the newest set that holds it, as a decision id is. |
 | `--set <TaskBoard>` | A retired contract set from 3.0.0 on, by its TaskBoard address, by the key a decision page uses (`?set=v3-1`, or an older one the site still opens, such as `v4` for `v3-4`) or by release (`3.1.0`), in any case. Without it, the active set, or for an id the active set does not hold yet, the newest set that does. Each set numbers its tasks and decisions from 1. The `v2` set is not supported: its board named tasks by id alone, which the subject check does not read. |
-| `--rpc <url>` | Another RPC for the same chain, or for Robinhood Chain with `desk-order`. Records and briefs on private addresses are read only when this RPC is on one too. |
+| `--rpc <url>` | Another RPC for the same chain, or for Robinhood Chain with `desk-order`. With `upgrade`, for the chain the evidence names. Records and briefs on private addresses are read only when this RPC is on one too. |
 | `--receipt <file\|url>` | Check the receipt for a paid job, from a JSON file or an http(s) URL, of at most 64 KB. Without a decision id, the tool checks the decision the receipt names, in the contract set its DecisionLog belongs to. See [receipts](#receipts). |
 | `--salt <0x…>` | With `--receipt`: the 32 bytes the payer's order read returns as `paymentSalt`. It opens a record that commits to who paid instead of naming the wallet. See [records that commit to the payer](#records-that-commit-to-the-payer). |
 | `--entry <agentId>:[<writer>:]<index>` | Check one reputation entry BrainChain wrote. See [reputation entries](#reputation-entries). |
@@ -58,6 +62,7 @@ brainchain-verify desk-order <tx> [--quote <file|url>] [--rpc <url>] [--json]
 | `--item <itemId>` | Check a retired exam item against the commitment it was known by. See [exam items](#exam-items). |
 | `desk-order <tx>` | Check an order a BrainChain desk sent on Robinhood Chain against the 0x quote it was sent on. See [desk orders](#desk-orders). |
 | `--quote <file\|url>` | With `desk-order`: the order's quote record, from a file or an http(s) URL, in place of the one the desk log names. |
+| `upgrade <file\|url>` | Check the evidence file a new contract set is proposed with, and print the hash its proposal names. See [contract upgrades](#contract-upgrades). |
 | `--service <url>` | Another brain host for `--record`, `--licence`, `--papers` and `--item`. Without it, `https://brain.usebrainchain.com` on mainnet and `https://brain.testnet.usebrainchain.com` on testnet. A host on a private address is read only when `--rpc` is on one too. |
 | `--registry-rpc <url>` | Another RPC for Robinhood Chain, where the ERC-8004 registries are. `--entry`, `--agent`, `--licence` and `--papers` read it, and `--record` only with `--epoch`. |
 | `--payment-rpc <url>` | Another RPC for Robinhood Chain, or Robinhood Chain testnet with `testnet`, such as a fork or your own node. A receipt's payment on that chain is read from it, for a decision, `--task`, `--receipt`, `--entry`, `--agent` and `--record`. Without it, the public RPC. Payments on Base and Solana are read from their public RPCs either way. See [receipts](#receipts). |
@@ -604,6 +609,36 @@ Between `quote-digest` and `calldata` come the checks of [0x quotes](#0x-quotes)
 
 A `match` shows that 0x signed this quote for this order, and that the chain moved what the quote said out of the mandate and into it. It does not show that the order was a good trade: the mandate holds each fill to its price feed, and this check holds it to the quote 0x signed. The desk's reasoning is kept at the hash the order carries as `reasoning`, which this check does not read.
 
+## Contract upgrades
+
+A new contract set is proposed with one evidence file, which names the code of its seven contracts, the Lean proofs about that code and the test run. [Contract upgrades](https://github.com/usebrainchain/brainchain/blob/main/docs/contract-upgrades.md) describes the proposal and the file's format. `upgrade` holds the file to the chain and to the proofs. This is the file for set 3.6.0, the one live on mainnet:
+
+```text
+$ npx brainchain-verify upgrade https://raw.githubusercontent.com/usebrainchain/brainchain/main/deployments/evidence/3.6.0.json
+Contract set 3.6.0 on chain 274663, as https://raw.githubusercontent.com/usebrainchain/brainchain/main/deployments/evidence/3.6.0.json gives it
+Evidence hash 0xaa9b9f5b9a05d95133851a78025eb350cc5e6a4e793ed88e4ca48cb8b1d1dcd4
+
+  ok    DecisionLog: the code at 0x53e0137e45C8bAc1018802aD36060cDda3B159F0 has SHA-256 ec474943665a8e18954ecaf935f00a0d41a17b9dae29169dd586a77cc282b2d7
+  …
+  skip  DecisionLog: the evidence names no Lean proof about it
+  ok    DecisionExecutor: 5 theorems about this code accepted by the Lean kernel
+  ok    TaskBoard: 10 theorems about this code accepted by the Lean kernel
+  …
+  skip  tests: the evidence reports 615 passed, 0 failed, 25 skipped. To check it, run `forge test` at https://github.com/usebrainchain/brainchain/tree/0c6e7a4645d3ccaf0a99e22c1b78938e56bd8cfb
+
+Verdict: match. The code on chain is the code the proofs are about; the skip lines say what was not checked.
+```
+
+| Check | What passes |
+| --- | --- |
+| `code-<contract>` | The SHA-256 of the code at the contract's address is the one the evidence names. There is one line for each of `log`, `executor`, `board`, `models`, `staking`, `bonds` and `gate`. |
+| `proofs-<contract>` | Every proof kit the evidence names for the contract is the one at the commit it names, pins this contract's address, chain and code, and has a verdict for each theorem: accepted, checked against this code, and resting on no axiom beyond Lean's own `propext`, `Classical.choice` and `Quot.sound`. A contract the evidence names no proof for is skipped, and the line says so. |
+| `tests` | Never `ok`: the tool runs no tests. The line fails when the evidence reports a failed test or none passed, and otherwise gives the counts, the command and the commit to run them at. |
+
+The hash printed is the SHA-256 of the file as read. Compare it with the `evidenceHash` in the proposal, which is how you know you read the same file BrainChain decides on.
+
+The verdicts are the record of a run of the Lean kernel. The tool holds them to the kit and the code, and does not run Lean. [usebrainchain/lean-check](https://github.com/usebrainchain/lean-check) runs a kit again.
+
 ## What it cannot check
 
 That Jev produced the answer. Jev's answers carry no signature from the service that runs Jev: BrainChain records them, and the contracts bound what a recorded answer can do. A decision that passes every check has the question, answer and probabilities the chain acted on. The [trust model](https://docs.usebrainchain.com/trust-model) explains what the chain relies on and what bounds it.
@@ -633,8 +668,8 @@ Testnet's brain was replaced on 2026-11-20 and its records started fresh, so the
 | Code | Meaning |
 | --- | --- |
 | 0 | Every check that could run passed. Skips do not fail a decision. A `withheld` verdict also exits 0, so read the verdict if you need to tell it from a full match. |
-| 1 | A check failed, a check could not run (an `ERROR` line, such as a record, brief or receipt the host did not serve), or the decision or entry could not be read: an unknown id, a task with no decisions, an entry the registry does not hold, an RPC error, a `--receipt` that cannot be read or is not a receipt. An agent with no record on the brain host, an item the host has not published, an agent with no licence, and stale papers or licences exit 1 too, and so does a `desk-order` transaction that is not a desk order, reverted, or has no quote record the tool can read. |
-| 2 | Bad arguments, or an RPC that serves another chain. |
+| 1 | A check failed, a check could not run (an `ERROR` line, such as a record, brief or receipt the host did not serve), or the decision or entry could not be read: an unknown id, a task with no decisions, an entry the registry does not hold, an RPC error, a `--receipt` that cannot be read or is not a receipt. An agent with no record on the brain host, an item the host has not published, an agent with no licence, and stale papers or licences exit 1 too, and so does a `desk-order` transaction that is not a desk order, reverted, or has no quote record the tool can read, and an `upgrade` file that cannot be read or is not an evidence file. |
+| 2 | Bad arguments, an RPC that serves another chain, or `upgrade` evidence about a chain that is not BrainChain. |
 
 ## JSON
 
@@ -687,6 +722,8 @@ With `--record`, `--licence`, `--papers` or `--item`, the object holds `network`
 - `--item` adds the item's `id`, its `title` and `template`, and `retired` with the host's `uses`, `passed` and `retiredAt`.
 
 With `desk-order`, the object holds `chain`, `chainId`, `verdict`, `failed`, `errors`, `skipped`, the transaction as `tx`, the `mandate`, the `order`, the `record` read, the `checks` and `notChecked`. `order` is the order as the chain records it: `desk`, `token`, `buy`, `amountIn`, `amountOut`, `minOut`, `floor`, `feedPrice`, `reasoning`, the quote's digest as `quote`, `settler`, `sender`, `block` and `minedAt` in seconds since the epoch, with the token's `symbol` and `decimals` where it gives them. Amounts are strings in the token's smallest units. `record` holds the `uri` read and `listed`, true when the desk log named it.
+
+With `upgrade`, the object holds `verdict`, `failed`, `errors`, `skipped`, the file read as `from`, its `evidenceHash`, the `evidence` as the file gives it, the `checks` and `notChecked`.
 
 ## 0x quotes
 

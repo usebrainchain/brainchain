@@ -6,6 +6,7 @@ import { createPublicClient, formatUnits, type Hex, type PublicClient } from "vi
 import { decisionLogAbi, taskBoardAbi } from "./abi.js";
 import { NETWORKS, type ContractSet } from "./deployments.js";
 import { DESK_CHAIN, DESK_MANDATE, DESK_RPC, verifyDeskOrder, type DeskOrderReport } from "./desks.js";
+import { readEvidence, verifyUpgrade, type UpgradeReport } from "./upgrade.js";
 import {
   balancesFrom,
   clean,
@@ -71,6 +72,7 @@ const usageLine = (m: Mode): string => `  brainchain-verify ${m.shape} ${m.optio
 const USAGE = `Usage:
 ${MODES.map(usageLine).join("\n")}
   brainchain-verify desk-order <tx> [--quote <file|url>] [--rpc <url>] [--json]
+  brainchain-verify upgrade <file|url> [--rpc <url>] [--json]
 
 Checks a BrainChain decision against the chain: reads it from the DecisionLog,
 fetches the published record, recomputes its hashes and confidence, and applies
@@ -105,6 +107,10 @@ desk sent through 0x against the quote 0x signed for it. Needs no keys.
                  check an order a BrainChain desk sent on Robinhood Chain
                  against the 0x quote it was sent on: 0x's signature, the
                  calldata, where the bought tokens went and the amounts
+  upgrade <evidence>
+                 check the evidence file a new contract set is proposed with,
+                 from a file or a URL: each contract's code on chain, and the
+                 Lean proofs about that code. Prints the hash a proposal names
   --quote <q>    with desk-order: the order's quote record, from a file or a
                  URL, for an order the desk log no longer lists
   --service <url>
@@ -135,6 +141,8 @@ line, on stale papers or licences, or when what was asked for cannot be read,
 
 const TRUST_MODEL = "https://docs.usebrainchain.com/trust-model";
 const DESK_NOT_CHECKED = "whether the order was a good trade. The mandate holds each fill to its price feed on chain, and this check holds it to the quote 0x signed.";
+const UPGRADE_NOT_CHECKED =
+  "the proofs and tests themselves, whether the code was built from the commit the tests ran at, and the set's settings. The verdicts are the record of a run, which lean-check repeats from the kits.";
 const NOT_CHECKED =
   "That Jev produced the answer, or that a judge's probabilities are the ones in the response its gateway hashed. BrainChain records Jev's answers and the judges' probabilities, and the contracts bound what a recorded answer can do.";
 // Sets before 3.0.0 named tasks by id alone, which the subject check does not model, so the package carries none.
@@ -227,6 +235,7 @@ async function main(): Promise<void> {
   const short = (value: string): string => `${value.slice(0, 6)}…${value.slice(-4)}`;
   const utc = (seconds: number): string => `${new Date(seconds * 1000).toISOString().replace("T", " ").slice(0, 19)} UTC`;
   if (args[0] === "desk-order") await checkDeskOrder();
+  if (args[0] === "upgrade") await checkUpgrade();
   if (quoteArg !== undefined) usage("--quote goes with desk-order");
 
   const [networkArg, idArg, ...extra] = args;
@@ -699,12 +708,9 @@ async function main(): Promise<void> {
     }
   }
 
-  /** desk-order: a desk's order on Robinhood Chain, held to the signed 0x quote it was sent on. */
-  async function checkDeskOrder(): Promise<never> {
-    const [, hash, ...more] = args;
-    if (hash === undefined) usage("Name the order's transaction: desk-order <tx>");
-    if (more.length > 0) usage("Too many arguments");
-    const others: Record<string, boolean> = {
+  /** An option given that neither desk-order nor upgrade reads. */
+  function chainOnly(): string | undefined {
+    const given: Record<string, boolean> = {
       "--task": taskArg !== undefined,
       "--set": setArg !== undefined,
       "--receipt": receiptArg !== undefined,
@@ -721,7 +727,58 @@ async function main(): Promise<void> {
       "--offline": offline,
       "--salt": saltArg !== undefined,
     };
-    const stray = Object.keys(others).find((name) => others[name]);
+    return Object.keys(given).find((name) => given[name]);
+  }
+
+  /** upgrade: the evidence file a new contract set is proposed with, held to the chain and to the proofs it names. */
+  async function checkUpgrade(): Promise<never> {
+    const [, source, ...more] = args;
+    if (source === undefined) usage("Name the evidence file or its URL: upgrade <file|url>");
+    if (more.length > 0) usage("Too many arguments");
+    const stray = chainOnly() ?? (quoteArg === undefined ? undefined : "--quote");
+    if (stray) usage(`upgrade takes only --rpc and --json, not ${stray}`);
+    let r: UpgradeReport;
+    try {
+      // The file says which chain it is about; until then only a given RPC can say whether private addresses are fine.
+      const read = await readEvidence(createPublicClient({ transport: rpcTransport("BrainChain", rpcArg ?? NETWORKS.mainnet.rpc) }), source);
+      const on = Object.values(NETWORKS).find((n) => n.chainId === read.evidence.chainId);
+      if (!on) fail(`The evidence is about chain ${read.evidence.chainId}, which is not BrainChain`, 2);
+      const chain = createPublicClient({ transport: rpcTransport("BrainChain", rpcArg ?? on.rpc) });
+      const chainId = await chain.getChainId();
+      if (chainId !== on.chainId) fail(`The RPC serves chain ${chainId}, and the evidence is about chain ${on.chainId}`, 2);
+      r = await verifyUpgrade(chain, read);
+    } catch (error) {
+      failWith(error);
+    }
+    const failed = tally(r.checks, "fail");
+    const errors = tally(r.checks, "error");
+    const skipped = tally(r.checks, "skip");
+    const overall = outcomeOf([{ checks: r.checks }]);
+    const status = failed + errors > 0 ? 1 : 0;
+    if (json) {
+      console.log(JSON.stringify({ verdict: overall, failed, errors, skipped, ...r, notChecked: `${UPGRADE_NOT_CHECKED[0]!.toUpperCase()}${UPGRADE_NOT_CHECKED.slice(1)}` }, null, 2));
+      exit(status);
+    }
+    console.log(`Contract set ${clean(r.evidence.release)} on chain ${r.evidence.chainId}, as ${r.from} gives it`);
+    console.log(`Evidence hash ${r.evidenceHash}\n`);
+    for (const c of r.checks) console.log(line(c));
+    const verdict =
+      overall === "mismatch"
+        ? `MISMATCH. ${failed} check${failed === 1 ? "" : "s"} failed; see the FAIL lines.`
+        : overall === "unverified"
+          ? "UNVERIFIED. Some checks could not run; the ERROR lines say what could not be read."
+          : "match. The code on chain is the code the proofs are about; the skip lines say what was not checked.";
+    console.log(`\nVerdict: ${verdict}`);
+    console.log(`Not checked: ${UPGRADE_NOT_CHECKED}`);
+    exit(status);
+  }
+
+  /** desk-order: a desk's order on Robinhood Chain, held to the signed 0x quote it was sent on. */
+  async function checkDeskOrder(): Promise<never> {
+    const [, hash, ...more] = args;
+    if (hash === undefined) usage("Name the order's transaction: desk-order <tx>");
+    if (more.length > 0) usage("Too many arguments");
+    const stray = chainOnly();
     if (stray) usage(`desk-order takes only --quote, --rpc and --json, not ${stray}`);
     if (!/^0x[0-9a-fA-F]{64}$/.test(hash)) fail("A transaction hash is 0x and 64 hex digits", 2);
     const chain = createPublicClient({ transport: rpcTransport("Robinhood Chain", rpcArg ?? DESK_RPC) });

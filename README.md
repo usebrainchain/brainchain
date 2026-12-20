@@ -40,7 +40,8 @@ Every set from 3.3.0 on has a source tag: `v3.6.0` is the commit the live set wa
 These contracts are in this repository but not deployed yet:
 
 - [`JudgedCapture`](src/escrow/JudgedCapture.sol), an escrow operator for x402 payments on Base ([docs/escrow.md](docs/escrow.md));
-- [`Erc8183Evaluator`](src/evaluators/Erc8183Evaluator.sol) and [`Erc8183AppealHook`](src/evaluators/Erc8183AppealHook.sol), which let an ERC-8183 job name BrainChain as its evaluator ([docs/erc8183-evaluator.md](docs/erc8183-evaluator.md)).
+- [`Erc8183Evaluator`](src/evaluators/Erc8183Evaluator.sol) and [`Erc8183AppealHook`](src/evaluators/Erc8183AppealHook.sol), which let an ERC-8183 job name BrainChain as its evaluator ([docs/erc8183-evaluator.md](docs/erc8183-evaluator.md));
+- [`ContractSets`](src/ContractSets.sol), which lets anyone propose a new contract set with its Lean proofs and tests, under the same bond, decision, 48-hour wait and veto as any other rule change ([docs/contract-upgrades.md](docs/contract-upgrades.md)).
 
 Two Safe modules are live on the treasury Safe on Robinhood Chain.
 
@@ -217,8 +218,8 @@ The [tool's README](tools/verify-decision/README.md) lists every check. [docs/de
 | [`src/`](src) | The contracts |
 | [`test/`](test) | Unit, invariant and fork tests |
 | [`script/`](script) | Deployment scripts |
-| [`deployments/`](deployments) | Addresses of the active and retired sets on mainnet and testnet |
-| [`docs/`](docs) | Architecture, decision records, escrow, the ERC-8183 evaluator and operator roles |
+| [`deployments/`](deployments) | Addresses of the active and retired sets on mainnet and testnet, and the code, proofs and tests of a set in [`evidence/`](deployments/evidence) |
+| [`docs/`](docs) | Architecture, decision records, contract upgrades, escrow, the ERC-8183 evaluator and operator roles |
 | [`tools/verify-decision/`](tools/verify-decision) | `brainchain-verify`, published to npm |
 | [`tools/latency.mjs`](tools/latency.mjs) | Time per task step, read from board events (`node tools/latency.mjs`) |
 

@@ -662,7 +662,7 @@ interface Fetched {
 
 /** What is being fetched: names it in messages, and caps it. */
 interface Wanted {
-  what: "record" | "brief" | "receipt" | "network manifest" | "agent record" | "record entry" | "licence list" | "papers file" | "exam item" | "gateway attestation" | "session record" | "kept attestation" | "desk log" | "quote record";
+  what: "record" | "brief" | "receipt" | "network manifest" | "agent record" | "record entry" | "licence list" | "papers file" | "exam item" | "gateway attestation" | "session record" | "kept attestation" | "desk log" | "quote record" | "evidence file" | "proof kit";
   limit: number;
   /** The caller's RPC is on a private address, so what it names may be too. */
   allowPrivate: boolean;
