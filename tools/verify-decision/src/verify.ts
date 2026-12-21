@@ -34,6 +34,7 @@ import {
   type Hex,
   type HttpTransport,
   type PublicClient,
+  type Transport,
   toHex,
   zeroAddress,
 } from "viem";
@@ -43,7 +44,7 @@ import { sealedKeyIn } from "./answer-key.js";
 import { canonicalStringify } from "./canonical.js";
 import { checkShape, schemaIn, type Shape } from "./shape.js";
 import type { ContractSet, Network } from "./deployments.js";
-import { allowedOnBase, attest, BASE_RPCS, citedSession, eventOf, KMS_ROOT, parseAciReceipt, PHALA_GATEWAY, sessionProblems, signedBy, Unattested, type AciReceipt, type Attestation } from "./phala.js";
+import { allowedByApp, attest, citedSession, eventOf, parseAciReceipt, PHALA_GATEWAY, phalaApp, sessionProblems, signedBy, Unattested, type AciReceipt, type Attestation, type GatewayApp } from "./phala.js";
 
 /** `error` is a check that could not complete, such as a record host that did not answer. */
 export type Status = "ok" | "fail" | "skip" | "error";
@@ -138,8 +139,8 @@ export interface Context {
   sessions?: (id: string) => Promise<CitedSession | undefined>;
   /** A keyset the gateway no longer serves, attested by the report BrainChain's inference gateway kept for it, as of `servedAt` (Unix seconds). Read from the gateway when absent. */
   keysets?: (digest: string, servedAt: number) => Promise<Attestation | undefined>;
-  /** Whether Phala's app contract on Base allows a compose hash (hex) to boot. Read from Base's public RPCs when absent. */
-  releases?: (compose: string) => Promise<boolean>;
+  /** Whether Phala's app contract `app` allows a compose hash (both hex) to boot. Read from public RPCs of the app's chain when absent. */
+  releases?: (compose: string, app: string) => Promise<boolean>;
   /** The keys whose Lean verdicts BrainChain stands behind; LEAN_CHECKERS when absent. */
   leanCheckers?: readonly string[];
 }
@@ -2344,18 +2345,32 @@ async function readAttestation(): Promise<Attestation> {
   return attest(report, nonce, Date.now());
 }
 
-// Phala's app contract on Base is read as it stands now, so a release Phala later withdraws reads as withdrawn.
+// Phala's app contract is read as it stands now, so a release Phala later withdraws reads as withdrawn.
 const releaseReads = new WeakMap<Context, Map<string, Promise<boolean>>>();
-const baseTransport = fallback(BASE_RPCS.map((url) => rpcTransport("Base", url)));
+const appTransports = new Map<string, Transport>();
+const releaseKey = ({ app, compose }: Attestation): string => `${app}:${compose}`;
 
-/** Whether Phala's app contract on Base allows `compose`, read once per context. */
-function releaseOf(ctx: Context, compose: string): Promise<boolean> {
+function appTransport(app: GatewayApp): Transport {
+  let transport = appTransports.get(app.app);
+  if (!transport) appTransports.set(app.app, (transport = fallback(app.rpcs.map((url) => rpcTransport(app.chain, url)))));
+  return transport;
+}
+
+/** Whether Phala's app contract for the attested app allows its compose, read once per context. */
+function releaseOf(ctx: Context, attestation: Attestation): Promise<boolean> {
   let reads = releaseReads.get(ctx);
   if (!reads) releaseReads.set(ctx, (reads = new Map()));
-  let found = reads.get(compose);
+  const { app, compose } = attestation;
+  const key = releaseKey(attestation);
+  let found = reads.get(key);
   if (!found) {
-    found = Promise.resolve().then(() => (ctx.releases ? ctx.releases(compose) : allowedOnBase(compose, baseTransport)));
-    reads.set(compose, found);
+    found = Promise.resolve().then(() => {
+      if (ctx.releases) return ctx.releases(compose, app);
+      const known = phalaApp(app);
+      if (!known) throw new Error(`app ${app || "none"} is not one of Phala's gateway apps, so it has no app contract to read`);
+      return allowedByApp(known, compose, appTransport(known));
+    });
+    reads.set(key, found);
   }
   return found;
 }
@@ -2365,24 +2380,26 @@ type Released = boolean | string;
 
 /**
  * The standing of the keyset an attestation establishes, as a status and the words for it: its compose against
- * Phala's list on Base and its receipt key's custody. A list that does not allow the compose, or custody that does not
- * hold, fails; a Base that could not be read leaves it an error.
+ * Phala's list in its app contract and its receipt key's custody. A list that does not allow the compose, or custody
+ * that does not hold, fails; a chain that could not be read leaves it an error.
  */
 function standing(attestation: Attestation, released: Released | undefined): { status: Status; message: string } {
   const compose = digestShort(attestation.compose);
   const { custody } = attestation;
+  const known = phalaApp(attestation.app);
+  const contract = known ? `Phala's app contract on ${known.chain}` : "Phala's app contract";
   const wrong: string[] = [];
   if (!custody.holds) wrong.push(`its receipt key's custody does not hold: ${clean(custody.reason ?? "no reason given")}`);
-  if (released === false) wrong.push(`Phala's app contract on Base does not allow its compose, ${compose}`);
+  if (released === false) wrong.push(`${contract} does not allow its compose, ${compose}`);
   if (wrong.length > 0) return { status: "fail", message: list(wrong) };
-  if (typeof released !== "boolean") return { status: "error", message: `whether Phala's app contract on Base allows its compose, ${compose}, could not be read: ${released ?? "it was not read"}` };
+  if (typeof released !== "boolean" || !known) return { status: "error", message: `whether ${contract} allows its compose, ${compose}, could not be read: ${typeof released === "string" ? released : "it was not read"}` };
   return {
     status: "ok",
-    message: `Phala's app contract on Base allows its compose, ${compose}, and its receipt key's custody holds: the dstack KMS chain runs from that key through app ${digestShort(attestation.app)} to the root of Phala's KMS contract on Base, ${digestShort(KMS_ROOT)}`,
+    message: `${contract} allows its compose, ${compose}, and its receipt key's custody holds: the dstack KMS chain runs from that key through app ${digestShort(attestation.app)} to the root of Phala's KMS contract on ${known.chain}, ${digestShort(known.root)}`,
   };
 }
 
-const released = (ctx: Context, compose: string): Promise<Released> => releaseOf(ctx, compose).catch((error: unknown) => errorMessage(error));
+const released = (ctx: Context, attestation: Attestation): Promise<Released> => releaseOf(ctx, attestation).catch((error: unknown) => errorMessage(error));
 
 // The brain's promptFor and askOpinion (judges.ts): the bytes a judge is sent, hashed as the record keeps them. max_tokens was 2000 until 2026-11-03.
 const JUDGE_SYSTEM =
@@ -2434,7 +2451,7 @@ async function checkJudgeReceipts(ctx: Context, c: Checks, record: Published, re
       try {
         gateway = await attestationOf(ctx);
         const keys = list(gateway.receiptKeys.map((k) => digestShort(k.publicKey)));
-        const held = standing(gateway, await released(ctx, gateway.compose));
+        const held = standing(gateway, await released(ctx, gateway));
         c.add(
           "gateway",
           held.status,
@@ -2470,8 +2487,8 @@ async function checkJudgeReceipts(ctx: Context, c: Checks, record: Published, re
   // The composes of the keysets that may have signed: the live one and each kept one.
   const releases = new Map<string, Released>();
   for (const attestation of [gateway, ...earlier.values()]) {
-    if (typeof attestation !== "object" || "unattested" in attestation || releases.has(attestation.compose)) continue;
-    releases.set(attestation.compose, await released(ctx, attestation.compose));
+    if (typeof attestation !== "object" || "unattested" in attestation || releases.has(releaseKey(attestation))) continue;
+    releases.set(releaseKey(attestation), await released(ctx, attestation));
   }
   const asked = withheld ? undefined : askedState(record.request.state);
   for (const [name, who, judge] of judges) {
@@ -2550,8 +2567,8 @@ function judgeReceipt(
 
   const signature = signatureOf(receipt, recordedAt, gateway, earlier.get(keptKey(receipt)));
   if (signature.status === "fail") wrong.push(signature.message);
-  // Held as the keyset that signed it stands: its compose on Phala's list on Base, its receipt key's custody.
-  const held = signature.by && standing(signature.by, releases.get(signature.by.compose));
+  // Held as the keyset that signed it stands: its compose on its app contract's list, its receipt key's custody.
+  const held = signature.by && standing(signature.by, releases.get(releaseKey(signature.by)));
   if (held?.status === "fail") wrong.push(`the keyset that signed it fails: ${held.message}`);
   if (wrong.length > 0) return ["fail", `${who}'s receipt ${id}: ${list(wrong)}`];
 

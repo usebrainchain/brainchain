@@ -2,6 +2,16 @@
 
 Changes to `brainchain-verify`, the npm package built from this directory. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are npm publish dates, in UTC.
 
+## [0.19.2] - 2026-12-21
+
+### Fixed
+
+- Phala's gateway moved to a new dstack app on Ethereum's KMS between 2026-12-21 05:00 and 09:00 UTC ([gateway-stable-2026-12-19](https://github.com/Dstack-TEE/private-ai-gateway/releases/tag/gateway-stable-2026-12-19)): app `0x6d86f66284694c6aa0db98edcf538248aeb3f10f`, KMS contract `0xe9C5ea4D434574a74b56e3F266738dcD3Bd8E72a`, root `026f8ca0…5bee`. 0.19.1 knew only the Base app, so `gateway` failed on every decision and the judges' receipts failed from decision 2084 on set v3-6. The tool now knows both apps, holds a keyset's custody chain to the root of its own app's KMS, and reads `allowedComposeHashes` from that app's contract on its own chain. Receipts the Base app signed check as before.
+
+### Added
+
+- `brainchain-verify/phala` exports `PHALA_APPS`, `phalaApp`, `allowedByApp` and `ETHEREUM_RPCS`. `PHALA_APP` and `KMS_ROOT` now name the Ethereum app. `allowedOnBase` still reads the Base app and is deprecated.
+
 ## [0.19.1] - 2026-12-18
 
 ### Added

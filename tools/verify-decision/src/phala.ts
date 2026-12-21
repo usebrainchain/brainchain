@@ -1,8 +1,8 @@
 // Phala Private AI's gateway serves the judges beside Jev and signs a receipt for every answer it returns. The key it
 // signs with is published in its attestation: a keyset that a TDX quote binds to the caller's nonce, certified by
-// Intel. Both are checked here with Node's own crypto. Pinned: Intel's root certificate, Phala's gateway app and the
-// root of the dstack KMS that issues its keys, which hold the receipt key's custody chain (pap's check id-5, from
-// crates/aci-verify/src/dstack.rs in Dstack-TEE/private-ai-gateway, ported).
+// Intel. Both are checked here with Node's own crypto. Pinned: Intel's root certificate, the dstack apps Phala has run
+// its gateway as and the root of the dstack KMS that issues each one's keys, which hold the receipt key's custody chain
+// (pap's check id-5, from crates/aci-verify/src/dstack.rs in Dstack-TEE/private-ai-gateway, ported).
 // See https://docs.phala.com/phala-cloud/confidential-ai/verify/verify-attestation and the receipt reference beside it.
 
 import { createHash, createPublicKey, ECDH, verify, X509Certificate, type KeyObject } from "node:crypto";
@@ -14,28 +14,70 @@ import { canonicalStringify } from "./canonical.js";
 /** The gateway the brain asks its judges through. */
 export const PHALA_GATEWAY = "https://inference.phala.com/v1";
 
-/** Phala's gateway as a dstack app: the app id its boot measures, which is also its app contract on Base. */
-export const PHALA_APP = "89c51ab856bee41efe78c40309a4deb277a02a0f";
-
-/**
- * The root that signs every app key Phala's on-chain dstack KMS issues: kmsInfo().k256Pubkey of the KMS contract on Base,
- * 0x2f83172A49584C017F2B256F0FB2Dca14126Ba9C, as read on 27 Nov 2026. The P-256 key in the boot's key-provider event is
- * the KMS's CA key, not this one.
- */
-export const KMS_ROOT = "02a335aea3df11d46ae0a373d3f26fbd1d208572ecc87e630e618dac693b7af721";
-
 /** Base's public RPCs, in the order they are asked. */
 export const BASE_RPCS = ["https://mainnet.base.org", "https://base-rpc.publicnode.com"];
+/** Ethereum's public RPCs, in the order they are asked. */
+export const ETHEREUM_RPCS = ["https://ethereum-rpc.publicnode.com", "https://cloudflare-eth.com"];
+
+/** A dstack app Phala has run its gateway as, and the on-chain KMS that issues its keys. */
+export interface GatewayApp {
+  /** The app id its boot measures, which is also its app contract. */
+  app: string;
+  /** The chain that holds the app contract and the KMS contract. */
+  chain: "Base" | "Ethereum";
+  rpcs: readonly string[];
+  /** The KMS contract on that chain. */
+  kms: string;
+  /** kmsInfo().k256Pubkey of the KMS contract: the root that signs every app key it issues. The P-256 key in the boot's key-provider event is the KMS's CA key, not this one. */
+  root: string;
+  /** The gateway release that moved it to this app, at github.com/Dstack-TEE/private-ai-gateway/releases. */
+  release: string;
+}
+
+/**
+ * Every app Phala's gateway has run as since it took the on-chain KMS, newest first. Each stays: receipts it signed
+ * still verify, and whether it may still boot is its app contract's to say. Both apps are owned by the gateway Safe
+ * 0x1F2309c1856B73821919Dc3fEe40845703C87D4C, and both KMS contracts by 0x3926658a072F82BAEa5e5a15e1Fed8a776F4a663.
+ */
+export const PHALA_APPS: readonly GatewayApp[] = [
+  {
+    app: "6d86f66284694c6aa0db98edcf538248aeb3f10f",
+    chain: "Ethereum",
+    rpcs: ETHEREUM_RPCS,
+    kms: "0xe9C5ea4D434574a74b56e3F266738dcD3Bd8E72a",
+    root: "026f8ca0d039b0b110583a126420fbc738c5bea4870175a2247f8ea22044635bee",
+    release: "gateway-stable-2026-12-19",
+  },
+  {
+    app: "89c51ab856bee41efe78c40309a4deb277a02a0f",
+    chain: "Base",
+    rpcs: BASE_RPCS,
+    kms: "0x2f83172A49584C017F2B256F0FB2Dca14126Ba9C",
+    root: "02a335aea3df11d46ae0a373d3f26fbd1d208572ecc87e630e618dac693b7af721",
+    release: "gateway-prod-2026-11-05",
+  },
+];
+
+/** The app Phala's gateway runs as now. */
+export const PHALA_APP = PHALA_APPS[0]!.app;
+/** The KMS root of the app Phala's gateway runs as now. */
+export const KMS_ROOT = PHALA_APPS[0]!.root;
+
+export const phalaApp = (app: string): GatewayApp | undefined => PHALA_APPS.find((known) => known.app === app);
+
 const ALLOWED_COMPOSES = parseAbi(["function allowedComposeHashes(bytes32) view returns (bool)"]);
 
 /**
- * Whether Phala's app contract on Base allows `compose` (hex) to boot, as it stands now. Phala publishes each release of
+ * Whether Phala's app contract `app` allows `compose` (hex) to boot, as it stands now. Phala publishes each release of
  * its gateway with its compose hash at least three days ahead, and adds the hash here before the release can boot.
  */
-export function allowedOnBase(compose: string, transport: Transport = fallback(BASE_RPCS.map((url) => http(url, { timeout: 8_000, retryCount: 1 })))): Promise<boolean> {
+export function allowedByApp(app: GatewayApp, compose: string, transport: Transport = fallback(app.rpcs.map((url) => http(url, { timeout: 8_000, retryCount: 1 })))): Promise<boolean> {
   const client = createPublicClient({ transport });
-  return client.readContract({ address: `0x${PHALA_APP}`, abi: ALLOWED_COMPOSES, functionName: "allowedComposeHashes", args: [`0x${compose}`] });
+  return client.readContract({ address: `0x${app.app}`, abi: ALLOWED_COMPOSES, functionName: "allowedComposeHashes", args: [`0x${compose}`] });
 }
+
+/** @deprecated Reads only the Base app Phala's gateway left on 2026-12-21; use allowedByApp. */
+export const allowedOnBase = (compose: string, transport?: Transport): Promise<boolean> => allowedByApp(phalaApp("89c51ab856bee41efe78c40309a4deb277a02a0f")!, compose, transport);
 
 /**
  * The SHA-256 fingerprint of the Intel SGX Root CA certificate, which certifies every platform's PCK certificate, as
@@ -70,7 +112,7 @@ export interface Attestation {
   app: string;
   compose: string;
   os: string;
-  /** The receipt key's custody: its dstack KMS chain from Phala's app to KMS_ROOT. */
+  /** The receipt key's custody: its dstack KMS chain from Phala's app to that app's KMS root. */
   custody: Custody;
 }
 
@@ -229,9 +271,10 @@ async function recovered(message: Uint8Array, signature: string): Promise<string
 
 /**
  * Why the receipt key's custody does not hold, or undefined when it does: the report's dstack KMS chain must lead from
- * the receipt key, through the app key the KMS issued to `app` (the app id the boot measured), to KMS_ROOT, and `app`
- * must be Phala's gateway. Every receipt key the keyset lists must be the one the chain covers. What a chain cannot show
- * is that the Ed25519 receipt key is derived from the KMS key it names: that rests on the code the compose runs.
+ * the receipt key, through the app key the KMS issued to `app` (the app id the boot measured), to that app's KMS root,
+ * and `app` must be one of Phala's gateway apps. Every receipt key the keyset lists must be the one the chain covers.
+ * What a chain cannot show is that the Ed25519 receipt key is derived from the KMS key it names: that rests on the
+ * code the compose runs.
  */
 export async function custodyOf(report: unknown, app: string): Promise<string | undefined> {
   const attestation = isObject(report) && isObject(report.attestation) ? report.attestation : {};
@@ -247,13 +290,14 @@ export async function custodyOf(report: unknown, app: string): Promise<string | 
   if (purpose !== PURPOSE) return `the custody chain is for ${String(purpose)}, not ${PURPOSE}`;
   const keys = Array.isArray(keyset.receipt_signing_keys) ? keyset.receipt_signing_keys : [];
   if (keys.length === 0 || !keys.every((listed) => isObject(listed) && listed.public_key === key)) return "the keyset lists a receipt key the custody chain does not cover";
-  if (app !== PHALA_APP) return `the boot measured app ${app || "none"}, not Phala's gateway, ${PHALA_APP}`;
+  const known = phalaApp(app);
+  if (!known) return `the boot measured app ${app || "none"}, not one of Phala's gateway apps, ${PHALA_APPS.map((p) => `${p.app} on ${p.chain}`).join(" or ")}`;
   if (keyset.subject != null && keyset.subject !== `app-id:0x${app}`) return `the keyset names subject ${String(keyset.subject)}, not the app the boot measured`;
   if (!Array.isArray(chain) || chain.length !== 2 || !chain.every((sig) => typeof sig === "string")) return "the custody chain is not two signatures";
   try {
     const appKey = await recovered(Buffer.from(`${PURPOSE}:${compressed(kms)}`), chain[0] as string);
     const root = await recovered(Buffer.concat([Buffer.from("dstack-kms-issued:"), Buffer.from(app, "hex"), Buffer.from(appKey, "hex")]), chain[1] as string);
-    if (root !== KMS_ROOT) return `the custody chain ends at ${root}, not the root of Phala's KMS contract on Base, ${KMS_ROOT}`;
+    if (root !== known.root) return `the custody chain ends at ${root}, not the root of Phala's KMS contract on ${known.chain}, ${known.root}`;
   } catch (error) {
     return `the custody chain does not verify: ${error instanceof Error ? error.message : String(error)}`;
   }

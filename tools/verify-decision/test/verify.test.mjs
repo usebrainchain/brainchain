@@ -1411,6 +1411,33 @@ describe("judges' receipts", () => {
     assert.match(receiptLine(report).message, /: the keyset that signed it fails: Phala's app contract on Base does not allow its compose, 04d7…6085$/);
   });
 
+  it("reads a compose from its own app's contract once the gateway moved to Ethereum's KMS, and a kept Base keyset's from Base", async () => {
+    const keyOf = (seed) => createPrivateKey({ key: Buffer.concat([Buffer.from("302e020100300506032b657004220420", "hex"), Buffer.alloc(32, seed)]), format: "der", type: "pkcs8" });
+    const hexOf = (key) => Buffer.from(createPublicKey(key).export({ format: "jwk" }).x, "base64url").toString("hex");
+    const OLD = keyOf(9);
+    const keyset = `sha256:${"cd".repeat(32)}`;
+    const moved = { ...GATEWAY, app: "6d86f66284694c6aa0db98edcf538248aeb3f10f", compose: "13af36ec0cfa0862bed46d765e7a0a9e2a77e18e91f084922677b250cb146641" };
+    const kept = { ...GATEWAY, keysetDigest: keyset, receiptKeys: [{ keyId: "dstack-kms-receipt-ed25519-v1", publicKey: hexOf(OLD) }] };
+    const asked = [];
+    const releases = async (compose, app) => (asked.push([app, compose]), true);
+
+    const live = await run(throughGateway(twice()), { gateway: async () => moved, releases });
+    assert.equal(status(live, "gateway"), "ok");
+    assert.match(check(live, "gateway").message, /Phala's app contract on Ethereum allows its compose, 13af…6641, and its receipt key's custody holds: the dstack KMS chain runs from that key through app 6d86…f10f to the root of Phala's KMS contract on Ethereum, 026f…5bee$/);
+    assert.match(receiptLine(live).message, /Of the keyset that signed it, Phala's app contract on Ethereum allows its compose, 13af…6641/);
+
+    asked.length = 0;
+    const signed = resigned(throughGateway(twice()), (body) => ({ ...body, workload_keyset_digest: keyset }), OLD);
+    const ctx = onChain({ publish: signed, answer: YES, bps: Math.round(signed.confidence * 10_000), recordedAt: AFTER, gateway: async () => moved, keysets: async () => kept, releases });
+    const report = await verifyDecision(ctx, 1n);
+    assert.deepEqual(asked, [
+      [moved.app, moved.compose],
+      [GATEWAY.app, GATEWAY.compose],
+    ]);
+    assert.equal(status(report, "gateway"), "ok");
+    assert.match(receiptLine(report).message, new RegExp(`Of the keyset that signed it, ${HELD.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`));
+  });
+
   it("fails a receipt the gateway's key did not sign, and cannot check one whose key is gone", async () => {
     const forged = resigned(throughGateway(twice()), (body) => ({ ...body, served_at: body.served_at - 60 }), null);
     const report = await run(forged);
