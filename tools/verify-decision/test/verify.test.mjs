@@ -5603,7 +5603,7 @@ describe("replaying a decision", () => {
         [["replay", "mainnet", "1", "--base-url", "https://api.example.com/v1", "--model", "m", "--runs", "0"], /^--runs is a whole number from 1 to 20\n$/],
         [["replay", "mainnet", "1", "--base-url", "https://api.example.com/v1", "--model", "m", "--runs", "21"], /^--runs is a whole number from 1 to 20\n$/],
         [["replay", "mainnet", "1", "--base-url", "https://api.example.com/v1", "--model", "m", "--timeout", "1.5"], /^--timeout is a whole number of seconds from 1 to 600\n$/],
-        [["replay", "mainnet", "1", "--base-url", "https://api.example.com/v1", "--model", "m", "--api-key-env", "NO_SUCH_KEY_SET"], /^The environment variable NO_SUCH_KEY_SET is not set, so there is no key to send\n$/],
+        [["replay", "mainnet", "1", "--base-url", "https://api.example.com/v1", "--model", "m", "--api-key-env", "NO_SUCH_KEY_SET"], /^The variable --api-key-env names is not set, so there is no key to send\n$/],
         [["replay", "mainnet", "1", "--base-url", "http://api.example.com/v1", "--model", "m", "--api-key-env", "REPLAY_TEST_KEY"], /^--base-url is plain http, which would send the key unencrypted/],
       ];
       for (const [args, message] of cases) {

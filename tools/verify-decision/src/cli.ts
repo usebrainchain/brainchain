@@ -811,7 +811,7 @@ async function main(): Promise<void> {
     if (keyEnvArg !== undefined) {
       if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(keyEnvArg)) fail("--api-key-env names an environment variable, such as OPENAI_API_KEY", 2);
       apiKey = process.env[keyEnvArg];
-      if (!apiKey) fail(`The environment variable ${keyEnvArg} is not set, so there is no key to send`, 2);
+      if (!apiKey) fail("The variable --api-key-env names is not set, so there is no key to send", 2);
       const { protocol, hostname } = new URL(baseUrlArg);
       if (protocol === "http:" && !/^(localhost|127(\.\d{1,3}){3}|\[::1\])$/i.test(hostname)) fail("--base-url is plain http, which would send the key unencrypted: use https, or a model on this machine", 2);
     }
