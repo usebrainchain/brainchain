@@ -2,6 +2,17 @@
 
 Changes to `brainchain-verify`, the npm package built from this directory. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are npm publish dates, in UTC.
 
+## [0.20.0] - Unreleased
+
+### Added
+
+- `brainchain-verify replay <network> <decisionId> --base-url <url> --model <id>` replays a grade or ruling. It checks the decision as a decision id is checked, rebuilds the request the record names for a judge beside Jev (the brain's `promptFor` and `askOpinion`: the same messages, `response_format`, `max_tokens` and reasoning cap), holds it to the record's `requestHash`, and sends the same bytes with `model` replaced to any OpenAI-compatible `/chat/completions`. Each reply is read as the brain's `parseOpinion` reads one, and set beside every recorded member's probability of paying, with the decision it gives in the judge's place under the record's rule, weights and bar, held to the threshold the chain applied. `--api-key-env` names the variable that holds the key, which is sent as a bearer token and never printed; `--runs` sends the request up to 20 times; `--judge` picks the judge by model; `--timeout` bounds each run, 120 s by default. A private task's record, one served without the work, one whose judges read pages it keeps only as fingerprints, and decisions no judge was asked about are refused with the reason, and nothing is sent. `--json` prints one object. A replay compares answers; it does not show that a judge would answer as recorded.
+- `brainchain-verify/replay` exports `replayDecision`, `MAX_RUNS` and `REPLAY_TIMEOUT_MS`. The main entry exports `examineDecision`, which is `verifyDecision` with the record it read, and `askedState`.
+
+### Fixed
+
+- A judge the brain asks under a cap on its reasoning (`SECOND_OPINION_REASONING_TOKENS`, since brainchain-app bc6e375) has `maxReasoningTokens` in its record, its request carries `reasoning.max_tokens`, and the brain's evidence hash keeps the cap beside its answer. 0.19.2 left the cap out of both, so such a record would fail `evidence` and that judge's receipt. No mainnet record carries a cap as of 2026-12-22; every other record reads as on 0.19.2.
+
 ## [0.19.2] - 2026-12-21
 
 ### Fixed

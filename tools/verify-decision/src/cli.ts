@@ -6,6 +6,7 @@ import { createPublicClient, formatUnits, type Hex, type PublicClient } from "vi
 import { decisionLogAbi, taskBoardAbi } from "./abi.js";
 import { NETWORKS, type ContractSet } from "./deployments.js";
 import { DESK_CHAIN, DESK_MANDATE, DESK_RPC, verifyDeskOrder, type DeskOrderReport } from "./desks.js";
+import { MAX_RUNS, replayDecision, REPLAY_TIMEOUT_MS, type ReplayReport, type ReplayTarget } from "./replay.js";
 import {
   balancesFrom,
   clean,
@@ -71,6 +72,7 @@ const usageLine = (m: Mode): string => `  brainchain-verify ${m.shape} ${m.optio
 const USAGE = `Usage:
 ${MODES.map(usageLine).join("\n")}
   brainchain-verify desk-order <tx> [--quote <file|url>] [--rpc <url>] [--json]
+  brainchain-verify replay <mainnet|testnet|chainId> <decisionId> --base-url <url> --model <id> [--api-key-env <NAME>] [--runs <n>] [--judge <model>] [--timeout <seconds>] [--set <TaskBoard>] [--rpc <url>] [--payment-rpc <url>] [--offline] [--json]
 
 Checks a BrainChain decision against the chain: reads it from the DecisionLog,
 fetches the published record, recomputes its hashes and confidence, and applies
@@ -107,6 +109,23 @@ desk sent through 0x against the quote 0x signed for it. Needs no keys.
                  calldata, where the bought tokens went and the amounts
   --quote <q>    with desk-order: the order's quote record, from a file or a
                  URL, for an order the desk log no longer lists
+  replay <network> <decisionId>
+                 check a grade or ruling as above, rebuild the request its
+                 record says a judge beside Jev was sent, send it to another
+                 OpenAI-compatible model and set each answer beside the
+                 record's, with the decision it would give under the record's
+                 rule and threshold
+  --base-url <url>
+                 with replay: the API's base URL; /chat/completions is added
+  --model <id>   with replay: the model to ask in place of the judge
+  --api-key-env <NAME>
+                 with replay: the environment variable that holds the API key,
+                 sent as a bearer token and never printed; none sends no key
+  --runs <n>     with replay: how often to send the request, 1 to ${MAX_RUNS}; 1
+  --judge <model>
+                 with replay: the recorded judge whose request is sent and whose
+                 place the answers take; the second grader, or the first judge
+  --timeout <s>  with replay: seconds each run may take; ${REPLAY_TIMEOUT_MS / 1000}, as a judge's
   --service <url>
                  another brain host for --record, --licence, --papers and
                  --item; one on a private address is read only when --rpc is on
@@ -131,10 +150,13 @@ desk sent through 0x against the quote 0x signed for it. Needs no keys.
 
 Exit status: 0 when every check that could run passed, 1 on a FAIL or ERROR
 line, on stale papers or licences, or when what was asked for cannot be read,
-2 on bad arguments or an RPC that serves another chain.`;
+2 on bad arguments or an RPC that serves another chain. replay exits 1 also
+when the decision cannot be replayed or no run gave an answer the brain reads.`;
 
 const TRUST_MODEL = "https://docs.usebrainchain.com/trust-model";
 const DESK_NOT_CHECKED = "whether the order was a good trade. The mandate holds each fill to its price feed on chain, and this check holds it to the quote 0x signed.";
+const NOT_REPLAYED =
+  "That a judge would answer as recorded. Each judge answered once, sampled by its host inside a TEE, and a model can answer the same request differently each time, so a replay compares answers and the decisions they lead to.";
 const NOT_CHECKED =
   "That Jev produced the answer, or that a judge's probabilities are the ones in the response its gateway hashed. BrainChain records Jev's answers and the judges' probabilities, and the contracts bound what a recorded answer can do.";
 // Sets before 3.0.0 named tasks by id alone, which the subject check does not model, so the package carries none.
@@ -211,6 +233,12 @@ async function main(): Promise<void> {
   const serviceArg = flag("--service");
   const quoteArg = flag("--quote");
   const saltArg = flag("--salt");
+  const baseUrlArg = flag("--base-url");
+  const modelArg = flag("--model");
+  const keyEnvArg = flag("--api-key-env");
+  const runsArg = flag("--runs");
+  const judgeArg = flag("--judge");
+  const timeoutArg = flag("--timeout");
   const epoch = toggle("--epoch");
   // -1 is a bad id, not an option; the id check below says so.
   const unknown = args.find((arg) => arg.startsWith("-") && !/^-\d/.test(arg));
@@ -226,6 +254,11 @@ async function main(): Promise<void> {
   const line = (c: Check): string => `  ${TAGS[c.status].padEnd(5)} ${c.message}`;
   const short = (value: string): string => `${value.slice(0, 6)}…${value.slice(-4)}`;
   const utc = (seconds: number): string => `${new Date(seconds * 1000).toISOString().replace("T", " ").slice(0, 19)} UTC`;
+  const replaying = args[0] === "replay";
+  const replayFlags: Record<string, string | undefined> = { "--base-url": baseUrlArg, "--model": modelArg, "--api-key-env": keyEnvArg, "--runs": runsArg, "--judge": judgeArg, "--timeout": timeoutArg };
+  const strayReplay = Object.keys(replayFlags).find((name) => replayFlags[name] !== undefined);
+  if (!replaying && strayReplay) usage(`${strayReplay} goes with replay`);
+  if (replaying) args.shift();
   if (args[0] === "desk-order") await checkDeskOrder();
   if (quoteArg !== undefined) usage("--quote goes with desk-order");
 
@@ -245,6 +278,7 @@ async function main(): Promise<void> {
   if (asked.length === 0) usage(`Name what to check: ${modes}`);
   if (asked.length > 1) usage(`Check one thing at a time: ${modes}`);
   const mode = asked[0]!;
+  if (replaying && mode.flag !== undefined) usage(`replay takes one decision id, not ${mode.flag}`);
   const options: Record<Option, boolean> = {
     "--set": setArg !== undefined,
     "--epoch": epoch,
@@ -278,6 +312,7 @@ async function main(): Promise<void> {
   if (reputation) await checkEntries();
   if (hosted) await checkHosted();
 
+  const replayTarget = replaying ? targetOf() : undefined;
   if (saltArg !== undefined && !/^0x[0-9a-fA-F]{64}$/.test(saltArg)) fail("--salt is the 32 bytes the order read returns as paymentSalt, written as 0x and 64 hex digits", 2);
   const read = receiptArg === undefined ? undefined : await readReceipt(client, receiptArg).catch((error: unknown) => fail(errorMessage(error)));
   const receipt = read && (saltArg === undefined ? read : { ...read, salt: saltArg as Hex });
@@ -764,6 +799,114 @@ async function main(): Promise<void> {
     exit(status);
   }
 
+  /** replay's target, from its options. The key is read only from the variable named, and goes over http only to this machine. */
+  function targetOf(): ReplayTarget {
+    if (baseUrlArg === undefined) usage("replay needs --base-url, the OpenAI-compatible API to send the request to");
+    if (!modelArg) usage("replay needs --model, the model to ask");
+    if (!web(baseUrlArg)) fail("--base-url needs an http or https URL", 2);
+    const whole = (text: string | undefined, most: number): boolean => text === undefined || (/^[1-9]\d*$/.test(text) && Number(text) <= most);
+    if (!whole(runsArg, MAX_RUNS)) fail(`--runs is a whole number from 1 to ${MAX_RUNS}`, 2);
+    if (!whole(timeoutArg, 600)) fail("--timeout is a whole number of seconds from 1 to 600", 2);
+    let apiKey: string | undefined;
+    if (keyEnvArg !== undefined) {
+      if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(keyEnvArg)) fail("--api-key-env names an environment variable, such as OPENAI_API_KEY", 2);
+      apiKey = process.env[keyEnvArg];
+      if (!apiKey) fail(`The environment variable ${keyEnvArg} is not set, so there is no key to send`, 2);
+      const { protocol, hostname } = new URL(baseUrlArg);
+      if (protocol === "http:" && !/^(localhost|127(\.\d{1,3}){3}|\[::1\])$/i.test(hostname)) fail("--base-url is plain http, which would send the key unencrypted: use https, or a model on this machine", 2);
+    }
+    return {
+      baseUrl: baseUrlArg,
+      model: modelArg,
+      ...(apiKey ? { apiKey } : {}),
+      ...(runsArg ? { runs: Number(runsArg) } : {}),
+      ...(judgeArg ? { judge: judgeArg } : {}),
+      ...(timeoutArg ? { timeoutMs: Number(timeoutArg) * 1000 } : {}),
+    };
+  }
+
+  /** replay: the decision checked as a decision id is, then its judge's request sent again, with each answer beside the record's. */
+  async function replay(context: Context, on: ContractSet, id: bigint, target: ReplayTarget): Promise<never> {
+    const r = await replayDecision(context, id, target);
+    const failed = tally(r.checks, "fail");
+    const errors = tally(r.checks, "error");
+    const skipped = tally(r.checks, "skip");
+    const count = (status: ReplayReport["runs"][number]["status"]): number => r.runs.filter((run) => run.status === status).length;
+    const answered = count("answered");
+    const changed = r.runs.filter((run) => run.decision?.changed).length;
+    const status = r.refused !== undefined || failed + errors > 0 || answered === 0 ? 1 : 0;
+    if (json) {
+      const { checks, verdict, refused, request, target: sent, recorded, runs, ...decision } = r;
+      const summary = { runs: runs.length, answered, offSchema: count("off-schema"), failed: count("failed"), timedOut: count("timed out"), changed };
+      const out = {
+        network: network.name,
+        chainId: network.chainId,
+        set: on,
+        decision: { ...decision, verdict, failed, errors, skipped, checks },
+        ...(refused === undefined ? { request, target: sent, recorded, runs, summary } : { refused }),
+        notShown: NOT_REPLAYED,
+        trustModel: TRUST_MODEL,
+      };
+      console.log(JSON.stringify(out, null, 2));
+      exit(status);
+    }
+
+    const hash = (value: string): string => (/^sha256:[0-9a-f]{64}$/.test(value) ? `sha256:${value.slice(7, 11)}…${value.slice(-4)}` : clean(value));
+    const pct = (value: number): string => `${Number((value * 100).toFixed(2))}%`;
+    const label = (option: string): string => (r.kind === "grade" ? `level ${option}` : option);
+    const top = (p: Record<string, number>): string => {
+      const [option, probability] = Object.entries(p).reduce((best, entry) => (entry[1] > best[1] ? entry : best), ["", -1]);
+      return `${label(option)} at ${probability}`;
+    };
+    console.log(`Replay of decision ${id} on ${network.name}, contract set ${on.key} (DecisionLog ${on.log})${r.title ? `\nTask ${r.task}: ${r.title}` : ""}${r.outside ? "\nA grade of work delivered outside BrainChain" : ""}\n`);
+    const again = `brainchain-verify ${networkArg} ${id}${on === set ? "" : ` --set ${on.key}`}`;
+    if (r.verdict === "match") console.log(`Record: match. ${skipped > 0 ? "Every check that could run passed" : "Every check passed"}; ${again} prints each line.`);
+    else if (r.verdict === "withheld") console.log("Record: withheld, served without the work.");
+    else {
+      console.log(`Record: ${r.verdict === "mismatch" ? "MISMATCH" : "UNVERIFIED"}. ${again} prints every line; these did not pass:`);
+      for (const c of r.checks) if (c.status === "fail" || c.status === "error") console.log(line(c));
+    }
+    if (r.refused !== undefined) {
+      console.log(`\nNot replayed: decision ${id} cannot be replayed, as ${r.refused}.`);
+      exit(1);
+    }
+
+    const { request, target: sent, recorded, runs } = r as Required<ReplayReport>;
+    const capped = request.maxReasoningTokens === undefined ? "" : `, with its reasoning capped at ${request.maxReasoningTokens} tokens`;
+    console.log(`Request: ${request.role}'s, ${hash(request.requestHash)} as the record names it, rebuilt from the record's question and state: one system and one user message asking for a JSON object, in at most ${request.maxTokens} tokens${capped}.`);
+    const what = request.sentHash === request.requestHash ? "that request, byte for byte," : `the same request naming ${clean(sent.model)}, ${hash(request.sentHash)},`;
+    console.log(`Sent: ${what} to ${sent.url}, ${sent.runs === 1 ? "once, given" : `${sent.runs} times, each given`} ${sent.timeoutMs / 1000} s.`);
+
+    const roles = recorded.members.map((m) => (m.role === "Jev" || m.role === "the second grader" ? `${m.role} (${m.model})` : m.role));
+    const width = Math.max(...roles.map((role) => role.length));
+    const weighting = recorded.weights ? ` with weights ${list(recorded.weights.map(String))}, Jev first` : "";
+    const short = recorded.bar === undefined ? "" : `, short of a member, so it pays only from ${pct(recorded.bar)}`;
+    console.log(`\nRecorded, under ${clean(recorded.rule)}${weighting}${short}, held to ${recorded.threshold.name} of ${pct(recorded.threshold.bps / 10_000)}:`);
+    recorded.members.forEach((m, i) => console.log(`  ${roles[i]!.padEnd(width)}  ${top(m.probabilities)}, pays ${m.paid}`));
+    const decided = (d: { paying: number; answer: string; confidence: number; outcome: string }): string => `${d.paying} on paying: ${d.answer} at ${pct(d.confidence)}, so ${d.outcome}`;
+    if (recorded.decision) console.log(`  ${decided(recorded.decision)}`);
+    if (recorded.weight === 0) console.log(`  ${request.role} weighs 0 under weighted, so no answer in its place can move the decision.`);
+
+    console.log(`\nReplayed with ${clean(sent.model)} in place of ${request.role}:`);
+    for (const run of runs) {
+      const tag = `  run ${run.run}`.padEnd(9);
+      if (run.status === "answered") {
+        const apart = (difference: number): string => (difference === 0 ? "same" : `${difference > 0 ? "+" : ""}${difference}`);
+        const against = recorded.members.map((m, i) => `${m.role}'s ${m.paid} (${apart(run.differences![i]!.difference)})`);
+        console.log(`${tag}${top(run.probabilities!)}, pays ${run.paid}, against ${list(against)}`);
+        if (run.decision) console.log(`${" ".repeat(9)}${decided(run.decision)}${run.decision.changed ? ": a DIFFERENT outcome from the record's" : ", as recorded"}`);
+      } else if (run.status === "off-schema") {
+        console.log(`${tag}off-schema: the brain reads no probabilities from this reply and would ask once more${run.error ? `; ${run.error}` : `: ${JSON.stringify(run.content)}`}`);
+      } else {
+        console.log(`${tag}${run.status}: ${run.error}`);
+      }
+    }
+    const would = changed === 0 ? "none would change the decision" : `${changed} would change the decision`;
+    console.log(`\n${answered} of ${runs.length} run${runs.length === 1 ? "" : "s"} answered as the brain reads a judge${answered > 0 ? `; ${would}` : ""}.`);
+    console.log(`Not shown: ${NOT_REPLAYED[0]!.toLowerCase()}${NOT_REPLAYED.slice(1)} See ${TRUST_MODEL}`);
+    exit(status);
+  }
+
   /** The other sets whose boards hold a task with this id, for a task the board of `on` decided nothing on. */
   async function otherBoards(task: bigint, on: ContractSet): Promise<string> {
     const others = network.sets.filter((s) => s !== on);
@@ -831,6 +974,7 @@ async function main(): Promise<void> {
 
     const id = BigInt(target);
     const on = await holding("decision", id);
+    if (replayTarget) await replay(on === set ? ctx : { ...ctx, set: on }, on, id, replayTarget);
     const checked = await verifyDecision(on === set ? ctx : { ...ctx, set: on }, id, receipt);
     // What the task is about, so a decision read from the wrong set does not pass for the one meant.
     report([checked], `Decision ${id} on ${network.name}, contract set ${on.key} (DecisionLog ${on.log})${checked.title ? `\nTask ${checked.task}: ${checked.title}` : ""}`, on);
