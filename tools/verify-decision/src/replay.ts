@@ -206,7 +206,7 @@ function planOf({ report, record }: Examined, wanted: string | undefined): Plan 
   if (report.withheld) return { refused: "its record is served without the work, which stays private until the work is accepted, so the state the judges read cannot be rebuilt" };
   const unmatched = report.checks.find((c) => (c.name === "record-hash" || c.name === "input-hash") && c.status !== "ok");
   if (unmatched) return { refused: `its record is not the one the chain committed to: ${unmatched.message}` };
-  if (report.kind !== "grade" && report.kind !== "ruling") return { refused: `it is a ${report.kind ?? "decision of an unknown kind"}. Only grades and rulings are put to judges beside Jev, so its record names no judge's request` };
+  if (report.kind !== "grade" && report.kind !== "ruling") return { refused: `it is a ${report.kind ?? "decision of an unknown kind"}. Only the record of a grade or ruling names the request its judges were sent` };
   if (record.oracle !== undefined) return { refused: "an external check decided it by rule, and no judge was asked" };
 
   const question = record.request.questions.decision;

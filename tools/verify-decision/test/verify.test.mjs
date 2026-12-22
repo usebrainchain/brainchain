@@ -5528,7 +5528,7 @@ describe("replaying a decision", () => {
 
   it("refuses a decision no judge was asked about, a judge the record does not hold, and a request that does not rebuild", async () => {
     const hire = await replay(onRecord(twice(), { kind: 1 }));
-    assert.match(hire.refused, /^it is a hire\. Only grades and rulings are put to judges beside Jev/);
+    assert.match(hire.refused, /^it is a hire\. Only the record of a grade or ruling names the request its judges were sent$/);
     const alone = await replay(onRecord(grade()));
     assert.match(alone.refused, /^Jev decided it alone/);
     const missing = await replay(onRecord(twice()), { judge: "nobody/model" });
