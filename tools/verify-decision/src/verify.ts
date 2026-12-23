@@ -21,6 +21,7 @@ import {
   http,
   keccak256,
   pad,
+  slice,
   parseAbi,
   parseEventLogs,
   recoverMessageAddress,
@@ -153,6 +154,11 @@ export interface JobWork {
   deliverable: Hex;
   /** On a ruling. */
   appeal?: JobAppeal;
+}
+
+/** The task a payment held for a seller's work names: the first 24 bytes of a hash of what the work is judged against. */
+export interface PaidWork {
+  payment: Hex;
 }
 
 /** The appeal a ruling on an ERC-8183 job decides. `outcome` is what the first decision does, and `decision` its id. */
@@ -921,9 +927,9 @@ const TESTNET = { chainId: 274630, freshFrom: BigInt(Date.UTC(2026, 10, 20) / 10
 
 /**
  * `receipt` is one the caller kept. Without it, the receipt of a paid grade or ruling is fetched from the host that serves its record, unless the context is offline.
- * `work` is the ERC-8183 job the decision was applied to, which its record must be about.
+ * `work` is the ERC-8183 job or the escrowed payment the decision was applied to, which its record must be about.
  */
-export async function verifyDecision(ctx: Context, id: bigint, receipt?: GivenReceipt, work?: JobWork): Promise<DecisionReport> {
+export async function verifyDecision(ctx: Context, id: bigint, receipt?: GivenReceipt, work?: JobWork | PaidWork): Promise<DecisionReport> {
   const { client, network, set } = ctx;
   const c = new Checks();
   const decision = await readDecision(ctx, id);
@@ -1131,7 +1137,8 @@ export async function verifyDecision(ctx: Context, id: bigint, receipt?: GivenRe
     checkOutsideGrade(c, record, report.withheld === true);
     if (!work) c.add("threshold", "skip", "threshold: no task on this chain, so no board applied this grade; the caller received the verdict");
   }
-  if (work) checkWork(c, state, work, outside, report.withheld === true);
+  if (work && "payment" in work) checkPaidWork(c, record, state, work.payment, outside);
+  else if (work) checkWork(c, state, work, outside, report.withheld === true);
   checkShaped(c, decision, record, state, report);
   checkKey(c, decision, record, state, task !== undefined);
   checkQuotes(c, decision, record, state, report.withheld === true);
@@ -1637,6 +1644,37 @@ function checkWork(c: Checks, state: State, work: JobWork, outside: Outside | un
     `job appeal: the judges were shown the ${appeal?.appellant}'s appeal of decision ${appeal?.decision}`,
     appeal ? `job appeal: the judges were not shown the ${appeal.appellant}'s appeal of decision ${appeal.decision}` : "job appeal: the judges were shown an appeal, but this is the first decision on the job",
   );
+}
+
+/**
+ * Holds a grade to the terms a buyer signed for a seller's work. The salt commits to the title, brief, levels, pass,
+ * checks and schema apart, and the record's brief runs them together, so every way to take it apart is tried.
+ */
+function checkPaidWork(c: Checks, record: Published, state: State, task: Hex, outside: Outside | undefined): void {
+  if (outside?.rule !== "x402-grade") return c.add("payment-terms", "fail", "payment terms: this decision is neither about a task the board applied it to nor a paid grade, so it decides no payment");
+  const { criteria } = record.request.questions.decision;
+  const text = state.task?.brief ?? "";
+  let signed = false;
+  if (Array.isArray(criteria) && typeof record.passFrom === "number" && text.startsWith(`${GRADE_OPENING}\n\n`)) {
+    const levels = [...criteria].reverse();
+    const pass = levels.length - 1 - record.passFrom;
+    const whole: Record<string, unknown> = { brief: text.slice(GRADE_OPENING.length + 2) };
+    const readings = [whole, ...apart(whole, /^([\s\S]*)\n\n```(python|javascript) checks\n([\s\S]*)\n```$/, ([, brief, language, code]) => ({ brief, checks: { code, language } }))];
+    readings.push(...readings.flatMap((r) => apart(r, /^([\s\S]*)\n\n```json schema\n([\s\S]*)\n```$/, ([, brief, schema]) => ({ brief, schema: parseJson(schema!) }))));
+    readings.push(...readings.flatMap((r) => apart(r, /^Title: ([^\n]*)\n\n([\s\S]*)$/, ([, title, brief]) => ({ title, brief }))));
+    signed = readings.some((r) => !("schema" in r && r.schema === undefined) && slice(keccak256(toHex(canonicalStringify({ ...r, levels, pass }))), 0, 24) === task);
+  }
+  c.check(
+    "payment-terms",
+    signed,
+    "payment terms: the brief, levels and checks in the question hash to the task the buyer signed for",
+    "payment terms: the brief, levels and checks in the question are not the ones the buyer signed for",
+  );
+}
+
+function apart(reading: Record<string, unknown>, block: RegExp, fields: (match: RegExpExecArray) => Record<string, unknown>): Record<string, unknown>[] {
+  const match = block.exec(reading.brief as string);
+  return match ? [{ ...reading, ...fields(match) }] : [];
 }
 
 function checkOutsideGrade(c: Checks, record: Published, withheld: boolean): void {
@@ -3972,6 +4010,11 @@ export async function brainFault(ctx: Context, s: Statement, present = false): P
   if (held.some((t) => at >= t.from - slack && (t.until === undefined || at <= t.until + slack))) return undefined;
   const spans = held.map((t) => `from ${utc(t.from)} UTC${t.until === undefined ? "" : ` to ${utc(t.until)} UTC`}`);
   return `DecisionLog ${short(set.log)} (set ${set.key}) named ${short(s.brain)} its brain ${list(spans)}, and it is dated ${utc(at)} UTC`;
+}
+
+/** Whether a set's DecisionLog had named `brain` its brain by `time`. A key it has since replaced counts: a payment stays with the key it was held under. */
+export async function brainNamedBy(ctx: Pick<Context, "client">, set: ContractSet, brain: Address, time: bigint): Promise<boolean> {
+  return (await brainsOf(ctx, set)).some((t) => eq(t.brain, brain) && t.from <= time);
 }
 
 const brainNamed = ({ network }: Context, s: Pick<Statement, "brain" | "decisionLog">): string =>

@@ -4400,7 +4400,7 @@ describe("the command line", () => {
       else assert.match(asText.stderr, /^[^\n]+\n$/, args.join(" "));
     }
     assert.match(run("mainnet", "1", "--set", "v3", "--set", "v4").stderr, /^--set given twice\n/);
-    assert.match(run("mainnet", "1", "--offline", "--payment-rpc", "https://x.invalid").stderr, /^With --offline, --payment-rpc is read only with --receipt\n/);
+    assert.match(run("mainnet", "1", "--offline", "--payment-rpc", "https://x.invalid").stderr, /^With --offline, --payment-rpc is read only with --receipt or --payment\n/);
     assert.equal(run("mainnet", "1", "--payment-rpc", "ftp://x").stderr, "--payment-rpc needs an http or https URL\n");
     assert.match(run("--help").stdout, /\n {2}--payment-rpc <url>\n {17}another RPC for Robinhood Chain, or its testnet on testnet, where\n/);
   });
@@ -4719,7 +4719,7 @@ describe("the command line", () => {
       assert.equal(refused.status, 2, mode);
       assert.ok(refused.stderr.startsWith(`${message}, not ${option}\n\nUsage:\n`), `${mode}: ${refused.stderr.split("\n")[0]}`);
     }
-    assert.ok(run("mainnet").stderr.startsWith("Name what to check: a decision id, --task, --receipt, --entry, --agent, --record, --licence, --papers, --item or --job\n\nUsage:\n"));
+    assert.ok(run("mainnet").stderr.startsWith("Name what to check: a decision id, --task, --receipt, --entry, --agent, --record, --licence, --papers, --item, --job or --payment\n\nUsage:\n"));
     assert.equal(run("nowhere").stderr, 'Unknown network "nowhere": use mainnet, testnet, 274663 or 274630\n');
     // The README gives the usage the tool prints.
     const documented = /## Usage\n\n```text\n([\s\S]*?)\n```/.exec(readFileSync(new URL("../README.md", import.meta.url), "utf8"))[1];

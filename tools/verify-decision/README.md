@@ -12,6 +12,8 @@ And it checks the orders BrainChain's desks send through 0x on Robinhood Chain: 
 
 It also checks the ERC-8183 jobs on Base that BrainChain decides: that each decision applied to a job is the one BrainChain recorded, and that the job paid the side it was decided for. See [ERC-8183 jobs](#erc-8183-jobs).
 
+And it checks payments held in escrow on Base or Robinhood Chain until BrainChain decides on the work: which decision released or returned the money, and where the money went. See [escrowed payments](#escrowed-payments).
+
 ```sh
 npx brainchain-verify mainnet 1 --set v3-5
 npx brainchain-verify mainnet --task 11 --set v3-1
@@ -40,6 +42,7 @@ brainchain-verify <mainnet|testnet|chainId> --licence <agentId> [--service <url>
 brainchain-verify <mainnet|testnet|chainId> --papers <agentId> [--service <url>] [--rpc <url>] [--registry-rpc <url>] [--json]
 brainchain-verify <mainnet|testnet|chainId> --item <itemId> [--service <url>] [--rpc <url>] [--json]
 brainchain-verify mainnet --job <jobId> [--rpc <url>] [--base-rpc <url>] [--payment-rpc <url>] [--offline] [--json]
+brainchain-verify mainnet --payment <tx> [--contract <address>] [--rpc <url>] [--base-rpc <url>] [--payment-rpc <url>] [--offline] [--json]
 brainchain-verify desk-order <tx> [--quote <file|url>] [--rpc <url>] [--json]
 ```
 
@@ -60,12 +63,14 @@ brainchain-verify desk-order <tx> [--quote <file|url>] [--rpc <url>] [--json]
 | `--papers <agentId>` | Check an agent's papers. See [papers](#papers). |
 | `--item <itemId>` | Check a retired exam item against the commitment it was known by. See [exam items](#exam-items). |
 | `--job <jobId>` | Check an ERC-8183 job on Base that BrainChain decided. See [ERC-8183 jobs](#erc-8183-jobs). |
-| `--base-rpc <url>` | With `--job`: another RPC for Base. The job, and any payment on Base behind its decisions, are read from it. Without it, two public RPCs, the second when the first does not answer. |
+| `--payment <tx>` | Check the transaction on Base or Robinhood Chain that released or returned an escrowed payment. See [escrowed payments](#escrowed-payments). |
+| `--contract <address>` | With `--payment`: the BrainChain escrow contract the payment was made under. Needed on a chain where this version lists none. |
+| `--base-rpc <url>` | With `--job` or `--payment`: another RPC for Base. The job or escrowed payment, and any payment on Base behind its decisions, are read from it. Without it, two public RPCs, the second when the first does not answer. |
 | `desk-order <tx>` | Check an order a BrainChain desk sent on Robinhood Chain against the 0x quote it was sent on. See [desk orders](#desk-orders). |
 | `--quote <file\|url>` | With `desk-order`: the order's quote record, from a file or an http(s) URL, in place of the one the desk log names. |
 | `--service <url>` | Another brain host for `--record`, `--licence`, `--papers` and `--item`. Without it, `https://brain.usebrainchain.com` on mainnet and `https://brain.testnet.usebrainchain.com` on testnet. A host on a private address is read only when `--rpc` is on one too. |
 | `--registry-rpc <url>` | Another RPC for Robinhood Chain, where the ERC-8004 registries are. `--entry`, `--agent`, `--licence` and `--papers` read it, and `--record` only with `--epoch`. |
-| `--payment-rpc <url>` | Another RPC for Robinhood Chain, or Robinhood Chain testnet with `testnet`, such as a fork or your own node. A receipt's payment on that chain is read from it, for a decision, `--task`, `--receipt`, `--entry`, `--agent` and `--record`. Without it, the public RPC. Payments on Base and Solana are read from their public RPCs either way, except that `--job` reads Base from `--base-rpc`. See [receipts](#receipts). |
+| `--payment-rpc <url>` | Another RPC for Robinhood Chain, or Robinhood Chain testnet with `testnet`, such as a fork or your own node. A receipt's payment on that chain is read from it, for a decision, `--task`, `--receipt`, `--entry`, `--agent` and `--record`, and so is an escrowed payment there with `--payment`. Without it, the public RPC. Payments on Base and Solana are read from their public RPCs either way, except that `--job` and `--payment` read Base from `--base-rpc`. See [receipts](#receipts). |
 | `--offline` | Fetch no receipt from the brain host, and no attestation from the judges' gateway. A receipt given with `--receipt` is still checked, and each judge's receipt is held to the record without its signature. |
 | `--json` | One JSON object on stdout. |
 | `--version` | Print the version. |
@@ -645,6 +650,34 @@ Each decision is then checked as `brainchain-verify mainnet <decisionId>` checks
 
 The evaluator keeps the key that signed a first decision, and none for a ruling. The contract takes a ruling only from its brain key at the time, and the tool leaves that to the contract. The job contract is upgradeable, and its owner can pause it and, while it is paused, withdraw what it holds.
 
+## Escrowed payments
+
+A buyer can put the price of a piece of work in escrow, to be paid when BrainChain accepts the work and returned when it does not. The money sits in the [commerce-payments](https://github.com/base/commerce-payments) escrow, and a BrainChain contract moves it on a decision BrainChain signs. A larger job can be held once and paid in stages, each on its own decision. [Judged capture on Base](https://github.com/usebrainchain/brainchain/blob/main/docs/escrow.md) describes how a payment is held and moved.
+
+`--payment` takes the transaction that released or returned the money, or that settled one stage, and finds which of the two chains it is on:
+
+```sh
+npx brainchain-verify mainnet --payment <tx> --contract <address>
+```
+
+BrainChain's escrow contracts are not on Base or Robinhood Chain yet, so there is no payment to check until they are, and this version lists no address for them. `--contract` names one. The `contract` line is then a `skip`, because the tool cannot tell you that the contract you named is BrainChain's.
+
+| Check | What passes |
+| --- | --- |
+| `contract` | The contract that moved the payment is one this version lists as BrainChain's on that chain. |
+| `payment` | The task and the confidence bar are the ones the payer signed for. For a job in stages, the plan the contract holds hashes to the one the payer signed. |
+| `signer` | The decision was signed by the key the payment has been bound to since it was held, and the `DecisionLog` had named that key BrainChain's by the time the money moved. |
+| `decision` | The `DecisionLog` holds the decision the payment names, with the answer and confidence that were signed. A payment can also go back without a decision, when the task ended before it was graded. |
+| `task` | For a task on BrainChain's board: the decision is the last one the board applied to it with confidence, and the board paid the worker or refunded the task to match. |
+| `outcome` | An accept at or above the bar pays. Anything else returns the money, or pays nothing for the stage. |
+| `paid` | In that transaction the seller received the price less the fee the payer signed for, or the payer got everything back. The last decision on a job in stages also returns what was held for the refused ones. |
+
+The decision is then checked as `brainchain-verify mainnet <decisionId>` checks it. When a seller had its own work judged, one more line, `payment-terms`, says whether the brief, levels and checks in the question are the ones the buyer signed for.
+
+A payment for a task on the board carries an id that the board does not know. What ties it to the task is the decision BrainChain signed for it, so compare the task named on the `task` line with the one you paid for.
+
+The tool checks one payment, or one stage, per transaction, and exits 1 on a transaction that settles several. It does the same when the payer took the money back after the deadline, since no decision moved it.
+
 ## What it cannot check
 
 That Jev produced the answer. Jev's answers carry no signature from the service that runs Jev: BrainChain records them, and the contracts bound what a recorded answer can do. A decision that passes every check has the question, answer and probabilities the chain acted on. The [trust model](https://docs.usebrainchain.com/trust-model) explains what the chain relies on and what bounds it.
@@ -676,7 +709,7 @@ Testnet's brain was replaced on 2026-11-20 and its records started fresh, so the
 | Code | Meaning |
 | --- | --- |
 | 0 | Every check that could run passed. Skips do not fail a decision. A `withheld` verdict also exits 0, so read the verdict if you need to tell it from a full match. |
-| 1 | A check failed, a check could not run (an `ERROR` line, such as a record, brief or receipt the host did not serve), or the decision or entry could not be read: an unknown id, a task with no decisions, an entry the registry does not hold, an RPC error, a `--receipt` that cannot be read or is not a receipt. An agent with no record on the brain host, an item the host has not published, an agent with no licence, and stale papers or licences exit 1 too, and so does a `desk-order` transaction that is not a desk order, reverted, or has no quote record the tool can read. A job that `--job` does not find on Base, or that BrainChain has not decided, exits 1 as well. |
+| 1 | A check failed, a check could not run (an `ERROR` line, such as a record, brief or receipt the host did not serve), or the decision or entry could not be read: an unknown id, a task with no decisions, an entry the registry does not hold, an RPC error, a `--receipt` that cannot be read or is not a receipt. An agent with no record on the brain host, an item the host has not published, an agent with no licence, and stale papers or licences exit 1 too, and so does a `desk-order` transaction that is not a desk order, reverted, or has no quote record the tool can read. A job that `--job` does not find on Base, or that BrainChain has not decided, exits 1 as well, and so does a `--payment` transaction that is on neither chain, reverted, or settled no payment on a decision. |
 | 2 | Bad arguments, or an RPC that serves another chain. |
 
 ## JSON
@@ -730,6 +763,8 @@ With `--record`, `--licence`, `--papers` or `--item`, the object holds `network`
 - `--item` adds the item's `id`, its `title` and `template`, and `retired` with the host's `uses`, `passed` and `retiredAt`.
 
 With `--job`, the object holds `network`, `chainId`, `verdict`, `failed`, `errors`, `skipped`, the `job`, the `checks` on Base, `decisions` and `notChecked`. `job` holds its `id`, `contract`, `status`, `client`, `provider`, `budget`, `token`, `symbol`, `decimals` and `deliverable`, with the settling transaction as `settledIn`. Each of `decisions` is a decision as above, with the `set` that holds it, its `role` (`first decision` or `ruling`), its own `verdict` and its `checks`.
+
+With `--payment`, the object holds `network`, `chainId`, `verdict`, `failed`, `errors`, `skipped`, the `payment`, the `checks` on it, `decisions` and `notChecked`. `payment` holds the escrow's `id` for it, its `chain` and `chainId`, the `contract`, the transaction as `settledIn` and its `outcome`: `captured`, `returned`, or `refused` for a stage that pays nothing. Once its terms are read it also holds the `payer`, `receiver`, `amount`, `token`, `symbol` and `decimals`, and for a job in stages the `stage`, from 1, and the number of `stages`. `amount` is all the payer signed for, as a string in the token's smallest units. `decisions` holds the decision with its `set`, `verdict` and `checks`, and is empty when the payment went back without one.
 
 With `desk-order`, the object holds `chain`, `chainId`, `verdict`, `failed`, `errors`, `skipped`, the transaction as `tx`, the `mandate`, the `order`, the `record` read, the `checks` and `notChecked`. `order` is the order as the chain records it: `desk`, `token`, `buy`, `amountIn`, `amountOut`, `minOut`, `floor`, `feedPrice`, `reasoning`, the quote's digest as `quote`, `settler`, `sender`, `block` and `minedAt` in seconds since the epoch, with the token's `symbol` and `decimals` where it gives them. Amounts are strings in the token's smallest units. `record` holds the `uri` read and `listed`, true when the desk log named it.
 

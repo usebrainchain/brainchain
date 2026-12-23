@@ -7,6 +7,7 @@ Changes to `brainchain-verify`, the npm package built from this directory. The f
 ### Added
 
 - `--job <jobId>` checks an ERC-8183 job on Base that names BrainChain's evaluator. It rebuilds the message the evaluator applied from the decision BrainChain's `DecisionLog` holds and compares digests, checks each decision's record against the job's description and deliverable, and reads from the settling transaction that the job ended as decided, that the money went to the right side and, after an appeal, that the bond did. `--base-rpc` names another RPC for Base.
+- `--payment <tx>` checks a payment held in escrow on Base or Robinhood Chain until BrainChain decided on the work, from the transaction that released or returned it. It holds the signed decision to the one in BrainChain's `DecisionLog`, the terms to what the payer signed, and the money moved to what the decision requires, for a whole payment or one stage of a job. `--contract` names the escrow contract, since this version lists none.
 
 ## [0.19.2] - 2026-12-21
 

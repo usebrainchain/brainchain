@@ -93,6 +93,15 @@ const percent = (bps: number) => `${bps / 100}%`;
 const utc = (seconds: bigint) => `${new Date(Number(seconds) * 1000).toISOString().replace("T", " ").slice(0, 19)} UTC`;
 const does = (completes: boolean) => (completes ? "completes the job" : "rejects the job");
 
+/** How to show amounts of a token. Only for display, so one that does not answer is shown by its address. */
+export async function tokenOf(client: PublicClient, address: Address): Promise<{ symbol?: string; decimals?: number }> {
+  const [symbol, decimals] = await Promise.all([
+    client.readContract({ address, abi: tokenAbi, functionName: "symbol" }).catch(() => undefined),
+    client.readContract({ address, abi: tokenAbi, functionName: "decimals" }).catch(() => undefined),
+  ]);
+  return { ...(symbol !== undefined && /^[\p{L}\p{N}.\-]{1,16}$/u.test(symbol) ? { symbol } : {}), ...(decimals === undefined ? {} : { decimals }) };
+}
+
 /** Throws when Base holds no such job, or none BrainChain has decided; anything else is a check. */
 export async function verifyJob(ctx: Context, base: PublicClient, id: bigint): Promise<JobReport> {
   const [job, hold, judgment, bar] = await Promise.all([
@@ -108,13 +117,8 @@ export async function verifyJob(ctx: Context, base: PublicClient, id: bigint): P
   if (!status) throw new Error(`Job ${id} has status ${job.status}, which this version does not know`);
   if (!judgment.decided) throw new Error(`BrainChain has made no decision on job ${id}, which is ${status}`);
 
-  const [symbol, decimals] = await Promise.all([
-    // Only for display, so a token that does not answer is shown by its address.
-    base.readContract({ address: job.paymentToken, abi: tokenAbi, functionName: "symbol" }).catch(() => undefined),
-    base.readContract({ address: job.paymentToken, abi: tokenAbi, functionName: "decimals" }).catch(() => undefined),
-  ]);
-  const shown = symbol !== undefined && /^[\p{L}\p{N}.\-]{1,16}$/u.test(symbol) ? symbol : undefined;
-  const amount = (units: bigint) => `${decimals === undefined ? `${units} units` : formatUnits(units, decimals)} ${shown ?? `of ${short(job.paymentToken)}`}`;
+  const token = await tokenOf(base, job.paymentToken);
+  const amount = (units: bigint) => `${token.decimals === undefined ? `${units} units` : formatUnits(units, token.decimals)} ${token.symbol ?? `of ${short(job.paymentToken)}`}`;
   const report: JobReport = {
     job: {
       id: id.toString(),
@@ -124,8 +128,7 @@ export async function verifyJob(ctx: Context, base: PublicClient, id: bigint): P
       provider: job.provider,
       budget: job.budget.toString(),
       token: job.paymentToken,
-      ...(shown ? { symbol: shown } : {}),
-      ...(decimals === undefined ? {} : { decimals }),
+      ...token,
       deliverable: hold.deliverable,
     },
     checks: [],
