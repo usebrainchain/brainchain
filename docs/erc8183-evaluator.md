@@ -7,7 +7,30 @@ Two contracts do this:
 - [`Erc8183Evaluator`](../src/evaluators/Erc8183Evaluator.sol) is the job's evaluator. It completes or rejects a job only on a decision signed by BrainChain's brain key, about that job and the deliverable its provider submitted. It works only with hooks its owner has allowed.
 - [`Erc8183AppealHook`](../src/evaluators/Erc8183AppealHook.sol) is the job's hook. It holds the evaluator's decision for an appeal window, takes the appeal and its bond, pays the bond out when the job settles, and caps the budget of the jobs it serves.
 
-Neither contract is deployed yet. They follow ERC-8183 (status Draft) as written in the reference repository, [erc-8183/base-contracts](https://github.com/erc-8183/base-contracts) at commit `142e669`, and its job contract `ERC8183`.
+Both have been live on Base since 21 December 2026, with a job contract for them to serve. BrainChain does not judge jobs there yet, so do not fund one: a job nobody decides refunds its client only after it expires. [Live on Base](#live-on-base) lists the addresses and the terms.
+
+They follow ERC-8183 (status Draft) as written in the reference repository, [erc-8183/base-contracts](https://github.com/erc-8183/base-contracts) at commit `142e669`, and its job contract `ERC8183`.
+
+## Live on Base
+
+| Contract | Address on Base |
+| --- | --- |
+| Job contract (`ERC8183`, behind a proxy) | [`0x81B74E2A0f999C41bCE4C54888A66C8eBBC959e2`](https://basescan.org/address/0x81B74E2A0f999C41bCE4C54888A66C8eBBC959e2) |
+| Evaluator | [`0x1706ed5B7acFdC0540b36D85369B0B3A51651B55`](https://basescan.org/address/0x1706ed5B7acFdC0540b36D85369B0B3A51651B55) |
+| Appeal hook | [`0xEc4FD1F96FddC08088Ac997267d6F33925729dA9`](https://basescan.org/address/0xEc4FD1F96FddC08088Ac997267d6F33925729dA9) |
+| Owner of all three, a Safe that needs both of its two keys | [`0x2133fB57664d3a5A7b70209B2a86Def9Fd605E57`](https://basescan.org/address/0x2133fB57664d3a5A7b70209B2a86Def9Fd605E57) |
+
+| Term | Value on 23 December 2026 | Read it with |
+| --- | --- | --- |
+| Token | USDC | |
+| Largest budget | 25 USDC | `capOf(token)` on the hook |
+| Appeal bond | 1 USDC | `bondOf(token)` on the hook |
+| Appeal window | 24 hours | `window()` on the hook |
+| Ruling period | 48 hours | `rulingPeriod()` on the hook |
+| Confidence bar | 80% | `minConfidenceBps()` on the evaluator |
+| Wait before a new brain key or hook counts | 24 hours | `delay()` on the evaluator |
+
+The owner can change the bond and the cap for jobs funded later, so read them before you fund a job. The windows, the bar and the wait are fixed.
 
 ## ERC-8183 in brief
 
@@ -162,6 +185,14 @@ The evaluator holds no job money. If the job contract's admin sets an evaluator 
 - the hook, with a 24-hour appeal window, a 48-hour ruling period, a 1 USDC bond and a 25 USDC cap.
 
 All three belong to the owners' Safe from their first block, and the key that sends the deployment holds no role in any of them. Each is created through the CREATE2 factory at a fixed salt, so its address follows from the Safe and the brain key alone. The script then prints the Safe's five calls: allow USDC and whitelist the hook on the job contract, set the hook's bond and cap, and propose the hook to the evaluator. A day later, anyone calls `acceptHook` and the evaluator can take its first job. Run with `--sig "status()"`, the script checks a deployment and reports which of the calls are in place.
+
+To check the live deployment from this source, check out the submodules without their own submodules. Nested ones change the metadata hash the compiler appends to the bytecode, and with it every address the script derives. `BRAIN` is the key the evaluator was deployed with.
+
+```sh
+git submodule update --init
+SAFE=0x2133fB57664d3a5A7b70209B2a86Def9Fd605E57 BRAIN=0xB7c8646F199D880542175D93961166efea8FD08f \
+  forge script script/DeployErc8183Base.s.sol --sig "status()" --rpc-url https://mainnet.base.org
+```
 
 A client funding a job under these terms sets `expiredAt` at least 72 hours after it expects the first decision: a 24-hour window and a 48-hour ruling period.
 
