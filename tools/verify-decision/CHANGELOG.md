@@ -2,6 +2,12 @@
 
 Changes to `brainchain-verify`, the npm package built from this directory. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are npm publish dates, in UTC.
 
+## [Unreleased]
+
+### Added
+
+- `--job <jobId>` checks an ERC-8183 job on Base that names BrainChain's evaluator. It rebuilds the message the evaluator applied from the decision BrainChain's `DecisionLog` holds and compares digests, checks each decision's record against the job's description and deliverable, and reads from the settling transaction that the job ended as decided, that the money went to the right side and, after an appeal, that the bond did. `--base-rpc` names another RPC for Base.
+
 ## [0.19.2] - 2026-12-21
 
 ### Fixed

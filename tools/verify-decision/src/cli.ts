@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 import { createRequire } from "node:module";
 
-import { createPublicClient, formatUnits, type Hex, type PublicClient } from "viem";
+import { createPublicClient, fallback, formatUnits, type Hex, type PublicClient } from "viem";
 
 import { decisionLogAbi, taskBoardAbi } from "./abi.js";
 import { NETWORKS, type ContractSet } from "./deployments.js";
+import { JOB_CHAIN, verifyJob, type JobReport } from "./jobs.js";
+import { BASE_RPCS } from "./phala.js";
 import { DESK_CHAIN, DESK_MANDATE, DESK_RPC, verifyDeskOrder, type DeskOrderReport } from "./desks.js";
 import {
   balancesFrom,
@@ -42,7 +44,7 @@ import {
   type Status,
 } from "./verify.js";
 
-type Option = "--set" | "--epoch" | "--service" | "--rpc" | "--registry-rpc" | "--payment-rpc" | "--offline" | "--salt";
+type Option = "--set" | "--epoch" | "--service" | "--rpc" | "--registry-rpc" | "--payment-rpc" | "--base-rpc" | "--offline" | "--salt";
 
 interface Mode {
   /** The option that names the mode. A decision id names its own. */
@@ -63,8 +65,9 @@ const MODES: Mode[] = [
   { flag: "--licence", shape: "<mainnet|testnet|chainId> --licence <agentId>", options: ["--service", "--rpc", "--registry-rpc"] },
   { flag: "--papers", shape: "<mainnet|testnet|chainId> --papers <agentId>", options: ["--service", "--rpc", "--registry-rpc"] },
   { flag: "--item", shape: "<mainnet|testnet|chainId> --item <itemId>", options: ["--service", "--rpc"] },
+  { flag: "--job", shape: "mainnet --job <jobId>", options: ["--rpc", "--base-rpc", "--payment-rpc", "--offline"] },
 ];
-const VALUES: Partial<Record<Option, string>> = { "--salt": "<0x…>", "--set": "<TaskBoard>", "--service": "<url>", "--rpc": "<url>", "--registry-rpc": "<url>", "--payment-rpc": "<url>" };
+const VALUES: Partial<Record<Option, string>> = { "--salt": "<0x…>", "--set": "<TaskBoard>", "--service": "<url>", "--rpc": "<url>", "--registry-rpc": "<url>", "--payment-rpc": "<url>", "--base-rpc": "<url>" };
 const list = (items: string[], last = "and"): string => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} ${last} ${items.at(-1)}`);
 const usageLine = (m: Mode): string => `  brainchain-verify ${m.shape} ${m.options.map((o) => `[${VALUES[o] ? `${o} ${VALUES[o]}` : o}]`).join(" ")} [--json]`;
 
@@ -75,8 +78,9 @@ ${MODES.map(usageLine).join("\n")}
 Checks a BrainChain decision against the chain: reads it from the DecisionLog,
 fetches the published record, recomputes its hashes and confidence, and applies
 the task's thresholds as the contracts do. Checks what the brain host signs
-about an agent the same way: its record, licences and papers, and an order a
-desk sent through 0x against the quote 0x signed for it. Needs no keys.
+about an agent the same way: its record, licences and papers, an order a desk
+sent through 0x against the quote 0x signed for it, and an ERC-8183 job on Base
+against the decisions that settled it. Needs no keys.
 
   --task <id>    check every decision about one task
   --receipt <r>  check the receipt for a paid job, from a file or a URL, against
@@ -101,6 +105,8 @@ desk sent through 0x against the quote 0x signed for it. Needs no keys.
                  name
   --item <id>    check a retired exam item against the commitment it was known
                  by while it was in use
+  --job <id>     check an ERC-8183 job on Base that names BrainChain's evaluator:
+                 the decisions applied to it, how it settled and who was paid
   desk-order <tx>
                  check an order a BrainChain desk sent on Robinhood Chain
                  against the 0x quote it was sent on: 0x's signature, the
@@ -126,6 +132,8 @@ desk sent through 0x against the quote 0x signed for it. Needs no keys.
   --payment-rpc <url>
                  another RPC for Robinhood Chain, or its testnet on testnet, where
                  a receipt's payment is read; without it, the public RPC
+  --base-rpc <url>
+                 with --job: another RPC for Base, where the job is
   --json         one JSON object on stdout
   --version      print the version
 
@@ -208,6 +216,8 @@ async function main(): Promise<void> {
   const licenceArg = flag("--licence");
   const papersArg = flag("--papers");
   const itemArg = flag("--item");
+  const jobArg = flag("--job");
+  const baseRpcArg = flag("--base-rpc");
   const serviceArg = flag("--service");
   const quoteArg = flag("--quote");
   const saltArg = flag("--salt");
@@ -219,6 +229,7 @@ async function main(): Promise<void> {
   if (rpcArg !== undefined && !web(rpcArg)) fail("--rpc needs an http or https URL", 2);
   if (registryRpcArg !== undefined && !web(registryRpcArg)) fail("--registry-rpc needs an http or https URL", 2);
   if (paymentRpcArg !== undefined && !web(paymentRpcArg)) fail("--payment-rpc needs an http or https URL", 2);
+  if (baseRpcArg !== undefined && !web(baseRpcArg)) fail("--base-rpc needs an http or https URL", 2);
   if (serviceArg !== undefined && !web(serviceArg)) fail("--service needs an http or https URL", 2);
 
   const TAGS = { ok: "ok", fail: "FAIL", skip: "skip", error: "ERROR" } as const;
@@ -238,7 +249,7 @@ async function main(): Promise<void> {
   const network = foundNetwork;
   if (extra.length > 0) usage("Too many arguments");
   if (taskArg !== undefined && receiptArg !== undefined) usage("A receipt is for one decision: name it, not a task");
-  const flagged: Record<string, string | undefined> = { "--task": taskArg, "--receipt": receiptArg, "--entry": entryArg, "--agent": agentArg, "--record": recordArg, "--licence": licenceArg, "--papers": papersArg, "--item": itemArg };
+  const flagged: Record<string, string | undefined> = { "--task": taskArg, "--receipt": receiptArg, "--entry": entryArg, "--agent": agentArg, "--record": recordArg, "--licence": licenceArg, "--papers": papersArg, "--item": itemArg, "--job": jobArg };
   // A decision id is a mode alone, and with --receipt it names the decision the receipt is held to.
   const asked = MODES.filter((m) => (m.flag === undefined ? idArg !== undefined && receiptArg === undefined : flagged[m.flag] !== undefined));
   const modes = list(MODES.map((m) => m.flag ?? "a decision id"), "or");
@@ -252,6 +263,7 @@ async function main(): Promise<void> {
     "--rpc": rpcArg !== undefined,
     "--registry-rpc": registryRpcArg !== undefined,
     "--payment-rpc": paymentRpcArg !== undefined,
+    "--base-rpc": baseRpcArg !== undefined,
     "--offline": offline,
     "--salt": saltArg !== undefined,
   };
@@ -271,12 +283,16 @@ async function main(): Promise<void> {
   // BrainChain settles on the chain its registries are on, so a receipt's own network is that one: Robinhood Chain, or its testnet.
   const { name: paymentChain, chainId: paymentChainId } = SERVICES[network.chainId]!.identity;
   const payment = paymentRpcArg === undefined ? undefined : { client: createPublicClient({ transport: rpcTransport(paymentChain, paymentRpcArg) }), chainId: paymentChainId };
-  const balances = paymentRpcArg === undefined ? undefined : balancesFrom({ ...PAYMENT_RPCS, [`eip155:${paymentChainId}`]: paymentRpcArg });
+  const balances =
+    paymentRpcArg === undefined && baseRpcArg === undefined
+      ? undefined
+      : balancesFrom({ ...PAYMENT_RPCS, ...(paymentRpcArg === undefined ? {} : { [`eip155:${paymentChainId}`]: paymentRpcArg }), ...(baseRpcArg === undefined ? {} : { [`eip155:${JOB_CHAIN}`]: baseRpcArg }) });
   // With --task or --agent, one decision or entry the RPC cannot read is an error line of its own, and the rest still run.
   const unread = (what: string, error: unknown): Check => ({ name: "rpc", status: "error", message: `could not check ${what}: ${errorMessage(error)}` });
   const ENTRY_TAGS: Record<EntryOutcome, string> = { match: "match", "no-receipt": "no receipt", withheld: "withheld", mismatch: "MISMATCH", unverified: "UNVERIFIED" };
   if (reputation) await checkEntries();
   if (hosted) await checkHosted();
+  if (jobArg !== undefined) await checkJob(jobArg);
 
   if (saltArg !== undefined && !/^0x[0-9a-fA-F]{64}$/.test(saltArg)) fail("--salt is the 32 bytes the order read returns as paymentSalt, written as 0x and 64 hex digits", 2);
   const read = receiptArg === undefined ? undefined : await readReceipt(client, receiptArg).catch((error: unknown) => fail(errorMessage(error)));
@@ -699,6 +715,33 @@ async function main(): Promise<void> {
     }
   }
 
+  /** --job: an ERC-8183 job on Base, held to the decisions BrainChain's log records. */
+  async function checkJob(id: string): Promise<never> {
+    if (network.name !== NETWORKS.mainnet.name) fail("BrainChain judges ERC-8183 jobs on Base from mainnet only, so --job reads mainnet", 2);
+    if (!isId(id)) fail("A job id is a whole number from 1 to 2^256 - 1, written without leading zeros", 2);
+    const base = createPublicClient({ transport: fallback((baseRpcArg === undefined ? BASE_RPCS : [baseRpcArg]).map((url) => rpcTransport("Base", url))) });
+    let r: JobReport;
+    try {
+      await sameChain();
+      const chainId = await base.getChainId();
+      if (chainId !== JOB_CHAIN) fail(`The Base RPC serves chain ${chainId}, not Base (${JOB_CHAIN})`, 2);
+      r = await verifyJob({ client, network, set: network.sets[0]!, briefs: new Map(), offline, balances }, base, BigInt(id));
+    } catch (error) {
+      failWith(error);
+    }
+    const lines = r.checks.map(line);
+    for (const d of r.decisions) lines.push("", `Decision ${d.id} in set ${d.set}, the ${d.role}`, ...d.checks.map(line));
+    reportHosted({
+      header: `ERC-8183 job ${r.job.id} on Base (job contract ${r.job.contract})`,
+      checks: [...r.checks, ...r.decisions.flatMap((d) => d.checks)],
+      withheld: r.decisions.filter((d) => d.withheld),
+      fields: { ...r, decisions: r.decisions.map((d) => ({ ...d, verdict: outcomeOf([d]) })) },
+      lines,
+      match: "The job was settled as the decisions on BrainChain's log require.",
+      notChecked: "that a model gave the answer a record says it gave, or what the job contract's owner can do with it. The contract is upgradeable, and its owner can pause it.",
+    });
+  }
+
   /** desk-order: a desk's order on Robinhood Chain, held to the signed 0x quote it was sent on. */
   async function checkDeskOrder(): Promise<never> {
     const [, hash, ...more] = args;
@@ -712,6 +755,8 @@ async function main(): Promise<void> {
       "--agent": agentArg !== undefined,
       "--registry-rpc": registryRpcArg !== undefined,
       "--payment-rpc": paymentRpcArg !== undefined,
+      "--base-rpc": baseRpcArg !== undefined,
+      "--job": jobArg !== undefined,
       "--record": recordArg !== undefined,
       "--licence": licenceArg !== undefined,
       "--papers": papersArg !== undefined,

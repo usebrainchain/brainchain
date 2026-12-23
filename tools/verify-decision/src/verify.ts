@@ -145,6 +145,23 @@ export interface Context {
   leanCheckers?: readonly string[];
 }
 
+/** The work an ERC-8183 job on Base holds, for a grade that decided it. */
+export interface JobWork {
+  /** The job's description. */
+  brief: string;
+  /** keccak256 of the result's UTF-8 text, as the provider submitted it. */
+  deliverable: Hex;
+  /** On a ruling. */
+  appeal?: JobAppeal;
+}
+
+/** The appeal a ruling on an ERC-8183 job decides. `outcome` is what the first decision does, and `decision` its id. */
+export interface JobAppeal {
+  appellant: "client" | "provider";
+  outcome: "complete" | "reject";
+  decision: string;
+}
+
 /** A session record a judge's receipt cites, and the host it was read from. */
 export interface CitedSession {
   record: unknown;
@@ -267,6 +284,8 @@ interface State {
   key?: unknown;
   /** Each claim's quote looked for on the page it cites, with what BrainChain kept of reading the page. */
   quotes?: unknown;
+  /** On a ruling on an ERC-8183 job: who appealed, the outcome under appeal and the first decision. */
+  jobAppeal?: { appellant?: unknown; outcome?: unknown; firstDecision?: { decision?: unknown } };
 }
 
 type Decision = Awaited<ReturnType<typeof readDecision>>;
@@ -900,8 +919,11 @@ const HISTORY = "https://github.com/usebrainchain/brainchain/tree/main/tools/ver
 // Testnet's records started fresh when its brain was replaced on 2026-11-20, so the host serves none from before that day.
 const TESTNET = { chainId: 274630, freshFrom: BigInt(Date.UTC(2026, 10, 20) / 1000) };
 
-/** `receipt` is one the caller kept. Without it, the receipt of a paid grade or ruling is fetched from the host that serves its record, unless the context is offline. */
-export async function verifyDecision(ctx: Context, id: bigint, receipt?: GivenReceipt): Promise<DecisionReport> {
+/**
+ * `receipt` is one the caller kept. Without it, the receipt of a paid grade or ruling is fetched from the host that serves its record, unless the context is offline.
+ * `work` is the ERC-8183 job the decision was applied to, which its record must be about.
+ */
+export async function verifyDecision(ctx: Context, id: bigint, receipt?: GivenReceipt, work?: JobWork): Promise<DecisionReport> {
   const { client, network, set } = ctx;
   const c = new Checks();
   const decision = await readDecision(ctx, id);
@@ -1107,8 +1129,9 @@ export async function verifyDecision(ctx: Context, id: bigint, receipt?: GivenRe
           : "An ACP evaluation runs no checks",
     });
     checkOutsideGrade(c, record, report.withheld === true);
-    c.add("threshold", "skip", "threshold: no task on this chain, so no board applied this grade; the caller received the verdict");
+    if (!work) c.add("threshold", "skip", "threshold: no task on this chain, so no board applied this grade; the caller received the verdict");
   }
+  if (work) checkWork(c, state, work, outside, report.withheld === true);
   checkShaped(c, decision, record, state, report);
   checkKey(c, decision, record, state, task !== undefined);
   checkQuotes(c, decision, record, state, report.withheld === true);
@@ -1582,6 +1605,40 @@ function ownPassLevel(c: Checks, record: Published): { levels: number; passFrom:
 }
 
 // No brief on chain to compare with. payloadHash commits a whole record's levels and pass level, and nothing commits a withheld record's.
+// How the brain opens the brief of a paid grade (gradeBrief in grades.ts). One that decides an agreement carries no title.
+const GRADE_OPENING = "Work delivered outside BrainChain, sent in for a grade. Nobody was hired here; judge the result against the brief below.";
+
+/** Holds a grade to the ERC-8183 job it was applied to: the same brief, the same deliverable and, on a ruling, the same appeal. */
+function checkWork(c: Checks, state: State, work: JobWork, outside: Outside | undefined, withheld: boolean): void {
+  if (outside?.rule !== "x402-grade") return c.add("job-brief", "fail", "job brief: this decision is not a paid grade, the only kind that decides an ERC-8183 job");
+  c.check(
+    "job-brief",
+    state.task?.brief === `${GRADE_OPENING}\n\n${work.brief.trim()}`,
+    "job brief: the question quotes the job's description, as Base holds it",
+    "job brief: the brief in the question is not the job's description on Base",
+  );
+  if (withheld) {
+    c.add("job-result", "skip", "job result: this copy is served without the work, so it cannot be held to the deliverable on Base");
+  } else {
+    // toHex, not toBytes, which reads text that looks like hex as the bytes it spells.
+    c.check(
+      "job-result",
+      typeof state.result === "string" && keccak256(toHex(state.result)) === work.deliverable,
+      `job result: the work graded hashes to the deliverable the provider submitted, ${short(work.deliverable)}`,
+      `job result: the work graded is not the deliverable the provider submitted, ${short(work.deliverable)}`,
+    );
+  }
+  const { appeal } = work;
+  const shown = state.jobAppeal;
+  if (!appeal && shown === undefined) return;
+  c.check(
+    "job-appeal",
+    appeal !== undefined && shown?.appellant === appeal.appellant && shown.outcome === appeal.outcome && shown.firstDecision?.decision === appeal.decision,
+    `job appeal: the judges were shown the ${appeal?.appellant}'s appeal of decision ${appeal?.decision}`,
+    appeal ? `job appeal: the judges were not shown the ${appeal.appellant}'s appeal of decision ${appeal.decision}` : "job appeal: the judges were shown an appeal, but this is the first decision on the job",
+  );
+}
+
 function checkOutsideGrade(c: Checks, record: Published, withheld: boolean): void {
   const own = ownPassLevel(c, record);
   if (!own) return;
@@ -3886,7 +3943,7 @@ async function readBrains(client: PublicClient, set: ContractSet): Promise<Tenur
 }
 
 /** What the brain key signed: under which key and log, and when it says it did. */
-interface Statement {
+export interface Statement {
   chainId: number;
   decisionLog: Address;
   brain: Address;
@@ -3901,7 +3958,7 @@ interface Statement {
  * anchors a record in the present is a head signed now by the brain of the
  * active log, so a statement of the present must name the active set's log.
  */
-async function brainFault(ctx: Context, s: Statement, present = false): Promise<string | undefined> {
+export async function brainFault(ctx: Context, s: Statement, present = false): Promise<string | undefined> {
   const { network } = ctx;
   if (s.chainId !== network.chainId) return `it names chain ${s.chainId}, not ${network.name} (${network.chainId})`;
   const set = network.sets.find((x) => eq(x.log, s.decisionLog));
