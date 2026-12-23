@@ -30,7 +30,7 @@ They follow ERC-8183 (status Draft) as written in the reference repository, [erc
 | Confidence bar | 80% | `minConfidenceBps()` on the evaluator |
 | Wait before a new brain key or hook counts | 24 hours | `delay()` on the evaluator |
 
-The owner can change the bond and the cap for jobs funded later, so read them before you fund a job. The windows, the bar and the wait are fixed.
+The owner can change the bond, the cap and both periods for jobs funded later, so read them before you fund a job. A funded job keeps its own. The confidence bar and the wait are fixed.
 
 ## ERC-8183 in brief
 
