@@ -220,6 +220,7 @@ The [tool's README](tools/verify-decision/README.md) lists every check. [docs/de
 | [`deployments/`](deployments) | Addresses of the active and retired sets on mainnet and testnet |
 | [`docs/`](docs) | Architecture, decision records, escrow, the ERC-8183 evaluator and operator roles |
 | [`tools/verify-decision/`](tools/verify-decision) | `brainchain-verify`, published to npm |
+| [`replay-week.mjs`](tools/verify-decision/scripts/replay-week.mjs) | A week's grades put to a model that judged none of them ([docs/weekly-replay.md](docs/weekly-replay.md)) |
 | [`tools/latency.mjs`](tools/latency.mjs) | Time per task step, read from board events (`node tools/latency.mjs`) |
 
 ## Security
