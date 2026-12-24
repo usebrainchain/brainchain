@@ -44,7 +44,7 @@ These contracts are in this repository but not deployed yet:
 
 Two Safe modules are live on the treasury Safe on Robinhood Chain.
 
-[`CappedTransferModule`](src/safe/CappedTransferModule.sol), a Safe module for capped top-ups ([docs/operator-roles.md](docs/operator-roles.md)), has one copy live: it tops up the wallet that pays for BrainChain's reviews of its own pull requests, from the treasury Safe on Robinhood Chain, at most 3 USDG a day. The desk's copies are not deployed yet.
+[`CappedTransferModuleV2`](src/safe/CappedTransferModuleV2.sol), a Safe module for capped top-ups ([docs/operator-roles.md](docs/operator-roles.md#capped-top-ups)), lets BrainChain's operator key pay running costs from the owners' Safes on BrainChain, Robinhood Chain and Base: each copy pays one recipient, within a cap per UTC day and per 30 days. `node tools/operator.mjs` shows every copy and its limits.
 
 [`FeeShareModule`](src/safe/FeeShareModule.sol), a Safe module that passes the treasury Safe's share of $BRAIN's trading fee into locked liquidity ([docs/operator-roles.md](docs/operator-roles.md#passing-the-liquidity-share-to-the-lock)), is live at `0xFD268Ae2c1Ec0Db03C3C6b17E1AEDE973729FE29` on the treasury Safe on Robinhood Chain since 18 November 2026.
 
@@ -222,6 +222,7 @@ The [tool's README](tools/verify-decision/README.md) lists every check. [docs/de
 | [`tools/verify-decision/`](tools/verify-decision) | `brainchain-verify`, published to npm |
 | [`tools/latency.mjs`](tools/latency.mjs) | Time per task step, read from board events (`node tools/latency.mjs`) |
 | [`tools/validators.mjs`](tools/validators.mjs) | Who validates BrainChain and what each validator has done ([docs/validators.md](docs/validators.md)) |
+| [`tools/operator.mjs`](tools/operator.mjs) | What BrainChain's operator key can do and spend without the owners ([docs/operator-roles.md](docs/operator-roles.md#check-it-yourself)) |
 
 ## Security
 

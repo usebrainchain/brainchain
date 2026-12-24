@@ -46,7 +46,13 @@ const wordAt = (data, word) => `0x${data.slice(2 + 64 * word, 2 + 64 * (word + 1
 const argument = (address) => address.slice(2).toLowerCase().padStart(64, "0");
 
 /** The node answered with a JSON-RPC error rather than failing to answer. */
-export class RpcError extends Error {}
+export class RpcError extends Error {
+  constructor(message, { code, data } = {}) {
+    super(message);
+    this.code = code;
+    this.data = data;
+  }
+}
 
 export function client(url, { retries = 4, wait = 1000 } = {}) {
   async function post(payload) {
@@ -72,7 +78,7 @@ export function client(url, { retries = 4, wait = 1000 } = {}) {
 
   async function rpc(method, params = []) {
     const body = await post({ jsonrpc: "2.0", id: 1, method, params });
-    if (body.error) throw new RpcError(body.error.message ?? JSON.stringify(body.error));
+    if (body.error) throw new RpcError(body.error.message ?? JSON.stringify(body.error), body.error);
     return body.result;
   }
 

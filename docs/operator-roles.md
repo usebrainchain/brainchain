@@ -1,14 +1,39 @@
 # Operator roles
 
-BrainChain's operator key, `0x70C665780E43BA1496a4E691e408F24844dB58eC`, runs routine jobs around the clock. Two of those jobs wait for both Safe owners to sign: topping up the desk's USDG, and executing a timelock operation once its delay has passed. This page describes a narrow power for each. Neither is in place for these jobs yet: the desk's copies of `CappedTransferModule` are not deployed, and the operator does not hold the timelock's executor role. One copy of the module is live for another recipient, described below. A third narrow power is in place: passing the treasury Safe's liquidity share to $BRAIN's lock, also described below. With these in place, the owners keep every other power and can take any of them back with a Safe transaction.
+BrainChain's operator key, `0x70C665780E43BA1496a4E691e408F24844dB58eC`, runs routine jobs around the clock. It pays running costs from the owners' Safes without waiting for both owners to sign, and only through Safe modules that fix who is paid and cap how much. The owners keep every other power and can take any of these back with a Safe transaction.
+
+One more narrow power is described below and not in place: executing a timelock operation once its delay has passed. The operator does not hold the timelock's executor role.
+
+## Check it yourself
+
+With Node.js 22 or later, from a clone of this repository:
+
+```sh
+node tools/operator.mjs
+```
+
+It needs no key and sends nothing. It reads the owners' Safes on BrainChain, Robinhood Chain and Base, and the admin timelocks on BrainChain and Robinhood Chain, and prints:
+
+- how many owners each Safe needs, and every module enabled on it;
+- for each module, who it pays, its caps, and what has been sent today and in the last 30 days;
+- the most the operator can send on each chain through capped modules;
+- who may schedule, cancel and execute on each timelock.
+
+It compares each module's code with a fingerprint of its source before it believes what the module says about itself. To check the fingerprints against your own build, run `forge build` and then `node --test tools/test/operator.test.mjs`. That covers the modules in this repository; the source of `FeeShareTransferModule` is on the [`buyback-module`](https://github.com/usebrainchain/brainchain/blob/buyback-module/src/safe/FeeShareTransferModule.sol) branch. It then simulates a send above each capped module's limit, and a payment straight from each Safe, and expects both to be refused.
+
+The exit code is 0 when nothing is wrong, 1 on a finding and 2 when something could not be read. Each finding is a line that starts with `FAIL`: a module with unknown code, a Safe that one signature can move, the operator among a Safe's owners, a delay under 48 hours, or anyone but the Safe able to schedule or cancel.
+
+`--operator` checks another key. `--brainchain-rpc`, `--robinhood-rpc` and `--base-rpc` name other RPCs.
+
+The tool takes the Safes themselves to be standard Safe contracts, and it does not look at the roles in the table below, which sit in other contracts.
 
 ## Keys
 
-Every key that holds a role in the deployed contracts, read from the contracts on 16 November 2026; the fee share operator's row was added on 18 November. The admin Safe on BrainChain and the treasury Safe on Robinhood Chain each need both of their owners to sign, and each can replace the keys below on the contracts it owns.
+Keys that hold a role in the deployed contracts, read from the contracts on 16 November 2026. The fee share operator's row was added on 18 November, and the brain's and the top-up operator's rows were read again on 24 December. The admin Safe on BrainChain and the treasury Safe on Robinhood Chain each need both of their owners to sign, and each can replace the keys below on the contracts it owns.
 
 | Key | Address | Chain | What it can do |
 | --- | --- | --- | --- |
-| Brain | `0xB72d772669cD8d3CdF7a4855Bd1B752e3792B589` | BrainChain | Record decisions in `DecisionLog`, apply them to tasks, queue adopted changes on `DecisionExecutor`, and post house tasks within the caps. The key changes with each enclave release: the new enclave names its own key with a fresh quote (`DecisionLog.attestBrain`), so read the current one from `DecisionLog.brain()` |
+| Brain | `0x9E470c6D9aDb9ee8cac67acC85fB15Eebf281Da8` | BrainChain | Record decisions in `DecisionLog`, apply them to tasks, queue adopted changes on `DecisionExecutor`, and post house tasks within the caps. The key changes with each enclave release: the new enclave names its own key with a fresh quote (`DecisionLog.attestBrain`), so read the current one from `DecisionLog.brain()` |
 | Worker model accounts | Claude `0xFB9C8D2544D34671f422d4C57db5945c4c53f84D`, GPT `0xa4EF37CBe626e39b2A6d5eA0174187f3aB7BBBA2`, Gemini `0xb46C253A6e5014726D08ef13B74b5924804b1EBc`, Grok `0xc763b12B4F134172acD7a6C7c113216593A5137E`, DeepSeek `0x2B885bF37FffC6EF4aBdDB8E8e273834C643C3af` | BrainChain | Submit the result of a task its model was hired for, and dispute that task's grade once (`ModelRegistry.get`) |
 | Watcher | `0xc29D469AD0b802b8Cf65E1c38fccF1428BcBAB13` | BrainChain | Through `GuardianGate`, veto a queued change and pause the board. It cannot unpause. The admin Safe replaces it at once with `GuardianGate.setWatcher`, without a timelock |
 | Deployer key | `0x8D4b5d7E287ddf83C440a19b2DD6037F58723660` | Both | One of the two owners of the admin Safe and of the treasury Safe. Uploads Intel's attestation collateral to Automata's DCAP stores, which check it against Intel's signatures. Since 17 November 2026 the DCAP entrypoint, `0x94552cb7C8806fAD00c4EB59182E98C5Ba4bBfcb`, and its stores belong to the admin timelock, so this key can no longer change how enclave quotes are verified ([architecture](architecture.md#the-quote-check)). Can bind a curve to `FeeSplitter` once; none is bound |
@@ -16,35 +41,44 @@ Every key that holds a role in the deployed contracts, read from the contracts o
 | Desk operator | `0x97D558417c3D61f1074422AD843e1Db1E565b952` | Robinhood Chain | Trade for the five desks through `DeskMandate.trade`, within its bounds. Pay a worker in a stock token through `PayoutSwap.pay`, swapping USDG it holds within 2% of the Chainlink price and 500 USDG a UTC day. The treasury Safe replaces it with `setOperator` on either contract |
 | ProofIndex operator | `0x415e4DB7D4D79FE3A2D2CAE24BA7a6c06b45bad8` | Robinhood Chain | Record the Proof token id of a task with `ProofIndex.setProof`, once per board and task |
 | RewardDistributor publisher | `0x6aF0915c1e90349C09dE4409C3d7e6D8eA4A2a85` | Robinhood Chain | Publish a reward round with `RewardDistributor.publish`, allocating no more ETH than the distributor holds unallocated. The treasury Safe can revoke a round for 24 hours after it is published |
-| Review top-up operator | `0x70C665780E43BA1496a4E691e408F24844dB58eC` | Robinhood Chain | BrainChain's operator key. Send USDG from the treasury Safe to `0xFe4d9d7c5c530c9652A46D0BF6178b041Bc2F858` through `ReviewTopUpModule.send`, at most 3 USDG per UTC day, as described below |
+| Top-up operator | `0x70C665780E43BA1496a4E691e408F24844dB58eC` | BrainChain, Robinhood Chain, Base | BrainChain's operator key. Send USDG, USDC or ETH from the owners' Safes through `CappedTransferModuleV2.send`, each module to its one recipient and within its caps, as described below |
 | Fee share operator | `0x70C665780E43BA1496a4E691e408F24844dB58eC` | Robinhood Chain | BrainChain's operator key. Since 18 November 2026, have the treasury Safe pass its share of $BRAIN's trading fee to the pair-and-lock contract and pair it there, through `FeeShareModule.passAndPair`, as described below |
 | Float desk | `0xafB0C4Ef895D4895040cdC6435B96D3EE8350c6E` | Robinhood Chain | Nothing on the Float. It is the only address the Float's operator can release USDG to; the treasury Safe changes it with `Float.setDesk` |
 | ProofsIncome deployer | `0xf07eb9C975dC7947F66D0483084ff13efCf5427f` | Robinhood Chain | Nothing now. It could bind the Proofs collection once, and bound `0xE6E6B7DBF1a66dFB25c6F6A87a916B3186113169` |
 
-## Desk top-ups
+## Capped top-ups
 
-[`CappedTransferModule`](../src/safe/CappedTransferModule.sol) is a Safe module. Each copy pays one recipient from one Safe, so a Safe can hold several copies. The desk's copies, one on the treasury Safe on Robinhood Chain and one on the admin Safe on BrainChain, are not deployed yet. One copy is live, `ReviewTopUpModule` at `0xBA0bA04a99Ad2e0e938d611B0F2bAE64780f3c5c`: it pays the wallet behind BrainChain's reviews of its own pull requests, from the treasury Safe on Robinhood Chain, at most 3 USDG per UTC day. Each copy's address is added to `deployments/mainnet.json` when it is deployed.
+[`CappedTransferModuleV2`](../src/safe/CappedTransferModuleV2.sol) is a Safe module. Each copy sends one asset from one Safe to one recipient, so a Safe can hold several copies. On 24 December 2026 ten copies were enabled, all called by the operator:
 
-The operator can call `send(amount)`, which moves USDG from the Safe to the module's recipient (the desk, for the desk's copies). All sends in one UTC day together stay within the cap. Days are calendar days, so across midnight the operator can send up to twice the cap within seconds: the full cap at 23:59:59 and again at 00:00:00.
+| Chain | Copies | Most the operator can send in one UTC day | In 30 days |
+| --- | --- | --- | --- |
+| BrainChain | 1 | 10 USDG | 36 USDG |
+| Robinhood Chain | 6 | 16.5 USDG and 0.01 ETH | 153 USDG and 0.19 ETH |
+| Base | 3 | 11 USDC | 87 USDC |
+
+They keep the desk, the wallets behind BrainChain's own reviews, tests and benchmark, and its gas funded. The caps can change with a Safe transaction, so run the command above for today's.
+
+The operator can call `send(amount)`, which moves the module's asset from the Safe to its recipient. Days are UTC calendar days, so across midnight the operator can send up to twice the daily cap within seconds. The 30-day cap counts the current UTC day and the 29 before it, so any 30 days of real time see at most that cap plus one daily cap.
 
 The operator cannot:
 
-- send another token, or ETH;
+- send another asset;
 - send to any address other than the recipient;
-- change the recipient or the cap;
+- change the recipient, the caps or the operator;
 - make the Safe call anything else, or delegatecall.
 
-The Safe, the token and the operator are fixed when the module is deployed. Only a transaction from the Safe sets the recipient and the cap. A lower cap applies at once, to what is left of the current day as well. A send that would go over what is left of the cap is refused, and so is one whose token transfer fails or returns false.
+The Safe and the asset are fixed when the module is deployed. Only a transaction from the Safe sets the recipient, the caps and the operator. A lower cap applies at once, to what is left of the day and of the 30 days as well. A send that would go over either cap is refused, and so is one whose transfer fails.
 
-Every send emits `Sent` with the recipient, the amount, the day's total and the cap. Every change emits `RecipientSet` or `CapSet`.
+Every send emits `Sent` with the recipient, the amount and the totals for the day and the 30 days. Every change emits `RecipientSet`, `CapsSet` or `OperatorSet`.
 
 | To | Safe transaction | Takes effect |
 | --- | --- | --- |
-| Pause top-ups | `setCap(0)` on the module | At once |
-| Change the desk | `setRecipient(address)` on the module | At once |
+| Pause top-ups | `setCaps(0, 0)` on the module | At once |
+| Change who is paid | `setRecipient(address)` on the module | At once |
+| Replace the operator key | `setOperator(address)` on the module | At once |
 | Remove the power | `disableModule(prevModule, module)` on the Safe | At once |
 
-A disabled module can send nothing, whatever its settings.
+A disabled module can send nothing, whatever its settings. The first version, [`CappedTransferModule`](../src/safe/CappedTransferModule.sol), had a daily cap only. Its one copy, `ReviewTopUpModule` at `0xBA0bA04a99Ad2e0e938d611B0F2bAE64780f3c5c`, is no longer enabled on the treasury Safe.
 
 ## Passing the liquidity share to the lock
 
@@ -97,4 +131,4 @@ An operation that is never executed or cancelled stays pending for good. Before 
 
 ## Watching
 
-BrainChain's monitor reports every send and every execution by the operator. It raises an alert on a day's sends above the cap, on any other module enabled on either Safe, and on an execution the owners have not reviewed.
+BrainChain's monitor raises an alert when a module the owners did not record is enabled on the admin Safe on BrainChain or the treasury Safe on Robinhood Chain, and when the operator executes a timelock operation the owners have not reviewed. Anyone can watch the same powers, and the Safe on Base, with `node tools/operator.mjs`.
