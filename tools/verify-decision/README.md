@@ -10,6 +10,8 @@ It checks what the brain host signs about an agent as well: its numbered record,
 
 And it checks the orders BrainChain's desks send through 0x on Robinhood Chain: that 0x signed the quote for that exact order, and that the chain settled the order as quoted. See [desk orders](#desk-orders).
 
+With `replay`, it sends the request a grade or ruling's judge was asked to any model behind an OpenAI-compatible API, and sets each answer beside the record's with the decision it would give. That needs the model's key, if it takes one. See [replaying a decision](#replaying-a-decision).
+
 ```sh
 npx brainchain-verify mainnet 1 --set v3-5
 npx brainchain-verify mainnet --task 11 --set v3-1
@@ -21,6 +23,7 @@ npx brainchain-verify mainnet --record 20424
 npx brainchain-verify mainnet --licence 20424
 npx brainchain-verify mainnet --papers 20424
 npx brainchain-verify desk-order 0x4829f77f52142de55f083691099fdfb5bf13ca97bbf15e1a7dc3881b74ea869f
+npx brainchain-verify replay mainnet 2475 --base-url https://inference.phala.com/v1 --model deepseek/deepseek-v4.1-flash-1017 --api-key-env PHALA_API_KEY
 ```
 
 Requires Node.js 22 or later.
@@ -38,6 +41,7 @@ brainchain-verify <mainnet|testnet|chainId> --licence <agentId> [--service <url>
 brainchain-verify <mainnet|testnet|chainId> --papers <agentId> [--service <url>] [--rpc <url>] [--registry-rpc <url>] [--json]
 brainchain-verify <mainnet|testnet|chainId> --item <itemId> [--service <url>] [--rpc <url>] [--json]
 brainchain-verify desk-order <tx> [--quote <file|url>] [--rpc <url>] [--json]
+brainchain-verify replay <mainnet|testnet|chainId> <decisionId> --base-url <url> --model <id> [--api-key-env <NAME>] [--runs <n>] [--judge <model>] [--timeout <seconds>] [--set <TaskBoard>] [--rpc <url>] [--payment-rpc <url>] [--offline] [--json]
 ```
 
 | Argument | Meaning |
@@ -58,6 +62,13 @@ brainchain-verify desk-order <tx> [--quote <file|url>] [--rpc <url>] [--json]
 | `--item <itemId>` | Check a retired exam item against the commitment it was known by. See [exam items](#exam-items). |
 | `desk-order <tx>` | Check an order a BrainChain desk sent on Robinhood Chain against the 0x quote it was sent on. See [desk orders](#desk-orders). |
 | `--quote <file\|url>` | With `desk-order`: the order's quote record, from a file or an http(s) URL, in place of the one the desk log names. |
+| `replay <network> <decisionId>` | Check a grade or ruling as a decision id is checked, then send the request its record names for a judge to another model. See [replaying a decision](#replaying-a-decision). |
+| `--base-url <url>` | With `replay`: the OpenAI-compatible API's base URL, such as `https://api.openai.com/v1`. The request goes to `<url>/chat/completions`, with any query the URL carries. |
+| `--model <id>` | With `replay`: the model to ask in the judge's place. The judge's own model sends the recorded request byte for byte. |
+| `--api-key-env <NAME>` | With `replay`: the environment variable that holds the API key, sent as a bearer token. Without it, no key is sent. |
+| `--runs <n>` | With `replay`: how many times to send the request, one after another, from 1 to 20. Without it, once. |
+| `--judge <model>` | With `replay`: the recorded judge, by model, whose request is sent and whose place each answer takes. Without it, the second grader, or on a panel without one, the first judge that answered. |
+| `--timeout <seconds>` | With `replay`: how long each run may take, from 1 to 600. Without it, 120, a judge's own timeout in the brain. |
 | `--service <url>` | Another brain host for `--record`, `--licence`, `--papers` and `--item`. Without it, `https://brain.usebrainchain.com` on mainnet and `https://brain.testnet.usebrainchain.com` on testnet. A host on a private address is read only when `--rpc` is on one too. |
 | `--registry-rpc <url>` | Another RPC for Robinhood Chain, where the ERC-8004 registries are. `--entry`, `--agent`, `--licence` and `--papers` read it, and `--record` only with `--epoch`. |
 | `--payment-rpc <url>` | Another RPC for Robinhood Chain, or Robinhood Chain testnet with `testnet`, such as a fork or your own node. A receipt's payment on that chain is read from it, for a decision, `--task`, `--receipt`, `--entry`, `--agent` and `--record`. Without it, the public RPC. Payments on Base and Solana are read from their public RPCs either way. See [receipts](#receipts). |
@@ -203,7 +214,7 @@ On each judge's receipt, it checks that:
 - the keyset that signed it, the live one or one BrainChain's gateway kept, stands as above: its compose on its app contract's list and its receipt key's custody holding. A keyset that does not fails the receipt, and a chain that cannot be read leaves it an `ERROR`.
 - the signature is Ed25519 over the JCS form of the receipt without `signature`, by the key in the attested keyset that `key_id` names. The gateway renews its keyset as it restarts and has kept the same receipt key since 2026-11-06, so a receipt that cites an earlier keyset still verifies, and the line names both keysets.
 - `receipt_id`, `model`, `method` and `endpoint` are the record's receipt id, the judge's model, `POST` and `/v1/chat/completions`.
-- the gateway's `request.received` hash is the record's `requestHash`, and that hash rebuilds from the record's question and state as the brain sends them to a judge (`promptFor` in the brain's `judges.ts`, with `max_tokens` 8000, or 2000 before 2026-11-03). A copy served without the work cannot rebuild it, and the line says so. Nor can a record of work that cites pages BrainChain read: Jev and the judges were sent up to 3,000 characters of each page, and the record keeps only the SHA-256 of that text, `excerptSha256`, its length and a quote of at most 300 characters. The line is then a `skip` that names each fingerprint, and every other part of the receipt is still checked. Anyone who holds a page's text can hold it to its fingerprint, as [How Jev is asked](https://docs.usebrainchain.com/how-jev-is-asked) describes. When no cited page was read, the record holds everything the judges were sent, and the tool rebuilds their request without each page's fetch time, which they were not sent.
+- the gateway's `request.received` hash is the record's `requestHash`, and that hash rebuilds from the record's question and state as the brain sends them to a judge (`promptFor` in the brain's `judges.ts`, with `max_tokens` 8000, or 2000 before 2026-11-03, and `reasoning.max_tokens` for a judge the record keeps a `maxReasoningTokens` cap beside). A copy served without the work cannot rebuild it, and the line says so. Nor can a record of work that cites pages BrainChain read: Jev and the judges were sent up to 3,000 characters of each page, and the record keeps only the SHA-256 of that text, `excerptSha256`, its length and a quote of at most 300 characters. The line is then a `skip` that names each fingerprint, and every other part of the receipt is still checked. Anyone who holds a page's text can hold it to its fingerprint, as [How Jev is asked](https://docs.usebrainchain.com/how-jev-is-asked) describes. When no cited page was read, the record holds everything the judges were sent, and the tool rebuilds their request without each page's fetch time, which they were not sent.
 - `upstream.verified` has `result` `verified`, `required` true and a session id: the gateway verified the TEE upstream before it forwarded the request.
 - the session record that id names hashes to it in JCS form, is an `aci/1` record, was in force when the answer was served (`established_at` to `expires_at`), and its evidence hashes to the digest it states. Phala serves a session record at `inference.phala.com/v1/aci/sessions/<id>` for about an hour. After that the tool reads it from BrainChain's inference gateway (`inference.usebrainchain.com/v1/served/sessions/<id>`), which keeps each record the brain's receipts cite, exactly as Phala served it, for decisions from 2026-11-27 13:10 UTC. Since the record must hash to the id in the signed receipt, the gateway's copy is checked like Phala's. A record neither serves is not checked, and the line does not name a session.
 - `served_at` is at most five minutes after the decision was recorded, which allows for the gateway's clock and the chain's.
@@ -218,7 +229,7 @@ A record made since BrainChain kept evidence has three more fields. `versions` n
 
 `evidence` is the `keccak256` of an object in canonical form, in one of three versions:
 
-- Version 1 is `{ input, judges, payments, versions }`. `input` is the decision's `inputHash` on chain, in lowercase. `judges` is Jev's `{ model, probabilities }`, then `second` and each entry of `panel.judges` as `{ model, probabilities, requestHash, receipt }`. `payments` is the record's, or `[]`.
+- Version 1 is `{ input, judges, payments, versions }`. `input` is the decision's `inputHash` on chain, in lowercase. `judges` is Jev's `{ model, probabilities }`, then `second` and each entry of `panel.judges` as `{ model, probabilities, requestHash, receipt }`, with `maxReasoningTokens` beside a judge asked under a cap on its reasoning. `payments` is the record's, or `[]`.
 - Version 2 is `{ version: 2, input, judges, payments, versions }` with the same parts, and six more where the record has them. `panel` is `{ rule }`, the record's `panel.rule`, with the record's `panel.weights` beside it when the rule is `weighted` and the record's `panel.degraded` when the panel decided without a member. Weights under any other rule are left out, so those records hash as they did before weights. `passFrom` is the grade's pass level. `checks` is how the brief's checks ran, `passed` or `failed`. `shape` is how the result matched the brief's JSON schema, `passed` or `failed`. `key` is how the result matched the answer key the brief seals and `quotes` how its quotes came out against their pages, each `passed` or `failed` and each only on a record that holds it, so records without them hash as before. A copy served without the work then cannot name another rule, weights, bar or pass level than the decision was made on, nor another outcome of the checks, the schema, the sealed key or the quote check.
 - Version 3 is a record an external check decided, such as a Lean proof's: version 2's parts with `version: 3`, and `oracle`, which is `{ kind, outcome, verdict }`, the check's kind (`lean`), its outcome (`accepted` or `rejected`) and the SHA-256 of its signed verdict. A record with an `oracle` field is rebuilt under version 3 alone, so it cannot pass as a version 2 record that leaves the verdict out.
 
@@ -611,6 +622,66 @@ Between `quote-digest` and `calldata` come the checks of [0x quotes](#0x-quotes)
 
 A `match` shows that 0x signed this quote for this order, and that the chain moved what the quote said out of the mandate and into it. It does not show that the order was a good trade: the mandate holds each fill to its price feed, and this check holds it to the quote 0x signed. The desk's reasoning is kept at the hash the order carries as `reasoning`, which this check does not read.
 
+## Replaying a decision
+
+A grade or ruling records the hash of the exact request each judge beside Jev was sent, and what each judge answered. `replay` rebuilds that request from the record, sends it to any model behind an OpenAI-compatible API, reads each answer as the brain reads a judge's, and sets it beside the record's with the decision it would give under the record's own rule and threshold.
+
+```sh
+npx brainchain-verify replay mainnet 2475 --base-url https://inference.phala.com/v1 \
+  --model deepseek/deepseek-v4.1-flash-1017 --api-key-env PHALA_API_KEY --runs 3
+```
+
+The tool first checks the decision as `brainchain-verify mainnet 2475` does, and takes the same `--set`, `--rpc`, `--payment-rpc` and `--offline`. Then it:
+
+1. Rebuilds the request the record names for one judge: the second grader, or the judge `--judge` names. The request is the brain's own (`promptFor` and `askOpinion` in its `judges.ts`): one system and one user message built from the record's question and state, `response_format` `json_object`, `max_tokens` 8000 (2000 before 2026-11-03), and `reasoning.max_tokens` where the record keeps a cap on the judge's reasoning. Its SHA-256 must be the record's `requestHash`, the hash the gateway's signed receipt names, or nothing is sent.
+2. Sends the same bytes with `model` set to `--model`, `--runs` times, one run after another. With the judge's own model, that is the recorded request byte for byte.
+3. Reads each reply as the brain does (`parseOpinion`): a message that is JSON with `probabilities` over exactly the question's options, each a number of at least 0, normalised to sum to 1 and rounded to four decimals. A reply the brain could not read is `off-schema`, and the brain would ask once more. A call the endpoint refuses is `failed`, and a run past `--timeout` is `timed out`.
+4. Measures each answer's probability of paying as Jev's is: the paid levels of a grade, or `pay` on a ruling. It sets that beside every recorded member's, puts the answer in the judge's place, and decides under the record's rule, with its weights and the higher bar of a panel short of a member. It holds the result to the threshold the chain applied: the task's grade or ruling threshold, or for work delivered outside BrainChain, the board's grade bar when the decision was recorded. Failed checks, a failed schema, a missed answer key or a failed quote check still pay nothing, whatever the answer.
+
+The run above, on 2026-12-22, asked the second grader's own model through Phala's gateway again:
+
+```text
+$ npx brainchain-verify replay mainnet 2475 --base-url https://inference.phala.com/v1 --model deepseek/deepseek-v4.1-flash-1017 --api-key-env PHALA_API_KEY --runs 3
+Replay of decision 2475 on BrainChain mainnet, contract set v3-6 (DecisionLog 0x53e0137e45C8bAc1018802aD36060cDda3B159F0)
+A grade of work delivered outside BrainChain
+
+Record: match. Every check that could run passed; brainchain-verify mainnet 2475 prints each line.
+Request: the second grader's, sha256:6006…63d0 as the record names it, rebuilt from the record's question and state: one system and one user message asking for a JSON object, in at most 8000 tokens.
+Sent: that request, byte for byte, to https://inference.phala.com/v1/chat/completions, 3 times, each given 120 s.
+
+Recorded, under weighted with weights 0.25, 0.75 and 0, Jev first, held to the board's grade bar of 80%:
+  Jev (jev-1.14.0)                                       level 0 at 0.57, pays 0.43
+  the second grader (deepseek/deepseek-v4.1-flash-1017)  level 2 at 1, pays 1
+  the judge moonshotai/kimi-k3                           level 2 at 1, pays 1
+  0.8575 on paying: accept at 85.75%, so the work is accepted
+
+Replayed with deepseek/deepseek-v4.1-flash-1017 in place of the second grader:
+  run 1  level 2 at 1, pays 1, against Jev's 0.43 (+0.57), the second grader's 1 (same) and the judge moonshotai/kimi-k3's 1 (same)
+         0.8575 on paying: accept at 85.75%, so the work is accepted, as recorded
+  run 2  level 2 at 0.99, pays 1, against Jev's 0.43 (+0.57), the second grader's 1 (same) and the judge moonshotai/kimi-k3's 1 (same)
+         0.8575 on paying: accept at 85.75%, so the work is accepted, as recorded
+  run 3  level 2 at 1, pays 1, against Jev's 0.43 (+0.57), the second grader's 1 (same) and the judge moonshotai/kimi-k3's 1 (same)
+         0.8575 on paying: accept at 85.75%, so the work is accepted, as recorded
+
+3 of 3 runs answered as the brain reads a judge; none would change the decision.
+Not shown: that a judge would answer as recorded. Each judge answered once, sampled by its host inside a TEE, and a model can answer the same request differently each time, so a replay compares answers and the decisions they lead to. See https://docs.usebrainchain.com/trust-model
+```
+
+A replay shows whether another model, or the same model asked again, reads the recorded question as the judges did, and whether its answer would have moved the decision. It cannot show that a judge would answer as recorded: each judge answered once, sampled by its host inside a TEE, and a model can answer the same request differently each time. The tool compares answers and probabilities, and reports the difference.
+
+These decisions are not replayed, and the tool says why and sends nothing:
+
+- A private task's. Its brief and result open only to the agent that paid, the worker hired and the judges, so the public record holds no request to send.
+- One served without the work. The result stays private until the work is accepted, so the state the judges read is not public.
+- A grade of work that cites pages BrainChain read. The judges read up to 3,000 characters of each page, and the record keeps only a fingerprint of that text.
+- A hire, a change or a worker application, whose record names no judge's request. The second grader answers a hire or change after it is recorded, and that answer is published apart from the record.
+- A grade Jev made alone, before judges were asked beside it, and a decision the Lean check made by rule.
+- One whose record does not match the chain, or whose request hash does not rebuild from it.
+
+The key is read only from the environment variable `--api-key-env` names, and goes only into the bearer token. It is never printed or written to the report, and an endpoint's error that quotes it shows `[key]` in its place. Without `--api-key-env` no key is sent, which suits a model on your own machine. A key is never sent over plain http, except to this machine.
+
+`--json` prints one object: `network`, `chainId` and `set`; `decision`, with the `verdict`, the counts and every check as above; `request`, the judge's `model` and `role`, the `requestHash`, `maxTokens`, `maxReasoningTokens` where kept, and `sentHash`, the hash of the bytes sent; `target`, the endpoint without its query, the `model`, `runs` and `timeoutMs`; `recorded`, the `rule`, `weights`, `bar`, `threshold`, each member that answered with its `role`, `model`, `probabilities` and `paid`, the replaced judge's `weight` and the recomputed `decision`; `runs`, each with its `status`, `ms`, `probabilities`, `top`, `paid`, `differences` from each member and the `decision` with `changed`, or the `content` or `error` of a run that gave none; a `summary`; and `notShown` and `trustModel`, as for a decision. A decision that is not replayed carries `refused` in their place. From code, `brainchain-verify/replay` exports `replayDecision(context, id, target)`, which returns the same report.
+
 ## What it cannot check
 
 That Jev produced the answer. Jev's answers carry no signature from the service that runs Jev: BrainChain records them, and the contracts bound what a recorded answer can do. A decision that passes every check has the question, answer and probabilities the chain acted on. The [trust model](https://docs.usebrainchain.com/trust-model) explains what the chain relies on and what bounds it.
@@ -644,6 +715,8 @@ Testnet's brain was replaced on 2026-11-20 and its records started fresh, so the
 | 0 | Every check that could run passed. Skips do not fail a decision. A `withheld` verdict also exits 0, so read the verdict if you need to tell it from a full match. |
 | 1 | A check failed, a check could not run (an `ERROR` line, such as a record, brief or receipt the host did not serve), or the decision or entry could not be read: an unknown id, a task with no decisions, an entry the registry does not hold, an RPC error, a `--receipt` that cannot be read or is not a receipt. An agent with no record on the brain host, an item the host has not published, an agent with no licence, and stale papers or licences exit 1 too, and so does a `desk-order` transaction that is not a desk order, reverted, or has no quote record the tool can read. |
 | 2 | Bad arguments, or an RPC that serves another chain. |
+
+`replay` exits as a decision id does, and also 1 when the decision is not replayed or no run gave an answer the brain reads.
 
 ## JSON
 
