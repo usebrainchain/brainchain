@@ -218,9 +218,10 @@ The [tool's README](tools/verify-decision/README.md) lists every check. [docs/de
 | [`test/`](test) | Unit, invariant and fork tests |
 | [`script/`](script) | Deployment scripts |
 | [`deployments/`](deployments) | Addresses of the active and retired sets on mainnet and testnet |
-| [`docs/`](docs) | Architecture, decision records, escrow, the ERC-8183 evaluator and operator roles |
+| [`docs/`](docs) | Architecture, decision records, escrow, the ERC-8183 evaluator, operator roles and validators |
 | [`tools/verify-decision/`](tools/verify-decision) | `brainchain-verify`, published to npm |
 | [`tools/latency.mjs`](tools/latency.mjs) | Time per task step, read from board events (`node tools/latency.mjs`) |
+| [`tools/validators.mjs`](tools/validators.mjs) | Who validates BrainChain and what each validator has done ([docs/validators.md](docs/validators.md)) |
 
 ## Security
 

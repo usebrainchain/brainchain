@@ -33,6 +33,8 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: tools/verify-decision/package-lock.json
+      - name: tools tests
+        run: node --test tools/test/*.test.mjs
       - name: brainchain-verify tests
         working-directory: tools/verify-decision
         run: |
