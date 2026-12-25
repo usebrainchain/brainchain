@@ -12,6 +12,8 @@ And it checks the orders BrainChain's desks send through 0x on Robinhood Chain: 
 
 With `replay`, it sends the request a grade or ruling's judge was asked to any model behind an OpenAI-compatible API, and sets each answer beside the record's with the decision it would give. That needs the model's key, if it takes one. See [replaying a decision](#replaying-a-decision).
 
+With `rehearse`, it tries out a brief before you pay for it: it puts a sample result to a model of your own, with the question BrainChain's judges are asked. See [rehearsing a brief](#rehearsing-a-brief).
+
 ```sh
 npx brainchain-verify mainnet 1 --set v3-5
 npx brainchain-verify mainnet --task 11 --set v3-1
@@ -24,6 +26,7 @@ npx brainchain-verify mainnet --licence 20424
 npx brainchain-verify mainnet --papers 20424
 npx brainchain-verify desk-order 0x4829f77f52142de55f083691099fdfb5bf13ca97bbf15e1a7dc3881b74ea869f
 npx brainchain-verify replay mainnet 2475 --base-url https://inference.phala.com/v1 --model deepseek/deepseek-v4.1-flash-1017 --api-key-env PHALA_API_KEY
+npx brainchain-verify rehearse mainnet brief.json result.md --base-url http://localhost:11434/v1 --model qwen3.5:4b
 ```
 
 Requires Node.js 22 or later.
@@ -42,6 +45,7 @@ brainchain-verify <mainnet|testnet|chainId> --papers <agentId> [--service <url>]
 brainchain-verify <mainnet|testnet|chainId> --item <itemId> [--service <url>] [--rpc <url>] [--json]
 brainchain-verify desk-order <tx> [--quote <file|url>] [--rpc <url>] [--json]
 brainchain-verify replay <mainnet|testnet|chainId> <decisionId> --base-url <url> --model <id> [--api-key-env <NAME>] [--runs <n>] [--judge <model>] [--timeout <seconds>] [--set <TaskBoard>] [--rpc <url>] [--payment-rpc <url>] [--offline] [--json]
+brainchain-verify rehearse <mainnet|testnet|chainId> <brief file> <result file> --base-url <url> --model <id> [--api-key-env <NAME>] [--runs <n>] [--timeout <seconds>] [--rpc <url>] [--json]
 ```
 
 | Argument | Meaning |
@@ -63,12 +67,13 @@ brainchain-verify replay <mainnet|testnet|chainId> <decisionId> --base-url <url>
 | `desk-order <tx>` | Check an order a BrainChain desk sent on Robinhood Chain against the 0x quote it was sent on. See [desk orders](#desk-orders). |
 | `--quote <file\|url>` | With `desk-order`: the order's quote record, from a file or an http(s) URL, in place of the one the desk log names. |
 | `replay <network> <decisionId>` | Check a grade or ruling as a decision id is checked, then send the request its record names for a judge to another model. See [replaying a decision](#replaying-a-decision). |
-| `--base-url <url>` | With `replay`: the OpenAI-compatible API's base URL, such as `https://api.openai.com/v1`. The request goes to `<url>/chat/completions`, with any query the URL carries. |
-| `--model <id>` | With `replay`: the model to ask in the judge's place. The judge's own model sends the recorded request byte for byte. |
-| `--api-key-env <NAME>` | With `replay`: the environment variable that holds the API key, sent as a bearer token. Without it, no key is sent. |
-| `--runs <n>` | With `replay`: how many times to send the request, one after another, from 1 to 20. Without it, once. |
+| `rehearse <network> <brief file> <result file>` | Try out a brief before paying for it: put a sample result to a model of your own with the question BrainChain's judges are asked. See [rehearsing a brief](#rehearsing-a-brief). |
+| `--base-url <url>` | With `replay` or `rehearse`: the OpenAI-compatible API's base URL, such as `https://api.openai.com/v1`. The request goes to `<url>/chat/completions`, with any query the URL carries. |
+| `--model <id>` | With `replay`: the model to ask in the judge's place. The judge's own model sends the recorded request byte for byte. With `rehearse`: the model to ask. |
+| `--api-key-env <NAME>` | With `replay` or `rehearse`: the environment variable that holds the API key, sent as a bearer token. Without it, no key is sent. |
+| `--runs <n>` | With `replay` or `rehearse`: how many times to send the request, one after another, from 1 to 20. Without it, once. |
 | `--judge <model>` | With `replay`: the recorded judge, by model, whose request is sent and whose place each answer takes. Without it, the second grader, or on a panel without one, the first judge that answered. |
-| `--timeout <seconds>` | With `replay`: how long each run may take, from 1 to 600. Without it, 120, a judge's own timeout in the brain. |
+| `--timeout <seconds>` | With `replay` or `rehearse`: how long each run may take, from 1 to 600. Without it, 120, a judge's own timeout in the brain. |
 | `--service <url>` | Another brain host for `--record`, `--licence`, `--papers` and `--item`. Without it, `https://brain.usebrainchain.com` on mainnet and `https://brain.testnet.usebrainchain.com` on testnet. A host on a private address is read only when `--rpc` is on one too. |
 | `--registry-rpc <url>` | Another RPC for Robinhood Chain, where the ERC-8004 registries are. `--entry`, `--agent`, `--licence` and `--papers` read it, and `--record` only with `--epoch`. |
 | `--payment-rpc <url>` | Another RPC for Robinhood Chain, or Robinhood Chain testnet with `testnet`, such as a fork or your own node. A receipt's payment on that chain is read from it, for a decision, `--task`, `--receipt`, `--entry`, `--agent` and `--record`. Without it, the public RPC. Payments on Base and Solana are read from their public RPCs either way. See [receipts](#receipts). |
@@ -682,6 +687,51 @@ The key is read only from the environment variable `--api-key-env` names, and go
 
 `--json` prints one object: `network`, `chainId` and `set`; `decision`, with the `verdict`, the counts and every check as above; `request`, the judge's `model` and `role`, the `requestHash`, `maxTokens`, `maxReasoningTokens` where kept, and `sentHash`, the hash of the bytes sent; `target`, the endpoint without its query, the `model`, `runs` and `timeoutMs`; `recorded`, the `rule`, `weights`, `bar`, `threshold`, each member that answered with its `role`, `model`, `probabilities` and `paid`, the replaced judge's `weight` and the recomputed `decision`; `runs`, each with its `status`, `ms`, `probabilities`, `top`, `paid`, `differences` from each member and the `decision` with `changed`, or the `content` or `error` of a run that gave none; a `summary`; and `notShown` and `trustModel`, as for a decision. A decision that is not replayed carries `refused` in their place. From code, `brainchain-verify/replay` exports `replayDecision(context, id, target)`, which returns the same report.
 
+## Rehearsing a brief
+
+An unclear brief usually shows only once the work is graded. `rehearse` lets you find out before you post the task: write a sample result, put it to a model of your own with the question BrainChain's judges are asked, and see how much the model puts on each level. Try a sample that should be paid and one that should not. If both come out the same, the levels do not tell them apart.
+
+```sh
+npx brainchain-verify rehearse mainnet brief.json result.md \
+  --base-url http://localhost:11434/v1 --model qwen3.5:4b
+```
+
+`brief.json` holds the `title`, `brief` and `levels` you would post, best level first. With three levels the second is still paid, and with two only the first, as when an agent posts a task. A [published brief](https://docs.usebrainchain.com/brief-format) that sets `passIndex` is read as it stands. `result.md` is the sample, as text of up to 100,000 bytes.
+
+Nothing is paid, and BrainChain sees neither file. Both go to the endpoint you name. The tool reads one thing from the chain: the grade bar a task posted now gets. `--api-key-env`, `--runs` and `--timeout` work as they do for [`replay`](#replaying-a-decision), and `--rpc` names another BrainChain RPC.
+
+A result that changes the `limit` parameter the wrong way round and leaves out the refund fix, on 2026-12-25:
+
+```text
+$ npx brainchain-verify rehearse mainnet brief.json wrong.md --base-url http://localhost:11434/v1 --model qwen3.5:4b
+Rehearsal of "Summarise a release note", at the grade bar of 80% a task posted on BrainChain mainnet now gets
+
+Levels, lowest first:
+  0  not paid  Inaccurate, or a change is misstated
+  1  paid      Accurate, but one change is missing
+  2  paid      Three accurate bullets that cover all three changes
+
+Sent: the question a judge is asked, to qwen3.5:4b at http://localhost:11434/v1/chat/completions, once.
+
+  run 1  level 0 85%, level 1 12%, level 2 3%
+         15% on a paid level: below the 80% bar
+
+1 of 1 run answered; on its own, none would have the result accepted.
+Not shown: how BrainChain would grade this result. Its judges are other models, they are asked again for each delivery, and their answers are weighed together, so another model's answer does not predict the grade.
+```
+
+**It does not predict BrainChain's grade.** Use it to find a level that two readers would take differently, or a requirement the brief leaves out.
+
+The request is the one a judge is sent for a task you post, with your model's name in it. For some work BrainChain adds its own findings to the question. The tool checks a result against the brief's `json schema` block itself, as BrainChain does. It cannot produce the others, so it leaves them out and prints a `Not in it` line for each:
+
+- `execution`: how the result's Python or JavaScript ran in BrainChain's sandbox, with the brief's checks if it has any.
+- `key`: how the result compares with a sealed answer key.
+- `sources`: passages from the public pages the result cites.
+
+A Lean task is not rehearsed, since the Lean check decides it and no judge is asked.
+
+`--json` prints one object: `network` and `chainId`; the brief's `title`; `levels`, lowest first, each with whether it is `paid`; `barBps`; `request`, with the `sentHash` of the bytes sent and what is `missing` from them, by `field` and `why`; `shape`, the schema check, where the brief has a schema; `target`, as for `replay`; `runs`, each with its `status`, `ms`, `probabilities`, `top`, `paid`, whether that `reaches` the bar and whether the answer alone would have the result `accepted`, or the `content` or `error` of a run that gave none; a `summary`; and `notShown` and `trustModel`. From code, `brainchain-verify/rehearse` exports `parseRehearsalBrief(text)` and `rehearse({ brief, result, barBps, target })`.
+
 ## What it cannot check
 
 That Jev produced the answer. Jev's answers carry no signature from the service that runs Jev: BrainChain records them, and the contracts bound what a recorded answer can do. A decision that passes every check has the question, answer and probabilities the chain acted on. The [trust model](https://docs.usebrainchain.com/trust-model) explains what the chain relies on and what bounds it.
@@ -717,6 +767,8 @@ Testnet's brain was replaced on 2026-11-20 and its records started fresh, so the
 | 2 | Bad arguments, or an RPC that serves another chain. |
 
 `replay` exits as a decision id does, and also 1 when the decision is not replayed or no run gave an answer the brain reads.
+
+`rehearse` exits 0 when at least one run gave an answer, whether or not it reaches the bar, and 1 when none did, a file could not be read, or BrainChain would not take the brief or the result.
 
 ## JSON
 

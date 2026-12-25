@@ -314,7 +314,7 @@ const SHOWN =
   " The execution field also holds the brief's checks, which BrainChain appended to the delivered code and ran as one program: a run that passed means the delivered code satisfied every check; one that failed or timed out means it did not, and such work is refunded whatever else it does well.";
 
 // How a question puts the result's check against the brief's JSON schema to the graders: the brain's SHAPED (decisions.ts), word for word.
-const SHAPED =
+export const SHAPED =
   " The shape field is BrainChain's own check of the result against the JSON schema fenced in the brief, run before this question: passed means every field has the type and form the schema asks for, so judge the values; failed lists what does not match, and such work is refunded whatever its content.";
 // The first prompt version whose questions check a result against a brief's JSON schema.
 const SHAPE_PROMPT = 2;
@@ -547,7 +547,7 @@ function panelReport(record: Paneled): PanelReport {
 }
 
 /** The language of the checks a task's brief carries. Python wins when it has both: the sandbox runs one program. */
-function checksIn(brief: string): Language | undefined {
+export function checksIn(brief: string): Language | undefined {
   return (["python", "javascript"] as const).find((language) => [...brief.matchAll(CHECK_FENCES[language])].some((block) => block[1]?.trim()));
 }
 

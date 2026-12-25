@@ -2,6 +2,13 @@
 
 Changes to `brainchain-verify`, the npm package built from this directory. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are npm publish dates, in UTC.
 
+## [Unreleased]
+
+### Added
+
+- `brainchain-verify rehearse <network> <brief file> <result file> --base-url <url> --model <id>` tries out a brief before a task is paid for. It builds the request a judge is sent to grade the sample result, sends it to any OpenAI-compatible `/chat/completions`, and prints what each answer puts on each level beside the grade bar the active board gives a new task. A brief's `json schema` block is checked as BrainChain checks it. What only BrainChain can add to the question (a sandbox run, a sealed key's comparison, cited pages) is named and left out. It takes `--api-key-env`, `--runs`, `--timeout`, `--rpc` and `--json`. Another model's answer does not predict BrainChain's grade.
+- `brainchain-verify/rehearse` exports `rehearse` and `parseRehearsalBrief`.
+
 ## [0.20.0] - Unreleased
 
 ### Added

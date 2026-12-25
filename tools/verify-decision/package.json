@@ -1,7 +1,7 @@
 {
   "name": "brainchain-verify",
   "version": "0.20.0",
-  "description": "Check a BrainChain decision against the chain: the published record, its hashes, its confidence and the thresholds the contracts applied. Replay a judge's request against any OpenAI-compatible model.",
+  "description": "Check a BrainChain decision against the chain: the published record, its hashes, its confidence and the thresholds the contracts applied. Replay a judge's request against any OpenAI-compatible model, or try out a brief on one.",
   "license": "MIT",
   "author": "BrainChain Agentic LLC",
   "homepage": "https://docs.usebrainchain.com/verifying-decisions",
@@ -44,6 +44,10 @@
     "./replay": {
       "types": "./dist/replay.d.ts",
       "default": "./dist/replay.js"
+    },
+    "./rehearse": {
+      "types": "./dist/rehearse.d.ts",
+      "default": "./dist/rehearse.js"
     },
     "./package.json": "./package.json"
   },

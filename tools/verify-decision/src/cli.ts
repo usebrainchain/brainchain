@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 
 import { createPublicClient, formatUnits, type Hex, type PublicClient } from "viem";
@@ -6,6 +7,7 @@ import { createPublicClient, formatUnits, type Hex, type PublicClient } from "vi
 import { decisionLogAbi, taskBoardAbi } from "./abi.js";
 import { NETWORKS, type ContractSet } from "./deployments.js";
 import { DESK_CHAIN, DESK_MANDATE, DESK_RPC, verifyDeskOrder, type DeskOrderReport } from "./desks.js";
+import { parseRehearsalBrief, rehearse } from "./rehearse.js";
 import { MAX_RUNS, replayDecision, REPLAY_TIMEOUT_MS, type ReplayReport, type ReplayTarget } from "./replay.js";
 import {
   balancesFrom,
@@ -73,6 +75,7 @@ const USAGE = `Usage:
 ${MODES.map(usageLine).join("\n")}
   brainchain-verify desk-order <tx> [--quote <file|url>] [--rpc <url>] [--json]
   brainchain-verify replay <mainnet|testnet|chainId> <decisionId> --base-url <url> --model <id> [--api-key-env <NAME>] [--runs <n>] [--judge <model>] [--timeout <seconds>] [--set <TaskBoard>] [--rpc <url>] [--payment-rpc <url>] [--offline] [--json]
+  brainchain-verify rehearse <mainnet|testnet|chainId> <brief file> <result file> --base-url <url> --model <id> [--api-key-env <NAME>] [--runs <n>] [--timeout <seconds>] [--rpc <url>] [--json]
 
 Checks a BrainChain decision against the chain: reads it from the DecisionLog,
 fetches the published record, recomputes its hashes and confidence, and applies
@@ -115,17 +118,27 @@ desk sent through 0x against the quote 0x signed for it. Needs no keys.
                  OpenAI-compatible model and set each answer beside the
                  record's, with the decision it would give under the record's
                  rule and threshold
+  rehearse <network> <brief file> <result file>
+                 try out a brief before paying for it: put a sample result to
+                 a model of your own with the question BrainChain's judges are
+                 asked, and show what it puts on each level beside the grade
+                 bar a task posted now gets. BrainChain sees neither file
   --base-url <url>
-                 with replay: the API's base URL; /chat/completions is added
-  --model <id>   with replay: the model to ask in place of the judge
+                 with replay or rehearse: the API's base URL;
+                 /chat/completions is added
+  --model <id>   with replay: the model to ask in place of the judge; with
+                 rehearse: the model to ask
   --api-key-env <NAME>
-                 with replay: the environment variable that holds the API key,
-                 sent as a bearer token and never printed; none sends no key
-  --runs <n>     with replay: how often to send the request, 1 to ${MAX_RUNS}; 1
+                 with replay or rehearse: the environment variable that holds
+                 the API key, sent as a bearer token and never printed; none
+                 sends no key
+  --runs <n>     with replay or rehearse: how often to send the request, 1 to
+                 ${MAX_RUNS}; 1
   --judge <model>
                  with replay: the recorded judge whose request is sent and whose
                  place the answers take; the second grader, or the first judge
-  --timeout <s>  with replay: seconds each run may take; ${REPLAY_TIMEOUT_MS / 1000}, as a judge's
+  --timeout <s>  with replay or rehearse: seconds each run may take; ${REPLAY_TIMEOUT_MS / 1000}, as a
+                 judge's
   --service <url>
                  another brain host for --record, --licence, --papers and
                  --item; one on a private address is read only when --rpc is on
@@ -151,7 +164,8 @@ desk sent through 0x against the quote 0x signed for it. Needs no keys.
 Exit status: 0 when every check that could run passed, 1 on a FAIL or ERROR
 line, on stale papers or licences, or when what was asked for cannot be read,
 2 on bad arguments or an RPC that serves another chain. replay exits 1 also
-when the decision cannot be replayed or no run gave an answer the brain reads.`;
+when the decision cannot be replayed or no run gave an answer the brain reads,
+and rehearse exits 1 when no run did or a file could not be used.`;
 
 const TRUST_MODEL = "https://docs.usebrainchain.com/trust-model";
 const DESK_NOT_CHECKED = "whether the order was a good trade. The mandate holds each fill to its price feed on chain, and this check holds it to the quote 0x signed.";
@@ -162,6 +176,8 @@ const NOT_CHECKED =
 // Sets before 3.0.0 named tasks by id alone, which the subject check does not model, so the package carries none.
 const BEFORE_3 = /^(v2(-|$)|2\.|0x83b31d99fa31a9e5257955a737ef34c40f1c57bf$)/i;
 // The brain host answers 400 for any other spelling of an id, so the tool refuses it with the same rule.
+const NOT_REHEARSED =
+  "How BrainChain would grade this result. Its judges are other models, they are asked again for each delivery, and their answers are weighed together, so another model's answer does not predict the grade.";
 const AGENT_ID = "An agent id is a whole number from 0 to 2^256 - 1, written without leading zeros";
 // As agentIdOf in epoch.ts: one spelling for each id, within uint256.
 const isAgentId = (text: string): boolean => /^(0|[1-9]\d{0,77})$/.test(text) && BigInt(text) >> 256n === 0n;
@@ -257,8 +273,10 @@ async function main(): Promise<void> {
   const replaying = args[0] === "replay";
   const replayFlags: Record<string, string | undefined> = { "--base-url": baseUrlArg, "--model": modelArg, "--api-key-env": keyEnvArg, "--runs": runsArg, "--judge": judgeArg, "--timeout": timeoutArg };
   const strayReplay = Object.keys(replayFlags).find((name) => replayFlags[name] !== undefined);
-  if (!replaying && strayReplay) usage(`${strayReplay} goes with replay`);
-  if (replaying) args.shift();
+  const rehearsing = args[0] === "rehearse";
+  if (rehearsing && judgeArg !== undefined) usage("--judge goes with replay");
+  if (!replaying && !rehearsing && strayReplay) usage(`${strayReplay} goes with replay${strayReplay === "--judge" ? "" : " or rehearse"}`);
+  if (replaying || rehearsing) args.shift();
   if (args[0] === "desk-order") await checkDeskOrder();
   if (quoteArg !== undefined) usage("--quote goes with desk-order");
 
@@ -269,6 +287,7 @@ async function main(): Promise<void> {
     : Object.values(NETWORKS).find((n) => String(n.chainId) === networkArg);
   if (!foundNetwork) fail(`Unknown network "${networkArg}": use mainnet, testnet, 274663 or 274630`, 2);
   const network = foundNetwork;
+  if (rehearsing) await rehearsal();
   if (extra.length > 0) usage("Too many arguments");
   if (taskArg !== undefined && receiptArg !== undefined) usage("A receipt is for one decision: name it, not a task");
   const flagged: Record<string, string | undefined> = { "--task": taskArg, "--receipt": receiptArg, "--entry": entryArg, "--agent": agentArg, "--record": recordArg, "--licence": licenceArg, "--papers": papersArg, "--item": itemArg };
@@ -799,10 +818,10 @@ async function main(): Promise<void> {
     exit(status);
   }
 
-  /** replay's target, from its options. The key is read only from the variable named, and goes over http only to this machine. */
+  /** Where replay or rehearse sends its request, from their options. The key is read only from the variable named, and goes over http only to this machine. */
   function targetOf(): ReplayTarget {
-    if (baseUrlArg === undefined) usage("replay needs --base-url, the OpenAI-compatible API to send the request to");
-    if (!modelArg) usage("replay needs --model, the model to ask");
+    if (baseUrlArg === undefined) usage(`${rehearsing ? "rehearse" : "replay"} needs --base-url, the OpenAI-compatible API to send the request to`);
+    if (!modelArg) usage(`${rehearsing ? "rehearse" : "replay"} needs --model, the model to ask`);
     if (!web(baseUrlArg)) fail("--base-url needs an http or https URL", 2);
     const whole = (text: string | undefined, most: number): boolean => text === undefined || (/^[1-9]\d*$/.test(text) && Number(text) <= most);
     if (!whole(runsArg, MAX_RUNS)) fail(`--runs is a whole number from 1 to ${MAX_RUNS}`, 2);
@@ -823,6 +842,63 @@ async function main(): Promise<void> {
       ...(judgeArg ? { judge: judgeArg } : {}),
       ...(timeoutArg ? { timeoutMs: Number(timeoutArg) * 1000 } : {}),
     };
+  }
+
+  /** rehearse: a sample result put to the reader's own model, as a judge would be asked to grade it. */
+  async function rehearsal(): Promise<never> {
+    const [briefFile, resultFile, ...more] = args.slice(1);
+    if (briefFile === undefined || resultFile === undefined) usage("rehearse needs a network, a brief file and a result file");
+    if (more.length > 0) usage("Too many arguments");
+    const given: Record<string, unknown> = { "--set": setArg, "--task": taskArg, "--receipt": receiptArg, "--entry": entryArg, "--agent": agentArg, "--record": recordArg, "--licence": licenceArg, "--papers": papersArg, "--item": itemArg, "--service": serviceArg, "--quote": quoteArg, "--salt": saltArg, "--registry-rpc": registryRpcArg, "--payment-rpc": paymentRpcArg, "--offline": offline || undefined, "--epoch": epoch || undefined };
+    const strayOption = Object.keys(given).find((name) => given[name] !== undefined);
+    if (strayOption) usage(`rehearse does not take ${strayOption}`);
+    const target = targetOf();
+    const read = (file: string): Promise<string> => readFile(file, "utf8").catch((error: unknown) => fail(`could not read ${file}: ${errorMessage(error)}`));
+    const [briefText, result] = [await read(briefFile), await read(resultFile)];
+    let r;
+    try {
+      const brief = parseRehearsalBrief(briefText);
+      const client = createPublicClient({ transport: rpcTransport("BrainChain", rpcArg ?? network.rpc) });
+      const chainId = await client.getChainId();
+      if (chainId !== network.chainId) fail(`The RPC serves chain ${chainId}, not ${network.name} (${network.chainId})`, 2);
+      // The bar a task posted now is given; the board fixes it for each task when it is posted.
+      const [, barBps] = await client.readContract({ address: network.sets[0]!.board, abi: taskBoardAbi, functionName: "config" });
+      r = await rehearse({ brief, result, barBps, target });
+    } catch (error) {
+      if (error instanceof Ended) throw error;
+      fail(errorMessage(error));
+    }
+    const answered = r.runs.filter((run) => run.status === "answered");
+    const accepted = answered.filter((run) => run.accepted).length;
+    const status = answered.length > 0 ? 0 : 1;
+    if (json) {
+      console.log(JSON.stringify({ network: network.name, chainId: network.chainId, ...r, summary: { runs: r.runs.length, answered: answered.length, accepted }, notShown: NOT_REHEARSED, trustModel: TRUST_MODEL }, null, 2));
+      exit(status);
+    }
+
+    const pct = (value: number): string => `${Number((value * 100).toFixed(2))}%`;
+    const bar = pct(r.barBps / 10_000);
+    console.log(`Rehearsal of "${clean(r.title)}", at the grade bar of ${bar} a task posted on ${network.name} now gets\n`);
+    console.log("Levels, lowest first:");
+    r.levels.forEach(({ level, paid }, i) => console.log(`  ${i}  ${paid ? "paid    " : "not paid"}  ${clean(level)}`));
+    console.log(`\nSent: the question a judge is asked, to ${clean(r.target.model)} at ${r.target.url}, ${r.target.runs === 1 ? "once" : `${r.target.runs} times`}.`);
+    for (const { field, why } of r.request.missing) console.log(`Not in it: ${field}. ${why}.`);
+    if (r.shape) console.log(r.shape.outcome === "passed" ? "Schema: the result matches the brief's JSON schema." : `Schema: the result does NOT match the brief's JSON schema, so BrainChain would refund it whatever a judge answers: ${clean(r.shape.problems!.join("; "))}.`);
+    console.log("");
+    for (const run of r.runs) {
+      const tag = `  run ${run.run}`.padEnd(9);
+      if (run.status === "answered") {
+        console.log(`${tag}${r.levels.map((_, i) => `level ${i} ${pct(run.probabilities![i]!)}`).join(", ")}`);
+        console.log(`${" ".repeat(9)}${pct(run.paid!)} on a paid level: ${run.reaches ? "reaches" : "below"} the ${bar} bar`);
+      } else if (run.status === "off-schema") {
+        console.log(`${tag}off-schema: BrainChain could not read probabilities from this reply${run.error ? `; ${run.error}` : `: ${JSON.stringify(run.content)}`}`);
+      } else {
+        console.log(`${tag}${run.status}: ${run.error}`);
+      }
+    }
+    console.log(`\n${answered.length} of ${r.runs.length} run${r.runs.length === 1 ? "" : "s"} answered${answered.length > 0 ? `; on its own, ${accepted === 0 ? "none" : accepted} would have the result accepted` : ""}.`);
+    console.log(`Not shown: ${NOT_REHEARSED[0]!.toLowerCase()}${NOT_REHEARSED.slice(1)}`);
+    exit(status);
   }
 
   /** replay: the decision checked as a decision id is, then its judge's request sent again, with each answer beside the record's. */

@@ -5595,7 +5595,7 @@ describe("replaying a decision", () => {
 
     it("takes its options only with replay, and checks each before it reads the chain", async () => {
       const cases = [
-        [["mainnet", "1", "--model", "m"], /^--model goes with replay\n/],
+        [["mainnet", "1", "--model", "m"], /^--model goes with replay or rehearse\n/],
         [["replay", "mainnet", "1", "--model", "m"], /^replay needs --base-url/],
         [["replay", "mainnet", "1", "--base-url", "https://api.example.com/v1"], /^replay needs --model/],
         [["replay", "mainnet", "--task", "7", "--base-url", "https://api.example.com/v1", "--model", "m"], /^replay takes one decision id, not --task/],

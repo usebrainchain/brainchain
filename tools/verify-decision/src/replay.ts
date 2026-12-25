@@ -4,24 +4,17 @@
 // moved the decision. It cannot show that the recorded answer was the judge's.
 
 import { taskBoardAbi } from "./abi.js";
-import { bodyHash, judgeBodies, optionsOf, parseOpinion, type Question } from "./judge.js";
+import { ask, topOf, type Asked, type Endpoint, type Reply } from "./ask.js";
+import { bodyHash, judgeBodies, type Question } from "./judge.js";
 import { isRule, merges, panelRules, weightedRule } from "./panel.js";
-import { askedState, clean, errorMessage, examineDecision, outcomeOf, type Check, type Context, type DecisionRecord, type Examined, type Outcome } from "./verify.js";
+import { askedState, clean, examineDecision, outcomeOf, type Check, type Context, type DecisionRecord, type Examined, type Outcome } from "./verify.js";
+
+export { MAX_RUNS, REPLAY_TIMEOUT_MS } from "./ask.js";
 
 /** Where a decision is replayed, and how often. */
-export interface ReplayTarget {
-  /** The API's base URL, to which `/chat/completions` is added, such as https://api.openai.com/v1. */
-  baseUrl: string;
-  model: string;
-  /** Sent as a bearer token. None for a model that takes no key. */
-  apiKey?: string;
-  /** 1 when absent; at most MAX_RUNS. */
-  runs?: number;
-  /** For each run; a judge's own 120 seconds when absent. */
-  timeoutMs?: number;
+export interface ReplayTarget extends Endpoint {
   /** The recorded judge, by model, whose request is sent and whose place the answers take; the first judge asked when absent. */
   judge?: string;
-  fetch?: typeof fetch;
 }
 
 /** A member of the panel that answered, as the record keeps it. */
@@ -43,12 +36,8 @@ export interface Settled {
   outcome: string;
 }
 
-export interface ReplayRun {
+export interface ReplayRun extends Reply {
   run: number;
-  /** `off-schema` is a reply the brain could not read probabilities from, which it would have asked again for. */
-  status: "answered" | "off-schema" | "failed" | "timed out";
-  ms: number;
-  probabilities?: Record<string, number>;
   /** The option it puts most on. */
   top?: { option: string; probability: number };
   paid?: number;
@@ -56,9 +45,6 @@ export interface ReplayRun {
   differences?: { model: string; difference: number }[];
   /** The decision with this answer in the replaced judge's place. Absent where the record leaves the panel's order open and the orders it allows disagree. */
   decision?: Settled & { changed: boolean };
-  /** An off-schema reply's message, cut short. */
-  content?: string;
-  error?: string;
 }
 
 export interface ReplayReport {
@@ -83,8 +69,7 @@ export interface ReplayReport {
     /** The hash of what was sent: the same request, naming the model replayed. The recorded one when that is the judge's model. */
     sentHash: string;
   };
-  /** The endpoint, without its query, and the model asked. */
-  target?: { url: string; model: string; runs: number; timeoutMs: number };
+  target?: Asked;
   recorded?: {
     rule: string;
     weights?: number[];
@@ -100,11 +85,6 @@ export interface ReplayReport {
   runs: ReplayRun[];
 }
 
-export const MAX_RUNS = 20;
-/** A judge's timeout in the brain (JUDGE_TIMEOUT_MS). */
-export const REPLAY_TIMEOUT_MS = 120_000;
-const MAX_REPLY_BYTES = 1024 * 1024;
-const MAX_CONTENT = 300;
 const PRIVATE = "[private]";
 const YES = new Set(["accept", "pay"]);
 
@@ -128,10 +108,6 @@ export async function replayDecision(ctx: Context, id: bigint, target: ReplayTar
   const { judge, members, seat, question, state, at, rule } = plan;
   const record = examined.record!;
   const sent = judgeBodies(target.model, question, state, judge.maxReasoningTokens)[at]!;
-  const runs = Math.min(Math.max(1, Math.trunc(target.runs ?? 1)), MAX_RUNS);
-  const timeoutMs = target.timeoutMs ?? REPLAY_TIMEOUT_MS;
-  const url = new URL(target.baseUrl);
-  url.pathname = `${url.pathname.replace(/\/+$/, "")}/chat/completions`;
   const threshold = await thresholdOf(ctx, examined, rule.ruling);
   const recorded = settle(record, rule, members, threshold, members);
 
@@ -143,7 +119,6 @@ export async function replayDecision(ctx: Context, id: bigint, target: ReplayTar
     ...(judge.maxReasoningTokens !== undefined ? { maxReasoningTokens: judge.maxReasoningTokens } : {}),
     sentHash: bodyHash(sent),
   };
-  report.target = { url: `${url.origin}${url.pathname}`, model: target.model, runs, timeoutMs };
   report.recorded = {
     rule: rule.name,
     ...(rule.weights ? { weights: rule.weights } : {}),
@@ -154,9 +129,10 @@ export async function replayDecision(ctx: Context, id: bigint, target: ReplayTar
     ...(recorded ? { decision: recorded } : {}),
   };
 
-  const scrub = (text: string): string => (target.apiKey ? text.replaceAll(target.apiKey, "[key]") : text);
-  for (let run = 1; run <= runs; run++) {
-    const asked = await ask(target, url, sent, question, timeoutMs, scrub);
+  const { target: to, replies } = await ask(target, sent, question);
+  report.target = to;
+  for (const [i, asked] of replies.entries()) {
+    const run = i + 1;
     if (asked.status !== "answered") {
       report.runs.push({ run, ...asked });
       continue;
@@ -347,61 +323,4 @@ async function thresholdOf({ client, set }: Context, { report, task, block }: Ex
     .readContract({ address: set.board, abi: taskBoardAbi, functionName: "config", blockNumber: block })
     .catch(() => client.readContract({ address: set.board, abi: taskBoardAbi, functionName: "config" }));
   return { bps: config[1], name: "the board's grade bar" };
-}
-
-function topOf(question: Question, probabilities: Record<string, number>): { option: string; probability: number } {
-  const [option] = optionsOf(question).reduce<[string, number]>((best, o) => ((probabilities[o] ?? 0) > best[1] ? [o, probabilities[o]!] : best), ["", -1]);
-  return { option, probability: probabilities[option]! };
-}
-
-const excerpt = (text: string): string => {
-  const chars = [...clean(text)];
-  return chars.length > MAX_CONTENT ? `${chars.slice(0, MAX_CONTENT - 1).join("")}…` : chars.join("");
-};
-
-/** A reply's body, cut off where it outgrows MAX_REPLY_BYTES. */
-async function bodyOf(response: Response): Promise<{ text: string; whole: boolean }> {
-  if (!response.body) return { text: "", whole: true };
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  for await (const chunk of response.body as AsyncIterable<Uint8Array>) {
-    chunks.push(chunk);
-    size += chunk.length;
-    if (size > MAX_REPLY_BYTES) {
-      await response.body.cancel().catch(() => {});
-      return { text: Buffer.concat(chunks).subarray(0, MAX_REPLY_BYTES).toString("utf8"), whole: false };
-    }
-  }
-  return { text: Buffer.concat(chunks).toString("utf8"), whole: true };
-}
-
-/** One run: the request sent as the brain sends a judge's, and the reply read as its askOpinion reads one. */
-async function ask(target: ReplayTarget, url: URL, body: string, question: Question, timeoutMs: number, scrub: (text: string) => string): Promise<Omit<ReplayRun, "run">> {
-  const started = Date.now();
-  const ms = () => Date.now() - started;
-  try {
-    const response = await (target.fetch ?? fetch)(url, {
-      method: "POST",
-      headers: { "content-type": "application/json", ...(target.apiKey ? { authorization: `Bearer ${target.apiKey}` } : {}) },
-      body,
-      redirect: "error",
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-    const { text, whole } = await bodyOf(response);
-    if (!response.ok) return { status: "failed", ms: ms(), error: scrub(`the endpoint answered ${response.status}${text.trim() ? `: ${excerpt(text.trim())}` : ""}`) };
-    if (!whole) return { status: "failed", ms: ms(), error: `the reply is larger than ${MAX_REPLY_BYTES / 1024 / 1024} MB` };
-    let reply: { choices?: { message?: { content?: unknown } }[] } | null;
-    try {
-      reply = JSON.parse(text) as typeof reply;
-    } catch {
-      return { status: "failed", ms: ms(), error: scrub(`the reply is not JSON: ${excerpt(text)}`) };
-    }
-    const content = reply?.choices?.[0]?.message?.content;
-    const probabilities = typeof content === "string" ? parseOpinion(question, content) : undefined;
-    if (!probabilities) return { status: "off-schema", ms: ms(), content: scrub(typeof content === "string" ? excerpt(content) : ""), ...(typeof content === "string" ? {} : { error: "the reply holds no message" }) };
-    return { status: "answered", ms: ms(), probabilities };
-  } catch (error) {
-    if (error instanceof Error && error.name === "TimeoutError") return { status: "timed out", ms: ms(), error: `no answer within ${timeoutMs / 1000} s` };
-    return { status: "failed", ms: ms(), error: scrub(errorMessage(error)) };
-  }
 }
