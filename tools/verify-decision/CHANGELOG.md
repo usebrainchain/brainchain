@@ -2,6 +2,12 @@
 
 Changes to `brainchain-verify`, the npm package built from this directory. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are npm publish dates, in UTC.
 
+## [Unreleased]
+
+### Added
+
+- `question` checks a grade or ruling on a task whose hired worker asked the poster a question before it delivered. The request's `clarification` holds the question, the answer if one came, and the time of each and of the delivery, which must be the board's `submittedAt`. The graders must be shown it in the brain's own wording. Earlier versions do not know that wording: on such a record they fail `checks`, `shape`, `key` or `quotes` where the brief has them.
+
 ## [0.20.0] - Unreleased
 
 ### Added
