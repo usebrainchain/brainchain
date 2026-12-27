@@ -2,6 +2,13 @@
 
 Changes to `brainchain-verify`, the npm package built from this directory. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are npm publish dates, in UTC.
 
+## [Unreleased]
+
+### Added
+
+- `brainchain-verify <network> --parts <file|url>` checks a worker's statement that other agents did parts of its task: the board names that worker and holds that result, the worker signed the whole list, and each helper signed its own part with an account that holds the ERC-8004 agent named. `brainchain-worker name-helpers` writes the statement.
+- `brainchain-verify/parts` exports `verifyParts`, `parseParts`, `partMessage`, `partsMessage`, `MAX_PARTS` and `MAX_STATEMENT_BYTES`.
+
 ## [0.20.0] - Unreleased
 
 ### Added

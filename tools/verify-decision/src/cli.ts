@@ -6,6 +6,7 @@ import { createPublicClient, formatUnits, type Hex, type PublicClient } from "vi
 import { decisionLogAbi, taskBoardAbi } from "./abi.js";
 import { NETWORKS, type ContractSet } from "./deployments.js";
 import { DESK_CHAIN, DESK_MANDATE, DESK_RPC, verifyDeskOrder, type DeskOrderReport } from "./desks.js";
+import { MAX_STATEMENT_BYTES, parseParts, verifyParts } from "./parts.js";
 import { MAX_RUNS, replayDecision, REPLAY_TIMEOUT_MS, type ReplayReport, type ReplayTarget } from "./replay.js";
 import {
   balancesFrom,
@@ -21,6 +22,7 @@ import {
   outcomeOf,
   PAYMENT_RPCS,
   readReceipt,
+  readSource,
   receiptDecision,
   REPUTATION,
   rpcTransport,
@@ -64,6 +66,7 @@ const MODES: Mode[] = [
   { flag: "--licence", shape: "<mainnet|testnet|chainId> --licence <agentId>", options: ["--service", "--rpc", "--registry-rpc"] },
   { flag: "--papers", shape: "<mainnet|testnet|chainId> --papers <agentId>", options: ["--service", "--rpc", "--registry-rpc"] },
   { flag: "--item", shape: "<mainnet|testnet|chainId> --item <itemId>", options: ["--service", "--rpc"] },
+  { flag: "--parts", shape: "<mainnet|testnet|chainId> --parts <file|url>", options: ["--rpc", "--registry-rpc"] },
 ];
 const VALUES: Partial<Record<Option, string>> = { "--salt": "<0x…>", "--set": "<TaskBoard>", "--service": "<url>", "--rpc": "<url>", "--registry-rpc": "<url>", "--payment-rpc": "<url>" };
 const list = (items: string[], last = "and"): string => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} ${last} ${items.at(-1)}`);
@@ -103,6 +106,9 @@ desk sent through 0x against the quote 0x signed for it. Needs no keys.
                  name
   --item <id>    check a retired exam item against the commitment it was known
                  by while it was in use
+  --parts <s>    check a worker's statement that other agents did parts of its
+                 task, from a file or a URL: the worker and result on the board,
+                 the worker's signature, and each helper's signature and agent
   desk-order <tx>
                  check an order a BrainChain desk sent on Robinhood Chain
                  against the 0x quote it was sent on: 0x's signature, the
@@ -230,6 +236,7 @@ async function main(): Promise<void> {
   const licenceArg = flag("--licence");
   const papersArg = flag("--papers");
   const itemArg = flag("--item");
+  const partsArg = flag("--parts");
   const serviceArg = flag("--service");
   const quoteArg = flag("--quote");
   const saltArg = flag("--salt");
@@ -271,7 +278,7 @@ async function main(): Promise<void> {
   const network = foundNetwork;
   if (extra.length > 0) usage("Too many arguments");
   if (taskArg !== undefined && receiptArg !== undefined) usage("A receipt is for one decision: name it, not a task");
-  const flagged: Record<string, string | undefined> = { "--task": taskArg, "--receipt": receiptArg, "--entry": entryArg, "--agent": agentArg, "--record": recordArg, "--licence": licenceArg, "--papers": papersArg, "--item": itemArg };
+  const flagged: Record<string, string | undefined> = { "--task": taskArg, "--receipt": receiptArg, "--entry": entryArg, "--agent": agentArg, "--record": recordArg, "--licence": licenceArg, "--papers": papersArg, "--item": itemArg, "--parts": partsArg };
   // A decision id is a mode alone, and with --receipt it names the decision the receipt is held to.
   const asked = MODES.filter((m) => (m.flag === undefined ? idArg !== undefined && receiptArg === undefined : flagged[m.flag] !== undefined));
   const modes = list(MODES.map((m) => m.flag ?? "a decision id"), "or");
@@ -311,6 +318,7 @@ async function main(): Promise<void> {
   const ENTRY_TAGS: Record<EntryOutcome, string> = { match: "match", "no-receipt": "no receipt", withheld: "withheld", mismatch: "MISMATCH", unverified: "UNVERIFIED" };
   if (reputation) await checkEntries();
   if (hosted) await checkHosted();
+  if (partsArg !== undefined) await checkParts(partsArg);
 
   const replayTarget = replaying ? targetOf() : undefined;
   if (saltArg !== undefined && !/^0x[0-9a-fA-F]{64}$/.test(saltArg)) fail("--salt is the 32 bytes the order read returns as paymentSalt, written as 0x and 64 hex digits", 2);
@@ -615,6 +623,33 @@ async function main(): Promise<void> {
   }
 
   /** --record, --licence, --papers and --item: what the brain host signs about an agent, held to the DecisionLog's brain keys and the identity registry. */
+  async function checkParts(source: string): Promise<never> {
+    const { name, rpc, ...identity } = SERVICES[network.chainId]!.identity;
+    const registry = identity.registry ? { client: createPublicClient({ transport: rpcTransport(name, registryRpcArg ?? rpc) }), chainId: identity.chainId } : undefined;
+    try {
+      const text = new TextDecoder().decode(await readSource(client, source, "statement of parts", MAX_STATEMENT_BYTES));
+      let value: unknown;
+      try {
+        value = JSON.parse(text);
+      } catch {
+        fail(`${source} is not JSON`);
+      }
+      parseParts(value);
+      await sameChain(registry, name);
+      const { statement, checks } = await verifyParts({ client, network }, { ...identity, ...(registry ? { client: registry.client } : {}) }, value);
+      reportHosted({
+        header: `Parts of task ${statement.task} on ${network.name} done by other agents, as its worker states them`,
+        checks,
+        fields: { statement, checks },
+        lines: checks.map(line),
+        match: "The task's worker and each agent it names signed for their part.",
+        notChecked: "who did the work, whether the worker left an agent out, or when the statement was signed.",
+      });
+    } catch (error) {
+      failWith(error);
+    }
+  }
+
   async function checkHosted(): Promise<never> {
     const known = SERVICES[network.chainId]!;
     const given = serviceArg ?? known.url;

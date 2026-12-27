@@ -45,6 +45,10 @@
       "types": "./dist/replay.d.ts",
       "default": "./dist/replay.js"
     },
+    "./parts": {
+      "types": "./dist/parts.d.ts",
+      "default": "./dist/parts.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
