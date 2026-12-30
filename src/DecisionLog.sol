@@ -65,6 +65,8 @@ contract DecisionLog {
     error AppNotAllowed(bytes32 app);
     error StaleQuote();
     error NotATdQuote();
+    error AttestationTooOld();
+    error BadAttestationAge();
 
     event Recorded(
         uint256 indexed id,
@@ -82,6 +84,7 @@ contract DecisionLog {
     event ImageAllowed(bytes32 indexed image, bool allowed);
     event AppAllowed(bytes32 indexed app, bool allowed);
     event TcbEvaluationSet(uint32 number);
+    event MaxAttestationAgeSet(uint64 age);
     event OwnershipTransferStarted(address indexed owner, address indexed pendingOwner);
     event OwnerSet(address indexed owner);
 
@@ -100,11 +103,23 @@ contract DecisionLog {
     mapping(bytes32 => bool) public allowedImage;
     /// keccak256(RTMR3): the app, its compose and the instance that runs it.
     mapping(bytes32 => bool) public allowedApp;
-    /// Successful attestations so far; the nonce a quote must carry moves with it.
+    /// Successful attestations so far, plus one for each brain the owner names with `setBrain`. The nonce
+    /// a quote must carry moves with it, so neither path leaves an earlier quote valid.
     uint256 public attestations;
     /// Intel's TCB evaluation number to verify against, or zero for the verifier's default. Pinning keeps
     /// quotes verifying when Intel moves to a number the on-chain collateral does not cover yet.
     uint32 public tcbEvaluationNumber;
+    /// @notice The decision of the same kind about the same subject that each decision followed, or zero, so a
+    /// contract can find the latest one recorded before a time.
+    mapping(uint256 => uint256) public previousOf;
+    /// @notice When the brain key was last vouched for: by an attestation, or by the owner naming it (at
+    /// deployment or through `setBrain`).
+    uint64 public attestedAt;
+    /// @notice While attestation is open, the brain key may record only this long after `attestedAt`. A key that
+    /// stops re-attesting stops recording. Only the owner changes it, and only within the bounds below.
+    uint64 public maxAttestationAge = 25 hours;
+    uint64 public constant MIN_ATTESTATION_AGE = 6 hours;
+    uint64 public constant MAX_ATTESTATION_AGE = 7 days;
 
     // Offsets in the verifier's output: an 11-byte header (version, TEE type,
     // TCB status at byte 4, FMSPC), then the TD report body.
@@ -127,6 +142,7 @@ contract DecisionLog {
         if (owner_ == address(0) || brain_ == address(0)) revert ZeroAddress();
         owner = owner_;
         brain = brain_;
+        attestedAt = uint64(block.timestamp);
         emit OwnerSet(owner_);
         emit BrainSet(brain_);
     }
@@ -145,9 +161,14 @@ contract DecisionLog {
         if (msg.sender != brain) revert NotBrain();
         if (kind == Kind.None) revert BadKind();
         if (confidenceBps > 10_000) revert BadConfidence();
+        // Freshness applies only while attestation is open: an owner-named key (`setBrain`) is as slow to change as the owner.
+        if (address(attestation) != address(0) && block.timestamp > uint256(attestedAt) + maxAttestationAge) {
+            revert AttestationTooOld();
+        }
 
         id = ++count;
         _decisions[id] = Decision(kind, subject, inputHash, answer, confidenceBps, uint64(block.timestamp));
+        previousOf[id] = _latest[subject][kind];
         _latest[subject][kind] = id;
         emit Recorded(id, kind, subject, inputHash, answer, confidenceBps, payloadHash, payloadURI);
     }
@@ -167,10 +188,14 @@ contract DecisionLog {
     /// @notice Names the brain directly and closes attestation, so an enclave
     /// still on the allowlists cannot name itself again until the owner calls
     /// `setAttestation`. A recovery therefore holds for as long as the owner wants.
+    /// It also moves the attestation nonce, so a quote made before the recovery
+    /// names nothing once attestation reopens.
     function setBrain(address brain_) external {
         if (msg.sender != owner) revert NotOwner();
         if (brain_ == address(0)) revert ZeroAddress();
+        attestations++;
         brain = brain_;
+        attestedAt = uint64(block.timestamp);
         emit BrainSet(brain_);
         if (address(attestation) != address(0)) {
             attestation = IDcapAttestation(address(0));
@@ -179,8 +204,9 @@ contract DecisionLog {
     }
 
     /// @notice What an enclave writes into the first 32 bytes of its quote's
-    /// report data to name a key now. It changes with every attestation, so an
-    /// older quote can never be replayed to name an earlier key.
+    /// report data to name a key now. It changes with every attestation and
+    /// every `setBrain`, so an older quote can never be replayed to name an
+    /// earlier key.
     function attestationNonce() public view returns (bytes32) {
         return keccak256(abi.encode(block.chainid, address(this), attestations));
     }
@@ -212,6 +238,7 @@ contract DecisionLog {
         if (brain_ == address(0)) revert ZeroAddress();
         attestations++;
         brain = brain_;
+        attestedAt = uint64(block.timestamp);
         emit BrainSet(brain_);
         emit BrainAttested(brain_, image, app);
     }
@@ -226,6 +253,14 @@ contract DecisionLog {
         if (msg.sender != owner) revert NotOwner();
         tcbEvaluationNumber = number;
         emit TcbEvaluationSet(number);
+    }
+
+    /// @notice How old the brain's attestation may be before its key stops recording. Between six hours and seven days.
+    function setMaxAttestationAge(uint64 age) external {
+        if (msg.sender != owner) revert NotOwner();
+        if (age < MIN_ATTESTATION_AGE || age > MAX_ATTESTATION_AGE) revert BadAttestationAge();
+        maxAttestationAge = age;
+        emit MaxAttestationAgeSet(age);
     }
 
     function allowImage(bytes32 image, bool allowed) external {

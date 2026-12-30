@@ -181,7 +181,7 @@ contract AppealsTest is BrainChainSetup {
         board.ruleAppeal(id, d);
     }
 
-    function test_aPauseOutlastingTheSecondRulingWindowSettlesTheFirstAndReturnsTheBond() public {
+    function test_aPauseHoldsTheSecondRulingWindow() public {
         uint256 id = ruled(NO, claudeAccount, NO, 9_000);
         vm.prank(claudeAccount);
         board.appeal(id);
@@ -193,10 +193,17 @@ contract AppealsTest is BrainChainSetup {
         board.ruleAppeal(id, d);
 
         vm.warp(block.timestamp + 6 hours + 1);
+        vm.expectRevert(TaskBoard.TooEarly.selector);
         board.finalize(id);
-        assertEq(uint8(status(id)), uint8(TaskBoard.Status.Refunded));
-        assertEq(usdg.balanceOf(poster), 1_000e6);
-        assertEq(usdg.balanceOf(claudeAccount), 100e6, "the bond comes back");
+        vm.prank(guardian);
+        board.setPaused(false);
+        vm.prank(brain);
+        board.ruleAppeal(id, d);
+        assertEq(uint8(status(id)), uint8(TaskBoard.Status.Paid));
+        assertEq(usdg.balanceOf(poster), 1_000e6 - BOUNTY);
+        assertEq(
+            usdg.balanceOf(claudeAccount), 100e6 + BOUNTY - (BOUNTY * 300) / 10_000, "paid, and the bond comes back"
+        );
     }
 
     function test_aBondThatArrivesShortIsRefused() public {

@@ -6,6 +6,7 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
 import {DecisionLog} from "../DecisionLog.sol";
+import {TaskBoard} from "../TaskBoard.sol";
 
 interface IDecisionExecutor {
     function changeThresholdBps() external view returns (uint16);
@@ -14,11 +15,13 @@ interface IDecisionExecutor {
 
 /// @notice Anyone can propose a chain change by bonding $BRAIN. When Jev
 /// decides, the bond is returned if the change was adopted above the change
-/// threshold and burned otherwise. Only Jev's latest decision on the call
-/// settles a proposal, and each decision settles one proposal. A proposal Jev
-/// never decides on is returned after the decision window. One call has at most
-/// one open proposal, so the latest decision inside a proposal's window is that
-/// proposal's decision.
+/// threshold and burned otherwise. A proposal is settled on Jev's latest
+/// decision about the call recorded inside its window, whatever is decided
+/// about the call after it, and each decision settles one proposal. A proposal
+/// Jev never decides on in time is returned after the window. One call has at
+/// most one open proposal, so a decision inside the window is that proposal's.
+/// Allow-listing a worker is that worker's own application: nobody else can
+/// propose it, so nobody else can hold its slot. Anyone can propose a revocation.
 contract ProposalBonds is ReentrancyGuard {
     using SafeERC20 for IERC20;
 
@@ -38,6 +41,8 @@ contract ProposalBonds is ReentrancyGuard {
         /// The decision window and the adoption bar in force when the call was proposed; later admin changes do not move them.
         uint64 deadline;
         uint16 thresholdBps;
+        /// The log's decision count when the call was proposed: only a later decision can decide it.
+        uint64 proposedAfter;
     }
 
     error NotOwner();
@@ -50,6 +55,9 @@ contract ProposalBonds is ReentrancyGuard {
     error Decided();
     error BadConfig();
     error AlreadyProposed(uint256 id);
+    error NotOwnApplication();
+    error NotExactCall();
+    error TransferMismatch();
 
     event Proposed(
         uint256 indexed id, address indexed proposer, address indexed target, bytes data, uint128 bond, string uri
@@ -95,13 +103,15 @@ contract ProposalBonds is ReentrancyGuard {
         _setConfig(bond_, decideWithin_);
     }
 
-    /// @notice Proposes the exact call `target.data` and bonds the current bond.
+    /// @notice Proposes the exact call `target.data` and bonds the current bond, which must arrive in full: every
+    /// settlement pays out the bond recorded, so a bond that arrived short would be paid from other proposers' bonds.
     function propose(address target, bytes calldata data, string calldata uri)
         external
         nonReentrant
         returns (uint256 id)
     {
         if (target == address(0)) revert ZeroAddress();
+        if (data.length >= 4 && bytes4(data[:4]) == TaskBoard.setWorkerAllowed.selector) _checkAllowListing(data);
         bytes32 subject = executor.changeSubject(target, data);
         if (openProposal[subject] != 0) revert AlreadyProposed(openProposal[subject]);
         id = ++count;
@@ -114,23 +124,27 @@ contract ProposalBonds is ReentrancyGuard {
             State.Open,
             subject,
             uint64(block.timestamp) + decideWithin,
-            executor.changeThresholdBps()
+            executor.changeThresholdBps(),
+            uint64(decisions.count())
         );
+        uint256 before = token.balanceOf(address(this));
         token.safeTransferFrom(msg.sender, address(this), amount);
+        if (token.balanceOf(address(this)) - before != amount) revert TransferMismatch();
         emit Proposed(id, msg.sender, target, data, amount, uri);
     }
 
-    /// @notice Settles a proposal on Jev's recorded change decision. Anyone can call it.
+    /// @notice Settles a proposal on Jev's latest change decision about its call
+    /// recorded inside its window. Anyone can call it.
     function settle(uint256 id, uint256 decisionId) external nonReentrant {
         Proposal storage p = _proposals[id];
         if (p.state != State.Open) revert BadState();
         if (decisionUsed[decisionId]) revert DecisionUsed();
         DecisionLog.Decision memory d = decisions.get(decisionId);
         if (
-            d.kind != DecisionLog.Kind.Change || d.subject != p.subject || d.recordedAt < p.createdAt
+            d.kind != DecisionLog.Kind.Change || d.subject != p.subject || decisionId <= p.proposedAfter
                 || d.recordedAt > p.deadline
         ) revert BadDecision();
-        if (decisions.latestOf(p.subject, DecisionLog.Kind.Change) != decisionId) revert StaleDecision();
+        if (_decisionOf(p) != decisionId) revert StaleDecision();
         decisionUsed[decisionId] = true;
 
         bool adopted = d.answer == YES && d.confidenceBps >= p.thresholdBps;
@@ -142,16 +156,13 @@ contract ProposalBonds is ReentrancyGuard {
 
     /// @notice Returns the bond of a proposal Jev did not decide on in time. A
     /// proposal with a decision recorded inside its window is settled on that
-    /// decision instead, so a "keep" cannot be dodged by expiring first.
+    /// decision instead, so a "keep" cannot be dodged by expiring first, nor by
+    /// a later decision about the same call.
     function expire(uint256 id) external nonReentrant {
         Proposal storage p = _proposals[id];
         if (p.state != State.Open) revert BadState();
         if (block.timestamp <= p.deadline) revert TooEarly();
-        uint256 latest = decisions.latestOf(p.subject, DecisionLog.Kind.Change);
-        if (latest != 0) {
-            uint64 recordedAt = decisions.get(latest).recordedAt;
-            if (recordedAt >= p.createdAt && recordedAt <= p.deadline) revert Decided();
-        }
+        if (_decisionOf(p) != 0) revert Decided();
         p.state = State.Returned;
         delete openProposal[p.subject];
         token.safeTransfer(p.proposer, p.bond);
@@ -165,6 +176,27 @@ contract ProposalBonds is ReentrancyGuard {
     function setConfig(uint128 bond_, uint64 decideWithin_) external {
         if (msg.sender != owner) revert NotOwner();
         _setConfig(bond_, decideWithin_);
+    }
+
+    /// @dev The proposal's decision: the latest about its call recorded inside its window, or zero. Decisions
+    /// about the call recorded after the deadline are stepped back over, so none of them can displace it.
+    function _decisionOf(Proposal storage p) private view returns (uint256 id) {
+        id = decisions.latestOf(p.subject, DecisionLog.Kind.Change);
+        while (id > p.proposedAfter && decisions.get(id).recordedAt > p.deadline) id = decisions.previousOf(id);
+        return id > p.proposedAfter ? id : 0;
+    }
+
+    /// @dev Jev decides an allow-list call only in its exact encoding: setWorkerAllowed(proposer, true), the
+    /// worker's own application, or setWorkerAllowed(account, false) from anyone. Every other form is refused, so
+    /// trailing bytes or bits above the address cannot carry an allow for someone else. The selector is matched on
+    /// any target: the board is the only one of the executor's targets that has it, and the check does not wait
+    /// for the executor to be bound to its board.
+    function _checkAllowListing(bytes calldata data) private view {
+        if (data.length != 68) revert NotExactCall();
+        uint256 account = uint256(bytes32(data[4:36]));
+        uint256 allowed = uint256(bytes32(data[36:68]));
+        if (account >> 160 != 0 || allowed > 1) revert NotExactCall();
+        if (allowed == 1 && address(uint160(account)) != msg.sender) revert NotOwnApplication();
     }
 
     function _setConfig(uint128 bond_, uint64 decideWithin_) private {

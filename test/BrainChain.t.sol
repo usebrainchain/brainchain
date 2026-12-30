@@ -132,6 +132,17 @@ contract DecisionLogTest is BrainChainSetup {
         assertEq(decisionLog.count(), 1);
     }
 
+    function test_eachDecisionNamesTheOneOfItsKindAndSubjectItFollowed() public {
+        uint256 hire = decide(DecisionLog.Kind.Hire, bytes32(uint256(7)), CLAUDE, 8_000);
+        uint256 grade = decide(DecisionLog.Kind.Grade, bytes32(uint256(7)), YES, 9_000);
+        uint256 other = decide(DecisionLog.Kind.Hire, bytes32(uint256(8)), CLAUDE, 8_000);
+        uint256 again = decide(DecisionLog.Kind.Hire, bytes32(uint256(7)), GPT, 8_000);
+        assertEq(decisionLog.previousOf(hire), 0);
+        assertEq(decisionLog.previousOf(grade), 0);
+        assertEq(decisionLog.previousOf(other), 0);
+        assertEq(decisionLog.previousOf(again), hire);
+    }
+
     function test_unknownDecisionReverts() public {
         vm.expectRevert(DecisionLog.UnknownDecision.selector);
         decisionLog.get(99);
@@ -224,7 +235,7 @@ contract TaskBoardTest is BrainChainSetup {
         board.raiseGradeBar(id, 7_000);
         vm.prank(poster);
         vm.expectRevert(TaskBoard.BadThreshold.selector);
-        board.raiseGradeBar(id, 10_001);
+        board.raiseGradeBar(id, 9_501);
         vm.prank(poster);
         board.raiseGradeBar(id, 8_000);
         vm.prank(poster);

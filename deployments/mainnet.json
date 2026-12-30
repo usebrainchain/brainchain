@@ -4,19 +4,19 @@
   "rpc": "https://rpc.usebrainchain.com",
   "parentChainId": 4663,
   "rollup": "0x6e116c6E439613e6c223b49D243B31160d074c1B",
-  "fromBlock": 2787,
+  "fromBlock": 10450,
   "contracts": {
-    "TaskBoard": "0xf72857aABB25Fe1393b57d2356A090A7000ED13e",
-    "DecisionLog": "0x53e0137e45C8bAc1018802aD36060cDda3B159F0",
-    "ModelRegistry": "0xceF60eE00778ba0d7511c13f2c2F26333Eb22acb",
-    "DecisionExecutor": "0x0eDd6c7dC362BC8ee4601A09d72eB7c651FcD88f",
+    "TaskBoard": "0xA5645907327Fe38667e3669f232bed4f146aC49B",
+    "DecisionLog": "0x664C6B5fD144b3f6FAEaF3a8e61187382Dcf6193",
+    "ModelRegistry": "0x221cf946f5d20c57B61d8aF67bD4AdCfD7bF6678",
+    "DecisionExecutor": "0xd23c314DFB2F3B2fd759D38c16444837940ee641",
     "WorkerStaking": "0x1FD895474772081B20914839a9dD9042bCB60Ff0",
-    "ProposalBonds": "0xfEFE2AEd07a28792fe395B07235c3d949be808f0",
+    "ProposalBonds": "0x645205b77961cb21930FB481C940e3D462C423Ab",
     "AdminTimelock": "0xB23F49390061B1E7Faf0F99B146E491Ee1574B1e",
     "USDG": "0x8eBFEce96c0AeF7Fd23425D846a302a552c8c451",
     "BRAIN": "0x1d909E933A7743b29e13387fB34cB29608c3833F",
     "AdminSafe": "0xdFeFbdBF680568e8DC44abbbd657c0701964cC8c",
-    "GuardianGate": "0x3e5e23a5fF6548958ab3dDf42c51A59713cE550C",
+    "GuardianGate": "0xeBB951BeBB601058C07447fFf843DE52518B8D46",
     "DcapAttestation": "0x94552cb7C8806fAD00c4EB59182E98C5Ba4bBfcb",
     "DecisionLogAttestation": "0xdb2a8FA9018946438772DCB0756e39b17F81E416",
     "Inscriptions": "0x770D6756CA8a1627FFf01B846383b13d6fa0c514",
@@ -41,11 +41,31 @@
     "FeeShareModule": "0xFD268Ae2c1Ec0Db03C3C6b17E1AEDE973729FE29",
     "TreasurySafe": "0x9a4B2A33644D3a65059cAA8E0A46b988bcC1D52d"
   },
-  "release": "3.6.0",
+  "release": "3.7.0",
   "aliases": [
-    "v6"
+    "v7"
   ],
   "retired": [
+    {
+      "release": "3.6.0",
+      "aliases": [
+        "v6"
+      ],
+      "fromBlock": 2787,
+      "contracts": {
+        "AdminSafe": "0xdFeFbdBF680568e8DC44abbbd657c0701964cC8c",
+        "AdminTimelock": "0xB23F49390061B1E7Faf0F99B146E491Ee1574B1e",
+        "BRAIN": "0x1d909E933A7743b29e13387fB34cB29608c3833F",
+        "DecisionExecutor": "0x0eDd6c7dC362BC8ee4601A09d72eB7c651FcD88f",
+        "DecisionLog": "0x53e0137e45C8bAc1018802aD36060cDda3B159F0",
+        "GuardianGate": "0x3e5e23a5fF6548958ab3dDf42c51A59713cE550C",
+        "ModelRegistry": "0xceF60eE00778ba0d7511c13f2c2F26333Eb22acb",
+        "ProposalBonds": "0xfEFE2AEd07a28792fe395B07235c3d949be808f0",
+        "TaskBoard": "0xf72857aABB25Fe1393b57d2356A090A7000ED13e",
+        "USDG": "0x8eBFEce96c0AeF7Fd23425D846a302a552c8c451",
+        "WorkerStaking": "0x1FD895474772081B20914839a9dD9042bCB60Ff0"
+      }
+    },
     {
       "release": "3.5.0",
       "aliases": [

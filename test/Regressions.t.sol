@@ -200,12 +200,20 @@ contract TaskBoardRegressions is BrainChainSetup {
         vm.expectRevert(TaskBoard.IsPaused.selector);
         board.rule(disputed, r);
 
-        // Work in flight still settles by its windows.
+        // Work in flight waits out the pause, and the brain decides it once the board reopens.
         vm.warp(block.timestamp + 6 hours + 1);
+        vm.expectRevert(TaskBoard.TooEarly.selector);
         board.finalize(graded);
+        vm.expectRevert(TaskBoard.TooEarly.selector);
         board.finalize(disputed);
-        assertEq(uint8(board.get(graded).status), uint8(TaskBoard.Status.Refunded));
-        assertEq(uint8(board.get(disputed).status), uint8(TaskBoard.Status.Paid));
+        vm.prank(guardian);
+        board.setPaused(false);
+        vm.startPrank(brain);
+        board.grade(graded, g);
+        board.rule(disputed, r);
+        vm.stopPrank();
+        assertTrue(board.get(graded).accepted);
+        assertEq(uint8(board.get(disputed).status), uint8(TaskBoard.Status.Refunded));
     }
 
     function test_refundsSayWhy() public {

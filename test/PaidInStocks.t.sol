@@ -66,7 +66,7 @@ contract PaidInStocksTest is BrainChainSetup {
         board.dispute(id);
         TaskBoard.Task memory t = board.get(id);
         assertTrue(t.disputed);
-        assertTrue(t.disputedByModel);
+        assertFalse(t.disputedByModel, "the house disputing as payee does not stake the worker");
 
         uint256 other = _delivered();
         _graded(other, false);

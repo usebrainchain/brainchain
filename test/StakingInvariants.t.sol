@@ -9,20 +9,22 @@ import {DecisionLog} from "../src/DecisionLog.sol";
 import {ModelRegistry} from "../src/ModelRegistry.sol";
 import {TaskBoard} from "../src/TaskBoard.sol";
 import {WorkerStaking} from "../src/flywheel/WorkerStaking.sol";
-import {MockERC20} from "./MockERC20.sol";
+import {InboundFeeToken, MockERC20} from "./MockERC20.sol";
 
 /// Three staked workers stake, unstake and withdraw while the brain hires,
-/// grades and rules on their tasks; workers and posters dispute, so a worker
-/// that disputes and loses gets slashed by the board. The admin retunes the
-/// stake minimum, cooldown and slash share mid-flight, and everyone but the
-/// board tries to slash.
+/// grades and rules on their tasks; workers and posters dispute, either grade,
+/// so a worker that disputes its rejection itself and loses a confident ruling
+/// gets slashed by the board, and nobody else's dispute exposes it. The
+/// admin retunes the stake minimum, cooldown and slash share mid-flight, and
+/// everyone but the board tries to slash. The token sometimes keeps a fee on
+/// what is sent to the staking contract, which must then refuse the stake.
 contract StakingHandler is Test {
     bytes32 internal constant YES = bytes32(uint256(1));
 
     WorkerStaking public immutable staking;
     TaskBoard public immutable board;
     DecisionLog public immutable decisionLog;
-    MockERC20 public immutable token;
+    InboundFeeToken public immutable token;
     address public immutable admin;
     address public immutable brain;
     address public immutable poster;
@@ -37,6 +39,11 @@ contract StakingHandler is Test {
     uint256 public straySlash;
     uint256 public badWithdraw;
     uint256 public withdrawals;
+    uint256 public stakedShort;
+    uint256 public wrongSideDispute;
+
+    /// Tasks whose dispute the worker opened itself, against a rejection.
+    mapping(uint256 => bool) public ownDispute;
 
     mapping(address => uint256) public staked;
     mapping(address => uint256) public unstaking;
@@ -46,7 +53,7 @@ contract StakingHandler is Test {
         WorkerStaking staking_,
         TaskBoard board_,
         DecisionLog decisionLog_,
-        MockERC20 token_,
+        InboundFeeToken token_,
         MockERC20 usdg,
         address admin_,
         address brain_,
@@ -99,9 +106,17 @@ contract StakingHandler is Test {
     function stake(uint256 who, uint128 amount, uint128 price) external {
         address w = workers[who % 3];
         amount = uint128(bound(amount, 1, 2_000_000e18));
+        uint256 before = token.balanceOf(address(staking));
         vm.prank(w);
-        staking.stake(amount, price);
-        staked[w] += amount;
+        try staking.stake(amount, price) {
+            if (token.balanceOf(address(staking)) - before != amount) stakedShort++;
+            staked[w] += amount;
+        } catch {}
+    }
+
+    /// Turns on or off a 1% fee on transfers into the staking contract.
+    function setInboundFee(bool on) external {
+        token.setFee(address(staking), on);
     }
 
     function requestUnstake(uint256 who, uint128 amount) external {
@@ -178,7 +193,15 @@ contract StakingHandler is Test {
         address who = byWorker ? t.payee : t.poster;
         if (who == address(0)) return;
         vm.prank(who);
-        try board.dispute(id) {} catch {}
+        try board.dispute(id) {
+            _disputed(id, t, who);
+        } catch {}
+    }
+
+    /// Only the side the grade went against disputes it: the poster an acceptance, the worker a rejection.
+    function _disputed(uint256 id, TaskBoard.Task memory t, address who) internal {
+        if (t.accepted != (who == t.poster)) wrongSideDispute++;
+        ownDispute[id] = !t.accepted && who == address(uint160(uint256(t.model)));
     }
 
     /// A task runs to its grade in one go: posted, hired, delivered and graded.
@@ -204,10 +227,11 @@ contract StakingHandler is Test {
     function contest(uint256 seed, bool pay, uint16 confidence) external {
         if (ids.length == 0) return;
         uint256 id = _id(seed);
-        address payee = board.get(id).payee;
-        if (payee == address(0)) return;
-        vm.prank(payee);
+        TaskBoard.Task memory t = board.get(id);
+        if (t.payee == address(0)) return;
+        vm.prank(t.payee);
         try board.dispute(id) {
+            _disputed(id, t, t.payee);
             rule(seed, pay, confidence);
         } catch {}
     }
@@ -223,7 +247,8 @@ contract StakingHandler is Test {
         vm.prank(brain);
         try board.rule(id, d) {
             TaskBoard.Task memory t = board.get(id);
-            if (t.status == TaskBoard.Status.Refunded && t.disputedByModel) {
+            bool confident = decisionLog.get(d).confidenceBps >= t.ruleThresholdBps;
+            if (t.status == TaskBoard.Status.Refunded && ownDispute[id] && confident) {
                 staked[w] -= fromStaked;
                 unstaking[w] -= fromUnstaking;
                 burned += fromStaked + fromUnstaking;
@@ -267,14 +292,14 @@ contract StakingHandler is Test {
 contract StakingInvariants is StdInvariant, Test {
     StakingHandler internal h;
     WorkerStaking internal staking;
-    MockERC20 internal token;
+    InboundFeeToken internal token;
     address[3] internal workers = [makeAddr("worker-0"), makeAddr("worker-1"), makeAddr("worker-2")];
 
     function setUp() public {
         address admin = makeAddr("admin");
         address brain = makeAddr("brain");
         MockERC20 usdg = new MockERC20();
-        token = new MockERC20();
+        token = new InboundFeeToken();
         DecisionLog decisionLog = new DecisionLog(admin, brain);
         staking = new WorkerStaking(IERC20(address(token)), admin, 1_000_000e18, 3 days, 2_000);
         TaskBoard board = new TaskBoard(
@@ -301,7 +326,9 @@ contract StakingInvariants is StdInvariant, Test {
         targetContract(address(h));
     }
 
+    /// A stake counts only for what arrived, so the contract holds every stake it records.
     function invariant_holdsExactlyWhatIsAtStake() public view {
+        assertEq(h.stakedShort(), 0);
         uint256 total;
         for (uint256 i; i < 3; i++) {
             WorkerStaking.Worker memory w = staking.get(workers[i]);
@@ -322,6 +349,11 @@ contract StakingInvariants is StdInvariant, Test {
     function invariant_aSlashTakesItsShareAndNoMore() public view {
         assertEq(h.slashOffShare(), 0);
         assertEq(token.balanceOf(staking.BURN()), h.burned());
+    }
+
+    /// A dispute comes only from the side the grade went against, so a poster never spends a rejection's dispute.
+    function invariant_onlyTheLosingSideOfAGradeDisputesIt() public view {
+        assertEq(h.wrongSideDispute(), 0);
     }
 
     function invariant_withdrawalsWaitForTheCooldownAndOpenTasks() public view {

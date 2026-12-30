@@ -14,8 +14,9 @@ import {MockERC20} from "./MockERC20.sol";
 
 /// The brain records Change decisions on a small menu of calls (in bounds, out
 /// of bounds and forbidden) and queues them with the latest decision or any
-/// other; the guardian vetoes, anyone executes, the admin rotates the guardian
-/// and the brain, and everyone else tries to.
+/// other, and decides again on calls already queued; the guardian vetoes,
+/// anyone executes, the admin rotates the guardian and the brain, and everyone
+/// else tries to.
 contract ExecutorHandler is Test {
     bytes32 internal constant YES = bytes32(uint256(1));
     uint256 internal constant PAYMENT = 1e6;
@@ -37,9 +38,12 @@ contract ExecutorHandler is Test {
     uint256 public ranTwice;
     uint256 public badQueue;
     uint256 public requeuedAfterVeto;
+    uint256 public ranSuperseded;
 
     mapping(uint256 => uint256) public runs;
     mapping(uint256 => bool) public vetoed;
+    /// The decision each change was queued with.
+    mapping(uint256 => uint256) public queuedWith;
     mapping(uint256 => uint256) internal _eta;
     mapping(uint256 => uint256) internal _payment;
     mapping(uint256 => bool) internal _decisionQueued;
@@ -132,6 +136,7 @@ contract ExecutorHandler is Test {
             ) badQueue++;
             if (_callVetoed[keccak256(abi.encode(target, bytes4(data)))]) requeuedAfterVeto++;
             _decisionQueued[decisionId] = true;
+            queuedWith[id] = decisionId;
             _eta[id] = block.timestamp + lock;
             if (target == address(executor) && bytes4(data) == DecisionExecutor.transfer.selector) {
                 _payment[id] = PAYMENT;
@@ -163,6 +168,14 @@ contract ExecutorHandler is Test {
         uint256 first = _record(DecisionLog.Kind.Change, target, data, true, 10_000);
         _record(DecisionLog.Kind.Change, target, data, yes, uint16(bound(confidence, 0, 10_000)));
         _queue(target, data, first, false);
+    }
+
+    /// The brain decides again on the call of a queued change, either way, so the change it queued is superseded.
+    function supersede(uint256 seed, bool yes, uint16 confidence) external {
+        uint256 n = executor.changeCount();
+        if (n == 0) return;
+        DecisionExecutor.Change memory c = executor.getChange(bound(seed, 1, n));
+        _record(DecisionLog.Kind.Change, c.target, c.data, yes, uint16(bound(confidence, 0, 10_000)));
     }
 
     /// The brain adopts the call of an earlier change again, vetoed or not.
@@ -212,7 +225,11 @@ contract ExecutorHandler is Test {
     /// Tries every change, whether early, ready, expired, vetoed or done.
     function execute() public {
         for (uint256 id = 1; id <= executor.changeCount(); id++) {
+            DecisionExecutor.Change memory c = executor.getChange(id);
+            bytes32 subject = executor.changeSubject(c.target, c.data);
+            bool superseded = decisionLog.latestOf(subject, DecisionLog.Kind.Change) != queuedWith[id];
             try executor.execute(id) {
+                if (superseded) ranSuperseded++;
                 if (++runs[id] > 1) ranTwice++;
                 if (vetoed[id]) ranAfterVeto++;
                 if (block.timestamp < _eta[id] || block.timestamp > _eta[id] + executor.GRACE_PERIOD()) {
@@ -332,6 +349,14 @@ contract ExecutorInvariants is StdInvariant, Test {
 
     function invariant_aVetoedCallIsNeverQueuedAgain() public view {
         assertEq(h.requeuedAfterVeto(), 0);
+    }
+
+    /// A change runs only while the decision that queued it is still the latest about its call.
+    function invariant_aSupersededChangeNeverRuns() public view {
+        assertEq(h.ranSuperseded(), 0);
+        for (uint256 id = 1; id <= executor.changeCount(); id++) {
+            assertEq(executor.getChange(id).decisionId, h.queuedWith(id));
+        }
     }
 
     function invariant_parametersStayInBounds() public view {
