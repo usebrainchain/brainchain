@@ -897,6 +897,14 @@ npm test
 
 `build` reads `deployments/*.json` at the repository root into `src/deployments.ts` and compiles to `dist/`. `npm run abi` regenerates `src/abi.ts` from a `forge build` at the root.
 
+### Testing the tests
+
+```sh
+npm run broken-checks
+```
+
+This takes one rule at a time out of a copy of the tool and runs the tests against it, for 20 rules the verdict on a task's grade rests on. It fails when no test notices a missing rule. [BROKEN-CHECKS.md](https://github.com/usebrainchain/brainchain/blob/main/tools/verify-decision/BROKEN-CHECKS.md) has the result for this version. After a change to a rule, a test or the version, `npm run broken-checks -- --write` writes it again.
+
 ## License
 
 MIT

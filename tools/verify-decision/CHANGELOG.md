@@ -4,6 +4,10 @@ Changes to `brainchain-verify`, the npm package built from this directory. The f
 
 ## [0.20.1] - Unreleased
 
+### Added
+
+- `npm run broken-checks`, in the repository only: takes one rule at a time out of a copy of the tool, runs the tests against it, and writes which missing rules they caught to `BROKEN-CHECKS.md`. It covers 20 rules the verdict on a task's grade rests on. The first run missed seven of them: the event against the log's storage, the record's kind, the options, the brief's levels, each grader's stated probability of paying, and what the board did with the grade. The tool checked all seven, but no test would have noticed one go. Each now has a test.
+
 ### Fixed
 
 - Set 3.7.0 is the active set (mainnet since 30 December 2026, from block 10450), and 3.6.0 is retired. 0.20.0 still took 3.6.0 as active, so after the switch it held the desk's `/network.json`, now signed by 3.7.0's brain, against 3.6.0's brain, and failed the payment check of every decision that carries a payment.

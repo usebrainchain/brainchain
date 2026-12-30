@@ -58,6 +58,7 @@
     "build": "node scripts/deployments.mjs && tsc -p tsconfig.json",
     "abi": "node scripts/abi.mjs",
     "test": "npm run build && node --test",
+    "broken-checks": "npm run build && node scripts/broken-checks.mjs",
     "prepublishOnly": "npm run build"
   },
   "peerDependencies": {

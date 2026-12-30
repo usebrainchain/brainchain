@@ -270,6 +270,9 @@ function onChain({
   briefHash,
   rpc = "http://127.0.0.1:1",
   graded = true,
+  // What the board did with a grade, and what the Recorded event says beside the log's storage, where a test has them differ.
+  accepted = answer === YES && bps >= (task.gradeThresholdBps ?? bar),
+  event = {},
   queued,
   sender = BRAIN.address,
   brain = sender,
@@ -319,9 +322,9 @@ function onChain({
     },
     getContractEvents: async ({ eventName, args, toBlock }) => {
       reads.push(eventName);
-      if (eventName === "Recorded") return [{ args: { id: 1n, ...decision, payloadHash: keccak256(toBytes(original)), payloadURI: `${base}${name}${fragment}` }, blockNumber: 900n, transactionHash: `0x${"f0".repeat(32)}` }];
+      if (eventName === "Recorded") return [{ args: { id: 1n, ...decision, ...event, payloadHash: keccak256(toBytes(original)), payloadURI: `${base}${name}${fragment}` }, blockNumber: 900n, transactionHash: `0x${"f0".repeat(32)}` }];
       if (eventName === "Posted") return [{ args: { briefURI, briefHash: briefHash ?? keccak256(toBytes(JSON.stringify(BRIEF))) } }];
-      if (eventName === "WorkGraded" && graded) return [{ args: { decisionId: 1n, accepted: answer === YES && bps >= on.gradeThresholdBps } }];
+      if (eventName === "WorkGraded" && graded) return [{ args: { decisionId: 1n, accepted } }];
       if (eventName === "Ruled") return ruled.map((decisionId) => ({ args: { decisionId, paid: false, confident: true } }));
       if (eventName === "Queued" && queued) return [{ args: { changeId: 1n, target: set.board, data: queued } }];
       if (eventName === "WorkerHired" && hired) return [{ args: { id: args.id, model: hired, decisionId: 1n }, blockNumber: 800n }];
@@ -429,6 +432,44 @@ describe("a whole record", () => {
       assert.equal(report.withheld, undefined);
       assert.equal(outcomeOf([report]), "match");
     }
+  });
+});
+
+describe("a record that breaks one rule", () => {
+  const second = { model: "second", probabilities: { 0: 0.2, 1: 0.5, 2: 0.3 }, paid: 0.8 };
+  const graded = grade({ confidence: 0.8, extra: { second } });
+
+  it("fails when the Recorded event and the log's storage state different decisions", async () => {
+    for (const event of [{ kind: 3 }, { subject: taskSubject(8n) }, { inputHash: NO }, { answer: NO }, { confidenceBps: 8999 }]) {
+      assert.deepEqual(failed(await verify({ event })), ["read"], Object.keys(event)[0]);
+    }
+  });
+
+  it("fails when the record is of another kind than the chain recorded", async () => {
+    assert.deepEqual(failed(await verify({ publish: grade({ extra: { kind: "ruling" } }) })), ["kind"]);
+  });
+
+  it("fails when the probabilities leave out an option or add one", async () => {
+    for (const probabilities of [{ 1: 0.5, 2: 0.4 }, { 0: 0.1, 1: 0.5, 2: 0.4, 3: 0 }]) {
+      assert.deepEqual(failed(await verify({ publish: grade({ extra: { probabilities } }) })), ["options"]);
+    }
+  });
+
+  it("fails when the grade was scored against levels other than the brief's", async () => {
+    const publish = grade();
+    publish.request.questions.decision.criteria = ["Bad", "Good enough", "Best"];
+    assert.deepEqual(failed(await verify({ publish })), ["levels"]);
+  });
+
+  it("fails when either grader's stated probability of paying is not the one its own probabilities give", async () => {
+    assert.deepEqual(failed(await verify({ bps: 8000, publish: graded })), []);
+    assert.deepEqual(failed(await verify({ bps: 8000, publish: { ...graded, second: { ...second, paid: 0.85 } } })), ["second-grader"]);
+    assert.deepEqual(failed(await verify({ bps: 8000, publish: { ...graded, jevPaid: 0.95 } })), ["second-grader"]);
+  });
+
+  it("fails when the board did not do what the grade and the task's threshold call for", async () => {
+    assert.deepEqual(failed(await verify({ accepted: false })), ["threshold"]);
+    assert.deepEqual(failed(await verify({ bar: 9500, accepted: true })), ["threshold"]);
   });
 });
 
