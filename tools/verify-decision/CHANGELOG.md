@@ -2,7 +2,84 @@
 
 Changes to `brainchain-verify`, the npm package built from this directory. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are npm publish dates, in UTC.
 
-## [0.15.1] - unreleased
+## [0.20.0] - Unreleased
+
+### Added
+
+- `brainchain-verify replay <network> <decisionId> --base-url <url> --model <id>` replays a grade or ruling. It checks the decision as a decision id is checked, rebuilds the request the record names for a judge beside Jev (the brain's `promptFor` and `askOpinion`: the same messages, `response_format`, `max_tokens` and reasoning cap), holds it to the record's `requestHash`, and sends the same bytes with `model` replaced to any OpenAI-compatible `/chat/completions`. Each reply is read as the brain's `parseOpinion` reads one, and set beside every recorded member's probability of paying, with the decision it gives in the judge's place under the record's rule, weights and bar, held to the threshold the chain applied. `--api-key-env` names the variable that holds the key, which is sent as a bearer token and never printed; `--runs` sends the request up to 20 times; `--judge` picks the judge by model; `--timeout` bounds each run, 120 s by default. A private task's record, one served without the work, one whose judges read pages it keeps only as fingerprints, and decisions whose record names no judge's request are refused with the reason, and nothing is sent. `--json` prints one object. A replay compares answers; it does not show that a judge would answer as recorded.
+- `brainchain-verify/replay` exports `replayDecision`, `MAX_RUNS` and `REPLAY_TIMEOUT_MS`. The main entry exports `examineDecision`, which is `verifyDecision` with the record it read, and `askedState`.
+
+### Fixed
+
+- A judge the brain asks under a cap on its reasoning (`SECOND_OPINION_REASONING_TOKENS`, since brainchain-app bc6e375) has `maxReasoningTokens` in its record, its request carries `reasoning.max_tokens`, and the brain's evidence hash keeps the cap beside its answer. 0.19.2 left the cap out of both, so such a record would fail `evidence` and that judge's receipt. No mainnet record carries a cap as of 2026-12-22; every other record reads as on 0.19.2.
+
+## [0.19.2] - 2026-12-21
+
+### Fixed
+
+- Phala's gateway moved to a new dstack app on Ethereum's KMS between 2026-12-21 05:00 and 09:00 UTC ([gateway-stable-2026-12-19](https://github.com/Dstack-TEE/private-ai-gateway/releases/tag/gateway-stable-2026-12-19)): app `0x6d86f66284694c6aa0db98edcf538248aeb3f10f`, KMS contract `0xe9C5ea4D434574a74b56e3F266738dcD3Bd8E72a`, root `026f8ca0…5bee`. 0.19.1 knew only the Base app, so `gateway` failed on every decision and the judges' receipts failed from decision 2084 on set v3-6. The tool now knows both apps, holds a keyset's custody chain to the root of its own app's KMS, and reads `allowedComposeHashes` from that app's contract on its own chain. Receipts the Base app signed check as before.
+
+### Added
+
+- `brainchain-verify/phala` exports `PHALA_APPS`, `phalaApp`, `allowedByApp` and `ETHEREUM_RPCS`. `PHALA_APP` and `KMS_ROOT` now name the Ethereum app. `allowedOnBase` still reads the Base app and is deprecated.
+
+## [0.19.1] - 2026-12-18
+
+### Added
+
+- Lean answers: a Lean file paid for as a grade at `POST /x402/grades` (release 19) is held like any paid grade, and its `oracle` line checks the verdict against the grade's `x402-grade` subject. A rejected answer served without the file takes the verdict's word for its SHA-256.
+
+### Fixed
+
+- Hires on an open Lean task under release 19's rule, where an attempt the check has not decided holds later ones back for three hours (two before). 0.19.0 knows only the two-hour wording and fails those records.
+
+## [0.19.0] - 2026-12-18
+
+### Added
+
+- Decisions the Lean check made. On a Lean proof task no model grades the work: BrainChain's Lean check compiles the file against the formal-conjectures commit the brief pins, signs a verdict, and the brain decides by rule at 100%. A new `oracle` line holds such a record: the verdict's EIP-191 signature recovers to a checker BrainChain publishes (`LEAN_CHECKERS`, `0xf4Dce863d7E45F14b554d4C393F04a8b02793f6A`; `leanCheckers` in the context names others), it names this decision's subject and the `decl`, `commit` and `kind` the brief's `lean check` block pins, and the answer follows its outcome.
+- Grades and rulings: the verdict is about the delivered file, read as the brain reads it, and the answer is accept or reject, pay or refund, as the check went.
+- Hires on an open Lean task: the request lists every attempt in the order received, and the hire is the worker of the earliest attempt the check accepted that the board did not pass over, with that attempt's verdict and file. A hire past an attempt still waiting for its check passes and says so.
+- Evidence version 3: version 2's fields and `oracle: { kind, outcome, verdict }`, the SHA-256 of the signed verdict. A record with an `oracle` field is held to version 3 alone. `--json` carries the record's `oracle` as checked.
+
+Every other record reads as on 0.18.0: side by side over the latest 151 mainnet decisions and every tenth one before them, every report was identical.
+
+## [0.18.0] - 2026-12-15
+
+### Added
+
+- Records that commit to the payer. From release 18 a desk task's grade or ruling holds `payments: [{network, asset, amount, commitment}]`, where `commitment` is keccak256 of the canonical JSON `{payer, salt, transaction}`, and its receipt is the payer's alone. Such a record gets a `receipt` skip line instead of a fetch. `--salt <0x…>` with `--receipt` opens the commitment: `receipt-payment-commitment` checks that the receipt's wallet and transaction, salted, are a commitment in the record, and `receipt-payment` then checks the receipt's amount against it and the transaction on chain as before. Without `--salt`, `receipt-payment` skips. Records that name the payer check as before.
+
+Records from before release 18 read exactly as on 0.17.0: side by side over every mainnet decision and the house agents' records and reputation entries on 2026-12-15, every report was identical. 0.17.0 reads a record that commits to its payer as any other: the evidence hash covers the entry as it stands, and the receipt fetch answers 404, a skip.
+
+## [0.17.0] - 2026-12-01
+
+### Added
+
+- `key` checks a grade or ruling on a brief that seals an answer key (a fenced `answer key` block). The request's comparison must hold exactly the sealed SHA-256, in lowercase hex, the match, the level the result reached and the outcome that level gives, and the hash and match must be the ones the brief seals. No text in the record may hash to the seal and no object in it may carry the key's `salt` and `answer`. A missed key makes the answer reject, or refund, at 10,000 bps, the record's `key` field must give the same outcome, and the question must carry BrainChain's line for the comparison. A task whose brief seals a key and whose record holds no comparison skips the line.
+- `quotes` checks a grade or ruling whose brief's Python checks set `FETCH_SOURCES = True`. Each claim keeps its source, whether its quote was found, not found or its page unreachable, and the fetch time; a page read keeps its final address, a 2xx status and the SHA-256 of its body, and one not read keeps the reason and no hash. Claims citing one page keep one reading of it, at most 20 pages are opened, and a `problem` fails the work with no claims. A quote not found or a problem makes the answer reject, or refund, at 10,000 bps. A quote check on a brief that does not ask for one fails; a brief that asks, with no check, skips the line.
+- `record-work` checks the kind of work an agent's record entries name: `{ kind, rules }` on a task or an audit, with a kind from BrainChain's list and rules numbered from 1. Only a record whose entries name one gets the line.
+
+### Changed
+
+- `evidence` rebuilds version 2 with the record's `key` and `quotes` where it holds them, and `confidence-recomputed` sets the probability of paying to 0 when either failed. A record with either field reads `MISMATCH` on 0.16.0 and earlier.
+- The question's lines are held in the order the brain writes them: the checks' run, the schema, the sealed key, the quote check, then the cited pages.
+- A copy served without the work must withhold each checked claim's source, final address and error, and a problem reading the claims, as the records service does.
+
+Records without these fields read exactly as on 0.16.0: side by side over every mainnet decision and the house agents' records and reputation entries on 2026-12-01, every report was identical. The records release 17's brain writes with sealed keys and the quote check on, made by its own loop, read as `match`.
+
+## [0.16.0] - 2026-11-28
+
+### Added
+
+- `desk-order <tx>` checks an order a BrainChain desk sent on Robinhood Chain against the 0x quote it was sent on. It reads the quote record the desk log names for the order, or the one given with `--quote <file|url>`, and checks that the record is the one the order carries, that 0x signed it for this order, that the order handed 0x the quote's calldata byte for byte, and that the mandate spent and received what the quote said. The registry's Settlers are read as of the order's block, from the registry's own events. See [desk orders](README.md#desk-orders).
+- `txOrigin` in a `QuoteIntent`, for a taker that is a contract: the account that sends the transaction. `quote-request` passes a query that carries it only when the intent names it, with the same value.
+
+### Fixed
+
+- `verifyQuote` failed `quote-request` on every quote asked for with `txOrigin`, as each quote a BrainChain desk trades on is, since no intent could name it. 0x's signature is still checked over the query as it was sent.
+
+## [0.15.1] - 2026-11-27
 
 ### Fixed
 

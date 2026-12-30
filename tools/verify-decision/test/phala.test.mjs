@@ -7,7 +7,7 @@ import { canonicalStringify } from "../dist/canonical.js";
 import { keccak256 } from "viem";
 import { privateKeyToAccount, sign as signHash } from "viem/accounts";
 
-import { attest, custodyOf, INTEL_SGX_ROOT_SHA256, KMS_ROOT, parseAciReceipt, PHALA_APP, replayRtmr3, signedBy, Unattested, verifyAttestation, verifyTdxQuote } from "../dist/phala.js";
+import { attest, custodyOf, INTEL_SGX_ROOT_SHA256, KMS_ROOT, parseAciReceipt, PHALA_APP, PHALA_APPS, phalaApp, replayRtmr3, signedBy, Unattested, verifyAttestation, verifyTdxQuote } from "../dist/phala.js";
 
 // Recorded on 2026-11-22: Phala's gateway attestation for a fresh nonce, and BrainChain mainnet records whose second
 // grader answered through it, as brain.usebrainchain.com serves them.
@@ -15,6 +15,10 @@ const read = (name) => JSON.parse(readFileSync(new URL(`./fixtures/phala/${name}
 const ATTESTED = read("attestation");
 const { nonce: NONCE, fetchedAt: AT, report: REPORT } = ATTESTED;
 const RECEIPT_KEY = "c9bd1a9c235cfffbd07d71fb5d9ea5f51d50fe1edb937f1189ab0e771722f34e";
+// Recorded on 2026-12-21, after Phala moved the gateway to its app on Ethereum's KMS (gateway-stable-2026-12-19).
+const MOVED = read("attestation-1221");
+const BASE_APP = "89c51ab856bee41efe78c40309a4deb277a02a0f";
+const ETHEREUM_APP = "6d86f66284694c6aa0db98edcf538248aeb3f10f";
 const receiptOf = (name) => read(name).second.receipt.body;
 
 const copy = (value) => JSON.parse(JSON.stringify(value));
@@ -105,12 +109,35 @@ describe("the receipt key's custody", () => {
   const receiptKey = (report) => report.attestation.evidence.key_custody.keys.find((key) => key.role === "receipt");
 
   it("holds on the gateway's report: the dstack KMS chain runs from the receipt key through Phala's app to the KMS root on Base", async () => {
-    assert.equal(await custodyOf(REPORT, PHALA_APP), undefined);
+    assert.equal(await custodyOf(REPORT, BASE_APP), undefined);
     const attested = await attest(REPORT, NONCE, AT);
     assert.deepEqual(attested.custody, { holds: true });
     assert.equal(attested.compose, "261760d004c92eab0b6bed59a55cf3214c65d2cb543a1bed6dff371cd2650a7a");
     // kmsInfo().k256Pubkey of 0x2f83172A49584C017F2B256F0FB2Dca14126Ba9C on Base, read on 27 Nov 2026.
-    assert.equal(KMS_ROOT, "02a335aea3df11d46ae0a373d3f26fbd1d208572ecc87e630e618dac693b7af721");
+    assert.equal(phalaApp(BASE_APP).root, "02a335aea3df11d46ae0a373d3f26fbd1d208572ecc87e630e618dac693b7af721");
+  });
+
+  it("holds on the report of the app Phala moved the gateway to: the chain runs through it to the KMS root on Ethereum", async () => {
+    const attested = await attest(MOVED.report, MOVED.nonce, MOVED.fetchedAt);
+    assert.equal(attested.app, ETHEREUM_APP);
+    assert.equal(attested.compose, "13af36ec0cfa0862bed46d765e7a0a9e2a77e18e91f084922677b250cb146641");
+    assert.equal(attested.os, "e6cd2f2dad00b90830f6e4b647d98056e580590adbf70b3449830c6e69de7ca5");
+    assert.deepEqual(attested.custody, { holds: true });
+    // kmsInfo().k256Pubkey of 0xe9C5ea4D434574a74b56e3F266738dcD3Bd8E72a on Ethereum, read on 21 Dec 2026, as
+    // gateway-stable-2026-12-19's measurements.json pins it.
+    assert.equal(phalaApp(ETHEREUM_APP).root, "026f8ca0d039b0b110583a126420fbc738c5bea4870175a2247f8ea22044635bee");
+    // Each app's chain names its own app id, so one app's chain never holds under the other's.
+    assert.match(await custodyOf(MOVED.report, BASE_APP), /^the custody chain ends at 0[23][0-9a-f]{64}, not the root of Phala's KMS contract on Base, 02a335ae/);
+  });
+
+  it("knows the app the gateway runs as now first, and keeps the one it left", () => {
+    assert.deepEqual(PHALA_APPS.map(({ app, chain, kms }) => [app, chain, kms]), [
+      [ETHEREUM_APP, "Ethereum", "0xe9C5ea4D434574a74b56e3F266738dcD3Bd8E72a"],
+      [BASE_APP, "Base", "0x2f83172A49584C017F2B256F0FB2Dca14126Ba9C"],
+    ]);
+    assert.equal(PHALA_APP, ETHEREUM_APP);
+    assert.equal(KMS_ROOT, phalaApp(ETHEREUM_APP).root);
+    assert.equal(phalaApp("cd".repeat(20)), undefined);
   });
 
   it("fails a well formed chain that ends at another root", async () => {
@@ -120,9 +147,9 @@ describe("the receipt key's custody", () => {
     const other = copy(REPORT);
     const entry = receiptKey(other);
     const purpose = await signHash({ hash: keccak256(Buffer.from(`aci.receipt.ed25519.v1:${entry.kms_public_key}`)), privateKey: appKey, to: "hex" });
-    const issued = await signHash({ hash: keccak256(Buffer.concat([Buffer.from("dstack-kms-issued:"), Buffer.from(PHALA_APP, "hex"), Buffer.from(app, "hex")])), privateKey: `0x${"11".repeat(32)}`, to: "hex" });
+    const issued = await signHash({ hash: keccak256(Buffer.concat([Buffer.from("dstack-kms-issued:"), Buffer.from(BASE_APP, "hex"), Buffer.from(app, "hex")])), privateKey: `0x${"11".repeat(32)}`, to: "hex" });
     entry.signature_chain = [purpose.slice(2), issued.slice(2)];
-    assert.match(await custodyOf(other, PHALA_APP), /^the custody chain ends at 0[23][0-9a-f]{64}, not the root of Phala's KMS contract on Base, 02a335ae/);
+    assert.match(await custodyOf(other, BASE_APP), /^the custody chain ends at 0[23][0-9a-f]{64}, not the root of Phala's KMS contract on Base, 02a335ae/);
     assert.deepEqual((await attest(other, NONCE, AT)).custody.holds, false);
   });
 
@@ -130,29 +157,29 @@ describe("the receipt key's custody", () => {
     const changed = copy(REPORT);
     const chain = receiptKey(changed).signature_chain;
     chain[0] = `${chain[0].slice(0, 6)}${chain[0][6] === "0" ? "1" : "0"}${chain[0].slice(7)}`;
-    assert.match(await custodyOf(changed, PHALA_APP), /ends at|does not verify/);
-    assert.equal(await custodyOf(REPORT, "cd".repeat(20)), `the boot measured app ${"cd".repeat(20)}, not Phala's gateway, ${PHALA_APP}`);
+    assert.match(await custodyOf(changed, BASE_APP), /ends at|does not verify/);
+    assert.equal(await custodyOf(REPORT, "cd".repeat(20)), `the boot measured app ${"cd".repeat(20)}, not one of Phala's gateway apps, ${ETHEREUM_APP} on Ethereum or ${BASE_APP} on Base`);
     const purpose = copy(REPORT);
     receiptKey(purpose).purpose = "aci.e2ee.v1";
-    assert.equal(await custodyOf(purpose, PHALA_APP), "the custody chain is for aci.e2ee.v1, not aci.receipt.ed25519.v1");
+    assert.equal(await custodyOf(purpose, BASE_APP), "the custody chain is for aci.e2ee.v1, not aci.receipt.ed25519.v1");
     const short = copy(REPORT);
     receiptKey(short).signature_chain.pop();
-    assert.equal(await custodyOf(short, PHALA_APP), "the custody chain is not two signatures");
+    assert.equal(await custodyOf(short, BASE_APP), "the custody chain is not two signatures");
   });
 
   it("fails a keyset with a receipt key outside the chain, another subject, or no custody evidence", async () => {
     const extra = copy(REPORT);
     extra.attestation.workload_keyset.receipt_signing_keys.push({ key_id: "other", algo: "ed25519", public_key: "11".repeat(32) });
-    assert.equal(await custodyOf(extra, PHALA_APP), "the keyset lists a receipt key the custody chain does not cover");
+    assert.equal(await custodyOf(extra, BASE_APP), "the keyset lists a receipt key the custody chain does not cover");
     const subject = copy(REPORT);
     subject.attestation.workload_keyset.subject = "app-id:0xcdcd";
-    assert.equal(await custodyOf(subject, PHALA_APP), "the keyset names subject app-id:0xcdcd, not the app the boot measured");
+    assert.equal(await custodyOf(subject, BASE_APP), "the keyset names subject app-id:0xcdcd, not the app the boot measured");
     const none = copy(REPORT);
     delete none.attestation.evidence.key_custody;
-    assert.equal(await custodyOf(none, PHALA_APP), "the report carries no evidence of who holds its keys");
+    assert.equal(await custodyOf(none, BASE_APP), "the report carries no evidence of who holds its keys");
     const elsewhere = copy(REPORT);
     elsewhere.attestation.evidence.key_custody.provider = "local";
-    assert.equal(await custodyOf(elsewhere, PHALA_APP), "its keys are held by local, not the dstack KMS");
+    assert.equal(await custodyOf(elsewhere, BASE_APP), "its keys are held by local, not the dstack KMS");
   });
 });
 
