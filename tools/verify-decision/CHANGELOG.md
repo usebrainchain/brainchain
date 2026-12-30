@@ -2,7 +2,13 @@
 
 Changes to `brainchain-verify`, the npm package built from this directory. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are npm publish dates, in UTC.
 
-## [0.20.0] - Unreleased
+## [0.20.1] - Unreleased
+
+### Fixed
+
+- Set 3.7.0 is the active set (mainnet since 30 December 2026, from block 10450), and 3.6.0 is retired. 0.20.0 still took 3.6.0 as active, so after the switch it held the desk's `/network.json`, now signed by 3.7.0's brain, against 3.6.0's brain, and failed the payment check of every decision that carries a payment.
+
+## [0.20.0] - 2026-12-24
 
 ### Added
 
