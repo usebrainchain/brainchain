@@ -853,6 +853,45 @@ export async function decisionsOf({ client, network, set }: Context, task: bigin
   return events.map((e) => e.args.id).sort((a, b) => (a < b ? -1 : 1));
 }
 
+/** A decision's Recorded event, as getContractEvents gives it. */
+export interface RecordedEvent {
+  args: { id: bigint; kind: number; subject: Hex; answer: Hex; confidenceBps: number; payloadHash: Hex; payloadURI: string };
+  blockNumber: bigint;
+}
+
+/** `withheld` is a copy without the work where the chain shows the work is not public. `why` says what stood in the way of a match. */
+export type Opened = { state: "matched" } | { state: "withheld" | "different" | "unopened"; why: string };
+
+/**
+ * Whether the record behind a decision can be fetched now and is the one the
+ * chain committed to. verifyDecision without what the record says: no judge,
+ * brief or threshold is read. Throws when the chain could not be read.
+ */
+export async function openRecord(ctx: Context, { args: e, blockNumber }: RecordedEvent): Promise<Opened> {
+  const { client, network, set } = ctx;
+  const location = e.payloadURI.replace(/#[\s\S]*$/, "");
+  const allowPrivate = await allowsPrivate(client);
+  let fetched: Fetched;
+  try {
+    fetched = await fetchBytes(location, { what: "record", limit: MAX_RECORD_BYTES, allowPrivate });
+  } catch (error) {
+    return { state: "unopened", why: errorMessage(error) };
+  }
+  const hash = keccak256(fetched.bytes);
+  if (hash === e.payloadHash) return { state: "matched" };
+
+  const text = decodeText(fetched.bytes);
+  const record = text === undefined ? undefined : parseJson(text);
+  if (record === undefined) return { state: "unopened", why: `${display(location)} sent something other than JSON, such as an error page` };
+  const different = `its hash ${short(hash)} differs from payloadHash ${short(e.payloadHash)}`;
+  if (!fetched.withheld || !isPublished(record)) return { state: "different", why: different };
+
+  const outside = e.kind === Kind.Grade ? outsideGrade(record.subject, e.subject) : undefined;
+  const task = !outside && /^\d+$/.test(record.subject) ? BigInt(record.subject) : undefined;
+  const { allowed, why } = await withholding(ctx, e, record, task, outside, blockNumber);
+  return allowed ? { state: "withheld", why } : { state: "different", why: clean(`${different}, and ${why}`) };
+}
+
 const HISTORY = "https://github.com/usebrainchain/brainchain/tree/main/tools/verify-decision#known-history";
 // Testnet's records started fresh when its brain was replaced on 2026-11-20, so the host serves none from before that day.
 const TESTNET = { chainId: 274630, freshFrom: BigInt(Date.UTC(2026, 10, 20) / 1000) };
@@ -1113,7 +1152,7 @@ const withheldField = (value: unknown): boolean => value === undefined || value 
  * accepted or paid, a paid grade's until it is accepted, and an ACP
  * evaluation's delivery always.
  */
-async function withholding(ctx: Context, decision: Decision, record: Published, task: bigint | undefined, outside: Outside | undefined, block: bigint): Promise<{ allowed: boolean; why: string }> {
+async function withholding(ctx: Context, decision: Pick<Decision, "kind" | "subject" | "answer" | "confidenceBps">, record: Published, task: bigint | undefined, outside: Outside | undefined, block: bigint): Promise<{ allowed: boolean; why: string }> {
   const { client, network, set } = ctx;
   const refuse = (why: string) => ({ allowed: false, why: `the host says this copy leaves out the work, but ${why}` });
   if (decision.kind !== Kind.Grade && decision.kind !== Kind.Ruling) return refuse(`a ${KINDS[decision.kind] ?? "decision"} record carries no work to leave out`);

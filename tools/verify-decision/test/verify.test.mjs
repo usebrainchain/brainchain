@@ -45,6 +45,7 @@ import {
   entrySummary,
   epochId,
   errorMessage,
+  openRecord,
   outcomeOf,
   paymentCommitment,
   readReceipt,
@@ -429,6 +430,63 @@ describe("a whole record", () => {
       assert.equal(report.withheld, undefined);
       assert.equal(outcomeOf([report]), "match");
     }
+  });
+});
+
+describe("opening a record", () => {
+  const rejected = grade({ answer: "reject", confidence: 0.9 });
+  const onRejected = { answer: NO, publish: rejected, serve: redacted(rejected), withheld: true };
+  const open = async (options) => {
+    const ctx = onChain(options);
+    const [recorded] = await ctx.client.getContractEvents({ eventName: "Recorded" });
+    return openRecord(ctx, recorded);
+  };
+
+  it("matches the bytes the chain committed to, whatever the header says", async () => {
+    assert.deepEqual(await open({}), { state: "matched" });
+    assert.deepEqual(await open({ withheld: true }), { state: "matched" });
+  });
+
+  it("names the address without the evidence hash that follows it", async () => {
+    const { why } = await open({ code: 404, fragment: "#evidence=0x12" });
+    assert.match(why, /record-\d+\.json answered with status 404/);
+  });
+
+  it("takes a copy without the work as withheld only where the chain shows the work is not public", async () => {
+    const held = await open(onRejected);
+    assert.equal(held.state, "withheld");
+    assert.match(held.why, /work was not accepted/);
+    const paid = await open({ ...onRejected, task: { status: Status.Paid, accepted: true } });
+    assert.equal(paid.state, "different");
+    assert.match(paid.why, /differs from payloadHash .* so its record is public/);
+    assert.equal((await open({ ...onRejected, withheld: false })).state, "different");
+    assert.equal((await open({ ...onRejected, kind: 1 })).state, "different");
+  });
+
+  it("reads outside work by the bar a paid grade had to clear", async () => {
+    const accepted = grade({ confidence: 0.64 });
+    const low = { subject: paidSubject(7n), bps: 6400, publish: accepted, serve: redacted(accepted), withheld: true };
+    assert.equal((await open(low)).state, "withheld");
+    assert.equal((await open({ ...low, bar: 6000 })).state, "different");
+  });
+
+  it("tells changed bytes from a record that did not open", async () => {
+    assert.equal((await open({ serve: { ...grade(), model: "another" } })).state, "different");
+    assert.equal((await open({ serve: { error: "gone" }, withheld: true })).state, "different");
+    const page = await open({ serve: "<html>busy</html>" });
+    assert.equal(page.state, "unopened");
+    assert.match(page.why, /other than JSON/);
+    const missing = await open({ code: 404 });
+    assert.equal(missing.state, "unopened");
+    assert.match(missing.why, /status 404/);
+    assert.match((await open({ code: 403 })).why, /status 403/);
+  });
+
+  it("does not put a chain that cannot be read down to the record", async () => {
+    const ctx = onChain(onRejected);
+    const [recorded] = await ctx.client.getContractEvents({ eventName: "Recorded" });
+    ctx.client.readContract = async () => { throw new Error("rpc down"); };
+    await assert.rejects(openRecord(ctx, recorded), /rpc down/);
   });
 });
 

@@ -4,6 +4,11 @@ Changes to `brainchain-verify`, the npm package built from this directory. The f
 
 ## [0.20.1] - Unreleased
 
+### Added
+
+- The main entry exports `openRecord`, which says whether the record behind a decision can be fetched now and matches `payloadHash`, is withheld by rule, differs, or did not open. It reads nothing else about the decision.
+- `scripts/open-records.mjs`, in the repository and not in the package, runs it over every decision and prints the counts.
+
 ### Fixed
 
 - Set 3.7.0 is the active set (mainnet since 30 December 2026, from block 10450), and 3.6.0 is retired. 0.20.0 still took 3.6.0 as active, so after the switch it held the desk's `/network.json`, now signed by 3.7.0's brain, against 3.6.0's brain, and failed the payment check of every decision that carries a payment.
