@@ -646,7 +646,8 @@ describe("a swarm's decision", () => {
   // best of with one accepted answer; and a best of where Jev picked task 73 over task 71. The best-of-unread fixtures
   // are the brain's records (decideSwarmByRule, decideSelect, after 89c3e46e) of accepted answers whose result it could
   // not read: two accepted and one unread, decided by rule; three accepted and one unread, picked by Jev; one accepted
-  // and unread, no pick.
+  // and unread, no pick. best-of-gave-up is a record by rule after Jev's pick failed three times, built as
+  // decideSwarmByRule builds one, with the brain's fallback field.
   const fixture = (name) => JSON.parse(readFileSync(new URL(`./fixtures/swarm/${name}.json`, import.meta.url), "utf8"));
   const swarmSubject = (key) => keccak256(encodeAbiParameters([{ type: "string" }, { type: "bytes32" }], ["swarm", key]));
   const keyOf = (f) => JSON.parse(Object.values(f.briefs)[0]).swarm.id;
@@ -663,7 +664,7 @@ describe("a swarm's decision", () => {
     const brief = JSON.parse(text);
     return canonicalStringify({ ...brief, swarm: change(brief.swarm) });
   };
-  const NAMES = ["split", "split-unposted", "best-of-one", "best-of-pick", "best-of-unread-rule", "best-of-unread-pick", "best-of-unread-none"];
+  const NAMES = ["split", "split-unposted", "best-of-one", "best-of-pick", "best-of-unread-rule", "best-of-unread-pick", "best-of-unread-none", "best-of-gave-up"];
 
   it("are the records the brain committed, under the subject made from the key in their members' briefs", () => {
     for (const name of NAMES) {
@@ -940,6 +941,39 @@ describe("a swarm's decision", () => {
     const pick = await run(g, { members: { down: ["73"] } });
     assert.equal(status(pick, "pick"), "error");
     assert.match(check(pick, "pick").message, /^pick: task 73 could not be read on the board, so the result the record keeps for it is not checked$/);
+  });
+
+  it("holds the brain's give-up after failed picks, and only that, as a rule's no pick between accepted answers", async () => {
+    const f = fixture("best-of-gave-up");
+    const gaveUp = await run(f);
+    assert.deepEqual(failed(gaveUp), []);
+    assert.equal(outcomeOf([gaveUp]), "match");
+    assert.deepEqual(gaveUp.swarm, { mode: "best_of", rule: true, tasks: [111, 112, 113], fallback: { reason: "pick-failed", attempts: 3 } });
+    assert.equal(check(gaveUp, "rule").message, "rule: decided by rule after 3 failed picks: no pick between the 2 accepted answers, tasks 111 and 113, at 100%");
+    assert.match(check(gaveUp, "answer").message, /^answer: none, recorded as 0x0000…0000$/);
+
+    // The same give-up kept in the request, where the request hash covers it.
+    const { fallback, ...top } = f.record;
+    const kept = withState(top, (state) => ({ ...state, fallback }));
+    assert.deepEqual(failed(await run({ ...f, record: kept })), []);
+
+    // Without it, or with another reason, no rule decides between two accepted answers.
+    const silent = await run({ ...f, record: top });
+    assert.deepEqual(failed(silent), ["rule"]);
+    assert.match(check(silent, "rule").message, /the pick between them is Jev's: a rule decides it only once Jev's pick has failed, and the record does not say it did$/);
+    const other = await run({ ...f, record: { ...f.record, fallback: { reason: "timeout", attempts: 3 } } });
+    assert.deepEqual(failed(other), ["rule"]);
+    assert.match(check(other, "rule").message, /^rule: the record's fallback is not the brain's give-up after failed picks/);
+
+    // A give-up where there was nothing to pick between, or on a pick Jev made.
+    const one = fixture("best-of-one");
+    const early = await run({ ...one, record: { ...one.record, fallback } });
+    assert.deepEqual(failed(early), ["rule"]);
+    assert.match(check(early, "rule").message, /the record gives up on Jev's pick, which is asked only between two or more accepted answers that could be read, and this best of has one$/);
+    const picked = fixture("best-of-pick");
+    const both = await run({ ...picked, record: { ...picked.record, fallback } });
+    assert.deepEqual(failed(both), ["pick"]);
+    assert.match(check(both, "pick").message, /a give-up on Jev's pick is a decision by rule/);
   });
 });
 

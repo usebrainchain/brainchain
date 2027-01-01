@@ -1214,6 +1214,12 @@ interface SwarmMember {
   subject?: string;
 }
 
+/** The brain's give-up on Jev's pick, once it has failed this many times in a row: a decision by rule, with no pick. */
+interface GiveUp {
+  reason: typeof PICK_FAILED;
+  attempts: number;
+}
+
 /** A swarm's decision as its record states it: how it was decided, and its members in order, a split's combine last. */
 export interface SwarmReport {
   mode: SwarmMode;
@@ -1222,8 +1228,11 @@ export interface SwarmReport {
   pick?: number;
   /** Accepted answers the record marks unread: their results could not be read, so the pick left them out. */
   unread?: number[];
+  /** On a best of decided by rule because Jev's pick kept failing: the record's give-up. */
+  fallback?: GiveUp;
 }
 
+const PICK_FAILED = "pick-failed";
 // How many briefs the search for left-out members reads at once.
 const SEARCH_READS = 8;
 // How far before the first listed member the search starts: the desk posts a swarm's parts or answers one after
@@ -1251,6 +1260,15 @@ function swarmMembers(state: Record<string, unknown>): SwarmMember[] | undefined
 function swarmMode(state: Record<string, unknown>): SwarmMode | undefined {
   const mode = isObject(state.swarm) ? state.swarm.mode : state.results !== undefined ? "best_of" : undefined;
   return mode === "split" || mode === "best_of" ? mode : undefined;
+}
+
+/** The record's give-up on Jev's pick, in the payload or its request: undefined when it has none, a string when it is not one. */
+function giveUpOf(record: Published, state: Record<string, unknown>): GiveUp | string | undefined {
+  const given = (record as Published & { fallback?: unknown }).fallback ?? state.fallback;
+  if (given === undefined) return undefined;
+  return isObject(given) && given.reason === PICK_FAILED && Number.isSafeInteger(given.attempts) && (given.attempts as number) > 0
+    ? { reason: PICK_FAILED, attempts: given.attempts as number }
+    : `fallback is not the brain's give-up after failed picks, {"reason": "${PICK_FAILED}", "attempts": <n>}`;
 }
 
 /** The link a member's posted brief carries to its swarm, if it is one as the desk writes it. */
@@ -1347,12 +1365,14 @@ async function checkSwarm(ctx: Context, c: Checks, decision: Decision, record: P
   // The answers a pick weighs, as the brain counts them: accepted, and read.
   const pickable = posted.filter((m) => m.accepted && !m.unread).map((m) => `${m.task}`);
   const unread = posted.filter((m) => m.unread).map((m) => `${m.task}`);
+  const giveUp = giveUpOf(record, state);
   const report: SwarmReport = {
     mode,
     rule,
     tasks: posted.map((m) => Number(m.task)),
     ...(chosen ? { pick: Number(chosen.task) } : {}),
     ...(unread.length > 0 ? { unread: unread.map(Number) } : {}),
+    ...(rule && typeof giveUp === "object" ? { fallback: giveUp } : {}),
   };
   const leftOut =
     unread.length === 0 ? "" : `; the accepted answer${unread.length === 1 ? "" : "s"} of ${list(unread.map((t) => `task ${t}`))} could not be read, so the pick left ${unread.length === 1 ? "it" : "them"} out`;
@@ -1510,30 +1530,44 @@ async function checkSwarm(ctx: Context, c: Checks, decision: Decision, record: P
     const combined = mode === "split" ? posted.find((m) => m.role === "combine") : undefined;
     const options = [...(mode === "split" ? (combined ? [`${combined.task}`] : []) : tasks), SWARM_NONE].sort();
     const picks = mode === "split" ? (combined?.accepted ? [`${combined.task}`] : []) : pickable;
-    const expected = picks.length === 0 ? SWARM_NONE : picks.length === 1 ? picks[0]! : undefined;
+    const gaveUp = typeof giveUp === "object" && picks.length >= 2 ? giveUp : undefined;
+    const expected = picks.length === 0 ? SWARM_NONE : picks.length === 1 ? picks[0]! : gaveUp ? SWARM_NONE : undefined;
     const why =
-      expected === undefined
-        ? `${picks.length} answers were accepted${unread.length > 0 ? " and read" : ""}, and the pick between them is Jev's, never the rule's`
-        : question.instructions !== SWARM_RULES[mode]
-          ? "the question is not the brain's rule for this kind of swarm"
-          : !same(offered, options)
-            ? `the options are ${list(offered)}, where the rule offers ${list(options)}`
-            : record.answer !== expected
-              ? `the rule answers ${expected}, and the record answers ${clean(record.answer)}`
-              : record.confidence !== 1 || Object.entries(record.probabilities).some(([k, p]) => p !== (k === expected ? 1 : 0))
-                ? `a rule answers at full confidence, and the record puts ${expected} at ${record.probabilities[expected]} with confidence ${record.confidence}`
-                : undefined;
-    const meaning =
-      expected === SWARM_NONE
-        ? mode === "split"
-          ? "the combine was not accepted or never posted, so the swarm has no result"
-          : unread.length > 0
-            ? "no accepted answer could be read, so there is no pick"
-            : "no answer was accepted, so there is no pick"
-        : mode === "split"
-          ? `the combine, task ${expected}, was accepted, so it is the swarm's result`
-          : `task ${expected} gave the only accepted answer${unread.length > 0 ? " that could be read" : ""}, so it is the pick`;
-    c.check("rule", why === undefined, `rule: decided by rule with no judge asked, as the brain states it: ${meaning}, at 100%${leftOut}`, `rule: ${why}`);
+      typeof giveUp === "string"
+        ? `the record's ${giveUp}`
+        : giveUp !== undefined && !gaveUp
+          ? `the record gives up on Jev's pick, which is asked only between two or more accepted answers that could be read, and this ${mode === "split" ? "is a split" : `best of has ${picks.length === 0 ? "none" : "one"}`}`
+          : expected === undefined
+            ? `${picks.length} answers were accepted${unread.length > 0 ? " and read" : ""}, and the pick between them is Jev's: a rule decides it only once Jev's pick has failed, and the record does not say it did`
+            : question.instructions !== SWARM_RULES[mode]
+              ? "the question is not the brain's rule for this kind of swarm"
+              : !same(offered, options)
+                ? `the options are ${list(offered)}, where the rule offers ${list(options)}`
+                : record.answer !== expected
+                  ? `the rule answers ${expected}, and the record answers ${clean(record.answer)}`
+                  : record.confidence !== 1 || Object.entries(record.probabilities).some(([k, p]) => p !== (k === expected ? 1 : 0))
+                    ? `a rule answers at full confidence, and the record puts ${expected} at ${record.probabilities[expected]} with confidence ${record.confidence}`
+                    : undefined;
+    if (gaveUp) {
+      c.check(
+        "rule",
+        why === undefined,
+        `rule: decided by rule after ${gaveUp.attempts} failed pick${gaveUp.attempts === 1 ? "" : "s"}: no pick between the ${picks.length} accepted answers, tasks ${list(picks)}, at 100%${leftOut}`,
+        `rule: ${why}`,
+      );
+    } else {
+      const meaning =
+        expected === SWARM_NONE
+          ? mode === "split"
+            ? "the combine was not accepted or never posted, so the swarm has no result"
+            : unread.length > 0
+              ? "no accepted answer could be read, so there is no pick"
+              : "no answer was accepted, so there is no pick"
+          : mode === "split"
+            ? `the combine, task ${expected}, was accepted, so it is the swarm's result`
+            : `task ${expected} gave the only accepted answer${unread.length > 0 ? " that could be read" : ""}, so it is the pick`;
+      c.check("rule", why === undefined, `rule: decided by rule with no judge asked, as the brain states it: ${meaning}, at 100%${leftOut}`, `rule: ${why}`);
+    }
   } else {
     const briefs = read.flatMap((r) => (r.brief ? [r.brief] : []));
     const results = isObject(state.results) ? state.results : {};
@@ -1545,21 +1579,23 @@ async function checkSwarm(ctx: Context, c: Checks, decision: Decision, record: P
       return onChain.has(t) && (!isObject(result) || typeof result.resultHash !== "string" || result.resultHash.toLowerCase() !== onChain.get(t));
     });
     const why =
-      mode !== "best_of"
-        ? "only a best of's accepted answers are picked between, and this is a split"
-        : pickable.length < 2
-          ? `Jev picks only between two or more accepted answers that could be read, and ${pickable.length === 0 ? "none was" : "one was"}`
-          : question.instructions !== SWARM_PICK
-            ? "the question is not the one the brain asks of a pick between answers"
-            : !same(offered, [...pickable].sort())
-              ? `the options are ${list(offered)}, where the accepted answers that could be read are ${list(pickable)}`
-              : briefs.length === 0 || !briefs.every((b) => same(state.task, { title: b.title, brief: b.brief, levels: b.levels }))
-                ? "the brief in the question is not the one every answer was given"
-                : differs.length > 0
-                  ? `the results for ${list(differs.map((t) => `task ${t}`))} are not the result the board holds for it`
-                  : Object.keys(results).length !== pickable.length
-                    ? "the results hold more than the accepted answers that could be read"
-                    : undefined;
+      giveUp !== undefined
+        ? "a give-up on Jev's pick is a decision by rule, and this one names Jev's model"
+        : mode !== "best_of"
+          ? "only a best of's accepted answers are picked between, and this is a split"
+          : pickable.length < 2
+            ? `Jev picks only between two or more accepted answers that could be read, and ${pickable.length === 0 ? "none was" : "one was"}`
+            : question.instructions !== SWARM_PICK
+              ? "the question is not the one the brain asks of a pick between answers"
+              : !same(offered, [...pickable].sort())
+                ? `the options are ${list(offered)}, where the accepted answers that could be read are ${list(pickable)}`
+                : briefs.length === 0 || !briefs.every((b) => same(state.task, { title: b.title, brief: b.brief, levels: b.levels }))
+                  ? "the brief in the question is not the one every answer was given"
+                  : differs.length > 0
+                    ? `the results for ${list(differs.map((t) => `task ${t}`))} are not the result the board holds for it`
+                    : Object.keys(results).length !== pickable.length
+                      ? "the results hold more than the accepted answers that could be read"
+                      : undefined;
     if (why === undefined && unchecked.length > 0) {
       c.add("pick", "error", `pick: ${list(unchecked.map((t) => `task ${t}`))} could not be read on the board, so the result the record keeps for ${unchecked.length === 1 ? "it" : "them"} is not checked`);
     } else {
