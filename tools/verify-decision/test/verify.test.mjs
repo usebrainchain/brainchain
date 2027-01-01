@@ -278,6 +278,8 @@ function onChain({
   brain = sender,
   attested = [{ image: IMAGE, app: APP, blockNumber: 800n }],
   ruled = [],
+  // What the board did with a ruling, by the event it logged: Ruled, or AppealRuled on appeal.
+  applied = {},
   balances,
   offline,
   reads = [],
@@ -325,6 +327,7 @@ function onChain({
       if (eventName === "Recorded") return [{ args: { id: 1n, ...decision, ...event, payloadHash: keccak256(toBytes(original)), payloadURI: `${base}${name}${fragment}` }, blockNumber: 900n, transactionHash: `0x${"f0".repeat(32)}` }];
       if (eventName === "Posted") return [{ args: { briefURI, briefHash: briefHash ?? keccak256(toBytes(JSON.stringify(BRIEF))) } }];
       if (eventName === "WorkGraded" && graded) return [{ args: { decisionId: 1n, accepted } }];
+      if (applied[eventName]) return [{ args: { decisionId: 1n, ...applied[eventName] } }];
       if (eventName === "Ruled") return ruled.map((decisionId) => ({ args: { decisionId, paid: false, confident: true } }));
       if (eventName === "Queued" && queued) return [{ args: { changeId: 1n, target: set.board, data: queued } }];
       if (eventName === "WorkerHired" && hired) return [{ args: { id: args.id, model: hired, decisionId: 1n }, blockNumber: 800n }];
@@ -471,6 +474,49 @@ describe("a record that breaks one rule", () => {
     assert.deepEqual(failed(await verify({ accepted: false })), ["threshold"]);
     assert.deepEqual(failed(await verify({ bar: 9500, accepted: true })), ["threshold"]);
   });
+});
+
+describe("a ruling that breaks one rule", () => {
+  /** A ruling on task 7 by Jev alone, as the brain recorded one before a second grader was asked. */
+  const ruling = ({ answer = "pay", confidence = 0.9, probabilities = { pay: 0.9, refund: 0.1 }, levels = LEVELS, paidLevels = LEVELS.slice(0, 2), ...fields } = {}) => {
+    const record = { ...grade({ answer, confidence }), kind: "ruling", probabilities, jevPaid: undefined, passFrom: undefined, scoreConfidence: undefined, ...fields };
+    record.request = { state: JSON.stringify({ result: "the work", task: { brief: "T\n\nB", levels, paidLevels } }), questions: { decision: { type: "choice", criteria: { pay: "p", refund: "r" }, instructions: "i" } } };
+    return record;
+  };
+  const rule = (publish, options = {}) => verify({ kind: 3, publish, answer: publish.answer === "pay" ? YES : NO, bps: Math.round(publish.confidence * 10_000), ...options });
+  const refund = ruling({ answer: "refund", probabilities: { pay: 0.1, refund: 0.9 } });
+  const unsure = ruling({ confidence: 0.6, probabilities: { pay: 0.6, refund: 0.4 } });
+
+  it("fails when the levels shown, or the ones shown as paid, are not the brief's", async () => {
+    assert.deepEqual(failed(await rule(ruling())), []);
+    assert.deepEqual(failed(await rule(ruling({ levels: ["Best", "Good enough", "Bad"] }))), ["levels"]);
+    for (const paidLevels of [LEVELS, LEVELS.slice(0, 1)]) assert.deepEqual(failed(await rule(ruling({ paidLevels }))), ["levels"]);
+  });
+
+  it("fails when Jev ruled alone and the answer is not its most likely option", async () => {
+    assert.deepEqual(failed(await rule(ruling({ confidence: 0.4, probabilities: { pay: 0.4, refund: 0.6 } }))), ["top-option"]);
+  });
+
+  it("fails when Jev ruled alone and the confidence is not its probability of the answer", async () => {
+    assert.deepEqual(failed(await rule(ruling({ confidence: 0.8 }))), ["confidence-recomputed"]);
+  });
+
+  for (const [when, event] of [["on a dispute", "Ruled"], ["on appeal", "AppealRuled"]]) {
+    const on = (publish, paid, confident) => rule(publish, { applied: { [event]: { paid, confident, overturned: false } } });
+
+    it(`fails ${when} when the board paid against the ruling, or refunded against it`, async () => {
+      assert.deepEqual(failed(await on(ruling(), true, true)), []);
+      assert.deepEqual(failed(await on(refund, false, true)), []);
+      assert.deepEqual(failed(await on(ruling(), false, true)), ["threshold"]);
+      assert.deepEqual(failed(await on(refund, true, true)), ["threshold"]);
+    });
+
+    it(`fails ${when} when the board applied a ruling below the task's threshold, or kept the earlier decision against one that reached it`, async () => {
+      for (const paid of [true, false]) assert.deepEqual(failed(await on(unsure, paid, false)), []);
+      assert.deepEqual(failed(await on(unsure, true, true)), ["threshold"]);
+      assert.deepEqual(failed(await on(ruling(), true, false)), ["threshold"]);
+    });
+  }
 });
 
 describe("the withheld header", () => {
@@ -1055,6 +1101,20 @@ describe("a panel of judges", () => {
     }
     const tampered = await verify(recorded(graded("accept", 0.7, { panel: { rule: "lower-of", rules: { ...RULES, majority: 0.85 }, judges: [third()] } })));
     assert.equal(check(tampered, "panel").message, "panel: the record puts 0.85 on majority, but the members' probabilities give 0.8");
+  });
+
+  it("fails a judge whose probabilities leave out an option or add one", async () => {
+    for (const probabilities of [{ 1: 0.3, 2: 0.4 }, { 0: 0.3, 1: 0.3, 2: 0.4, 3: 0 }]) {
+      const report = await verify(recorded(graded("accept", 0.7, { panel: { rule: "lower-of", rules: RULES, judges: [third(probabilities, 0.7)] } })));
+      assert.deepEqual(failed(report), ["judge"]);
+      assert.match(check(report, "judge").message, /do not cover exactly the options Jev was asked$/);
+    }
+  });
+
+  it("fails when Jev's stated probability of paying is not the one its own probabilities give", async () => {
+    const report = await verify(recorded(graded("accept", 0.7, { jevPaid: 0.95, panel: { rule: "lower-of", rules: RULES, judges: [third()] } })));
+    assert.deepEqual(failed(report), ["panel"]);
+    assert.match(check(report, "panel").message, /Jev's probability of paying recomputes to 0\.9, not the recorded 0\.95/);
   });
 
   it("fails a rule that is not a candidate, a judge whose own probabilities disagree, and a bar below the brain's", async () => {

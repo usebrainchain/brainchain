@@ -903,7 +903,7 @@ npm test
 npm run broken-checks
 ```
 
-This takes one rule at a time out of a copy of the tool and runs the tests against it, for 20 rules the verdict on a task's grade rests on. It fails when no test notices a missing rule. [BROKEN-CHECKS.md](https://github.com/usebrainchain/brainchain/blob/main/tools/verify-decision/BROKEN-CHECKS.md) has the result for this version. After a change to a rule, a test or the version, `npm run broken-checks -- --write` writes it again.
+This takes one rule at a time out of a copy of the tool and runs the tests against it, for 38 rules the verdicts on a task's grade and on a ruling rest on. It fails when no test notices a missing rule. [BROKEN-CHECKS.md](https://github.com/usebrainchain/brainchain/blob/main/tools/verify-decision/BROKEN-CHECKS.md) has the result for this version. After a change to a rule, a test or the version, `npm run broken-checks -- --write` writes it again.
 
 ## License
 

@@ -2,11 +2,14 @@
 
 Changes to `brainchain-verify`, the npm package built from this directory. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are npm publish dates, in UTC.
 
-## [0.20.1] - Unreleased
+## [Unreleased]
 
 ### Added
 
 - `npm run broken-checks`, in the repository only: takes one rule at a time out of a copy of the tool, runs the tests against it, and writes which missing rules they caught to `BROKEN-CHECKS.md`. It covers 20 rules the verdict on a task's grade rests on. The first run missed seven of them: the event against the log's storage, the record's kind, the options, the brief's levels, each grader's stated probability of paying, and what the board did with the grade. The tool checked all seven, but no test would have noticed one go. Each now has a test.
+- `npm run broken-checks` also covers 10 rules a ruling rests on and 8 that hold for any panel of judges. The first run missed 11 of the 18: nine on rulings (the brief's levels, the levels it pays, Jev's most likely option and the confidence when Jev ruled alone, the ruling threshold, and what the board did with a ruling on a dispute and on appeal) and two on panels (a judge's options, and Jev's stated probability of paying). The tool checked all 11, but no test would have noticed one go. Each now has a test.
+
+## [0.20.1] - 2027-01-01
 
 ### Fixed
 

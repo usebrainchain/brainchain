@@ -1,6 +1,6 @@
 // Tests the tests: takes one rule at a time out of a copy of the verifier, runs the test files against that copy, and
-// says whether a test failed. The rules are the ones the verdict on a task's grade rests on. Exits 1 when a missing rule
-// goes unnoticed, or when BROKEN-CHECKS.md is not this result; --write writes it.
+// says whether a test failed. The rules are the ones the verdicts on a task's grade and on a ruling rest on. Exits 1 when
+// a missing rule goes unnoticed, or when BROKEN-CHECKS.md is not this result; --write writes it.
 import { spawn } from "node:child_process";
 import { cp, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { availableParallelism, tmpdir } from "node:os";
@@ -12,7 +12,7 @@ import ts from "typescript";
 const root = fileURLToPath(new URL("..", import.meta.url));
 
 // Each rule, the text in src/verify.ts that holds it, and what stands there once it is gone.
-const RULES = [
+const GRADE = [
   ["The record's bytes hash to the payloadHash on chain", "hash === e.payloadHash,", "true,"],
   ["The request to the judges hashes to the inputHash on chain", "input === decision.inputHash,", "true,"],
   ["The Recorded event states the same decision as the log's storage", /e\.kind === decision\.kind &&[^,]*e\.confidenceBps === decision\.confidenceBps,/, "true,"],
@@ -33,6 +33,33 @@ const RULES = [
   ["Work whose checks failed is rejected at 100%", /c\.check\(\s*"checks",\s*decision\.answer === NO && decision\.confidenceBps === 10_000,/, 'c.check("checks", true,'],
   ["Work is accepted only from the task's grade threshold", "decision.answer === YES && bps >= terms.gradeThresholdBps;", "decision.answer === YES;"],
   ["The board did what the grade and threshold call for", "graded.args.accepted === accepts,", "true,"],
+];
+const RULING = [
+  ["The levels the judges were shown are the brief's", "same(state.task?.levels, brief.levels) && ", ""],
+  ["The levels shown as paid are the ones the brief pays", " && same(state.task?.paidLevels, brief.levels.slice(0, brief.passIndex + 1)),", ","],
+  ["A ruling by Jev alone gives the answer Jev finds most likely", "chosen !== undefined && chosen >= top - 1e-9,", "true,"],
+  ["The confidence of a ruling by Jev alone is the probability of its answer", "record.confidence === chosen,", "true,"],
+  ["A ruling by several judges follows from the probability each puts on paying", "checkPaying(c, record, { paidOf: (probabilities) => probabilities.pay ?? 0, yes: \"pay\", no: \"refund\" });", ""],
+  ["A ruling counts only from the task's ruling threshold", "const confident = bps >= terms.ruleThresholdBps;", "const confident = true;"],
+  ["The board applied the ruling, or kept the grade, as the threshold calls for", " ruled.args.confident === confident && (!confident", " (!confident"],
+  ["The board paid or refunded as the ruling says", "(!confident || ruled.args.paid === pays)", "true"],
+  ["On appeal, the board applied the ruling, or kept the one before it, as the threshold calls for", "appealRuled.args.confident === confident && ", ""],
+  ["On appeal, the board paid or refunded as the ruling says", "(!confident || appealRuled.args.paid === pays)", "true"],
+];
+const PANEL = [
+  ["Each judge's probability of paying follows from its own probabilities", "covers && close(judge.paid, paid),", "covers,"],
+  ["Each judge's probabilities cover exactly the options asked about", "covers && close(judge.paid, paid),", "close(judge.paid, paid),"],
+  ["Jev's probability of paying follows from its own probabilities", "if (jev !== undefined && !close(record.jevPaid, jev))", "if (false)"],
+  ["A panel never decides on one judge alone", "if (members.length < 2) {", "if (members.length < 1) {"],
+  ["The value of each way to combine the judges follows from their probabilities", "} else if (!close(value, given)) wrong.push(", "} else if (false) wrong.push("],
+  ["The record gives a value for every way it could have combined them", "if (!Object.hasOwn(rules, name)) wrong.push(", "if (false) wrong.push("],
+  ["A panel short of a judge pays only from the higher bar", "const yes = paying >= (bar ?? 0.5);", "const yes = paying >= 0.5;"],
+  ["The higher bar is the one BrainChain sets", "if (degraded && degraded.bar !== DEGRADED_BAR)", "if (false)"],
+];
+const GROUPS = [
+  ["A task's grade", GRADE],
+  ["A ruling on a dispute or an appeal", RULING],
+  ["A panel of judges, on a grade or a ruling", PANEL],
 ];
 
 function without(source, [rule, held, left]) {
@@ -72,8 +99,14 @@ const source = await readFile(join(root, "src/verify.ts"), "utf8");
 const { compilerOptions } = ts.parseConfigFileTextToJson("tsconfig.json", await readFile(join(root, "tsconfig.json"), "utf8")).config;
 const compile = (text) => ts.transpileModule(text, { compilerOptions: { ...compilerOptions, module: "ESNext", moduleResolution: "Bundler" }, fileName: "verify.ts" }).outputText;
 const files = (await readdir(join(root, "test"))).filter((name) => name.endsWith(".test.mjs")).map((name) => join("test", name));
-const copies = RULES.map((rule) => ({ rule: rule[0], text: without(source, rule) }));
+const copies = GROUPS.flatMap(([group, rules]) => rules.map((rule) => ({ group, rule: rule[0], text: without(source, rule) })));
 const work = await mkdtemp(join(tmpdir(), "broken-checks-"));
+
+const table = (group, runs) => `## ${group}
+
+| Rule taken out | Result | First test to fail |
+| --- | --- | --- |
+${runs.map(({ rule, caught }) => `| ${rule} | ${caught ? "Caught" : "Missed"} | ${caught?.replaceAll("|", "\\|") ?? ""} |`).join("\n")}`;
 
 async function tested(text, name) {
   const dir = join(work, name);
@@ -96,7 +129,7 @@ try {
   await Promise.all(Array.from({ length: Math.max(1, Math.floor(availableParallelism() / 2)) }, worker));
   const [whole, ...broken] = runs;
   if (whole.caught) throw new Error(`the tests fail with every rule in place: ${whole.caught}`);
-  for (const { rule, caught } of broken) console.log(`${caught ? "caught" : "MISSED"}  ${rule}${caught ? `: ${caught}` : ""}`);
+  for (const { group, rule, caught } of broken) console.log(`${caught ? "caught" : "MISSED"}  ${group}: ${rule}${caught ? `: ${caught}` : ""}`);
   const missed = broken.filter(({ caught }) => !caught);
   console.log(`\n${broken.length - missed.length} of ${broken.length} missing rules caught`);
   const page = `# The verifier with a rule missing
@@ -105,11 +138,9 @@ A list of passing tests does not show what they would miss. So for each release 
 
 Version ${version}: ${broken.length - missed.length} of ${broken.length} missing rules caught.
 
-| Rule taken out | Result | First test to fail |
-| --- | --- | --- |
-${broken.map(({ rule, caught }) => `| ${rule} | ${caught ? "Caught" : "Missed"} | ${caught?.replaceAll("|", "\\|") ?? ""} |`).join("\n")}
+${GROUPS.map(([group]) => table(group, broken.filter((run) => run.group === group))).join("\n\n")}
 
-These are rules the verdict on a task's grade rests on. The list does not cover every check the tool makes: rulings, receipts, attestations and agent records have tests of their own that are not tried this way yet. A caught rule shows that a test notices when the whole rule is gone, not that every smaller fault in it would be noticed. Rules the tests missed when first tried are named in the [changelog](CHANGELOG.md), with the tests added for them.
+These are rules the verdicts on a task's grade and on a ruling rest on. Most of the first table holds for a ruling too. The list does not cover every check the tool makes: receipts, attestations and agent records have tests of their own that are not tried this way yet. A caught rule shows that a test notices when the whole rule is gone, not that every smaller fault in it would be noticed. Rules the tests missed when first tried are named in the [changelog](CHANGELOG.md), with the tests added for them.
 
 To run it: \`npm ci && npm run broken-checks\`. The rules and the text taken out for each are in [scripts/broken-checks.mjs](scripts/broken-checks.mjs).
 `;
