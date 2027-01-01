@@ -1,0 +1,67 @@
+{
+ "briefs": {
+  "81": "{\"brief\":\"Suggest one name for a wallet that pays agents.\",\"levels\":[\"Sharp and sourced\",\"Usable\",\"Off the brief\"],\"passIndex\":1,\"salt\":\"0x5151515151515151515151515151515151515151515151515151515151515151\",\"swarm\":{\"id\":\"0x8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a\",\"index\":0,\"mode\":\"best_of\",\"role\":\"entrant\",\"tasks\":3},\"title\":\"Name the product\"}",
+  "82": "{\"brief\":\"Suggest one name for a wallet that pays agents.\",\"levels\":[\"Sharp and sourced\",\"Usable\",\"Off the brief\"],\"passIndex\":1,\"salt\":\"0x5252525252525252525252525252525252525252525252525252525252525252\",\"swarm\":{\"id\":\"0x8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a\",\"index\":1,\"mode\":\"best_of\",\"role\":\"entrant\",\"tasks\":3},\"title\":\"Name the product\"}",
+  "83": "{\"brief\":\"Suggest one name for a wallet that pays agents.\",\"levels\":[\"Sharp and sourced\",\"Usable\",\"Off the brief\"],\"passIndex\":1,\"salt\":\"0x5353535353535353535353535353535353535353535353535353535353535353\",\"swarm\":{\"id\":\"0x8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a\",\"index\":2,\"mode\":\"best_of\",\"role\":\"entrant\",\"tasks\":3},\"title\":\"Name the product\"}"
+ },
+ "tasks": {
+  "81": {
+   "status": 6,
+   "accepted": true,
+   "resultHash": "0xb161fddd9896e49906d9cad7a533ffef5d8656db97329f30bec359979580a916"
+  },
+  "82": {
+   "status": 7,
+   "accepted": false,
+   "resultHash": "0xb3a19c1d6f6a64d771cd352fba3451ad160ef9343d779805550db2cb2ce6e30b"
+  },
+  "83": {
+   "status": 6,
+   "accepted": true,
+   "resultHash": "0x045e3b8c981441064bc91f6b31d4dc3a27d66c2370ea5a0476f8a3268c11a51b"
+  }
+ },
+ "record": {
+  "kind": "hire",
+  "subject": "0x2d0a880ed44d97154e6888f4f8c637f84550678a8934cb14593dabc7ad07c640",
+  "question": "Decided by rule, with no judge asked: when exactly one answer of a best-of swarm is accepted it is the pick, and when none is there is no pick. Each answer was a task of its own, graded and paid or refunded on its own; the pick moves no money.",
+  "request": {
+   "state": "{\"members\":[{\"accepted\":true,\"board\":\"0x1111111111111111111111111111111111111111\",\"index\":0,\"result\":\"https://brain.usebrainchain.com/records/0xb161fddd9896e49906d9cad7a533ffef5d8656db97329f30bec359979580a916.txt\",\"role\":\"entrant\",\"subject\":\"0xa67142d654c8a6eaa66fbd1ed01dbb2dda4a76a52ebd7cae6b0d65869b6ff97f\",\"task\":\"81\"},{\"accepted\":false,\"board\":\"0x1111111111111111111111111111111111111111\",\"index\":1,\"role\":\"entrant\",\"subject\":\"0x6a741e055c83dee054511834e374b7564c17e7a53ea393830ec6a358ecdec16e\",\"task\":\"82\"},{\"accepted\":true,\"board\":\"0x1111111111111111111111111111111111111111\",\"index\":2,\"result\":\"https://brain.usebrainchain.com/records/0x045e3b8c981441064bc91f6b31d4dc3a27d66c2370ea5a0476f8a3268c11a51b.txt\",\"role\":\"entrant\",\"subject\":\"0x4840e8bfd4ec71626ab2f2ba3ba112da965b1d932f697e97017aae78e1a519e2\",\"task\":\"83\",\"unread\":true}],\"swarm\":{\"mode\":\"best_of\",\"title\":\"Name the product\"}}",
+   "questions": {
+    "decision": {
+     "type": "choice",
+     "instructions": "Decided by rule, with no judge asked: when exactly one answer of a best-of swarm is accepted it is the pick, and when none is there is no pick. Each answer was a task of its own, graded and paid or refunded on its own; the pick moves no money.",
+     "criteria": {
+      "81": "Answer 1, task 81",
+      "82": "Answer 2, task 82",
+      "83": "Answer 3, task 83",
+      "none": "No answer was accepted"
+     }
+    }
+   }
+  },
+  "model": "swarm-rule",
+  "answer": "81",
+  "confidence": 1,
+  "probabilities": {
+   "81": 1,
+   "82": 0,
+   "83": 0,
+   "none": 0
+  },
+  "reason": "Task 81 gave the only accepted answer that could be read, so it is the pick. The accepted answer of task 83 could not be read, so it was left out of the pick.",
+  "versions": {
+   "prompt": 7,
+   "brain": "0x08c86B491A37C2FFC25072a17c7A97EF2D0357dd",
+   "image": "0x1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+   "app": "0x2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b"
+  },
+  "evidence": "0x25b283f31c7f116bfa7e5fd250c87021c8a1b1f13e01b4f9a50d9903cca8119f"
+ },
+ "chain": {
+  "subject": "0x2d0a880ed44d97154e6888f4f8c637f84550678a8934cb14593dabc7ad07c640",
+  "answer": "0xa67142d654c8a6eaa66fbd1ed01dbb2dda4a76a52ebd7cae6b0d65869b6ff97f",
+  "confidenceBps": 10000,
+  "inputHash": "0x6e5d7112ceff7dfc03194e54bb82cd57b19e1e107d821c410cb671ad7ea00df7"
+ }
+}
