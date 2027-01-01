@@ -1016,13 +1016,15 @@ export async function examineDecision(ctx: Context, id: bigint, receipt?: GivenR
 
   const judged = decision.kind === Kind.Grade || decision.kind === Kind.Ruling;
   const options = optionsOf(record.request.questions.decision);
+  // Decided by a rule, the Lean check's or a swarm's, rather than by Jev's answer.
+  const byRule = record.oracle !== undefined || (swarmed && record.model === SWARM_RULE);
   if (judged && record.panel !== undefined && Object.keys(record.probabilities).length === 0) {
     c.add("options", "ok", "the record holds no probabilities of Jev's, as a panel that decided without Jev records it");
   } else {
     c.check(
       "options",
       same(Object.keys(record.probabilities).sort(), [...options].sort()),
-      record.oracle !== undefined ? "probabilities cover exactly the options the rule decides between" : "probabilities cover exactly the options Jev was asked",
+      byRule ? "probabilities cover exactly the options the rule decides between" : "probabilities cover exactly the options Jev was asked",
       "the probabilities do not match the options in the question",
     );
   }
@@ -1060,8 +1062,8 @@ export async function examineDecision(ctx: Context, id: bigint, receipt?: GivenR
     c.check(
       "top-option",
       chosen !== undefined && chosen >= top - 1e-9,
-      record.oracle !== undefined ? `${named(record.answer)} is the option the rule chose, at ${chosen}` : `${named(record.answer)} is Jev's most likely option, at ${chosen}`,
-      `${named(record.answer)} is not Jev's most likely option`,
+      byRule ? `${named(record.answer)} is the option the rule chose, at ${chosen}` : `${named(record.answer)} is Jev's most likely option, at ${chosen}`,
+      swarmed && byRule ? `${named(record.answer)} is not the option the rule chose` : `${named(record.answer)} is not Jev's most likely option`,
     );
   }
   if (swarmed && record.model === SWARM_RULE) {

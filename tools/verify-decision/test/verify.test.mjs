@@ -689,6 +689,8 @@ describe("a swarm's decision", () => {
     );
     assert.match(check(split, "rule").message, /the combine, task 43, was accepted, so it is the swarm's result, at 100%$/);
     assert.match(check(split, "answer").message, /^answer: task 43, recorded as its subject 0xf261…e674$/);
+    assert.equal(check(split, "options").message, "probabilities cover exactly the options the rule decides between");
+    assert.equal(check(split, "top-option").message, "43 is the option the rule chose, at 1");
     assert.equal(status(split, "threshold"), "skip");
     assert.equal(status(split, "evidence"), "ok");
     assert.equal(status(split, "versions"), "ok");
@@ -711,6 +713,8 @@ describe("a swarm's decision", () => {
     assert.deepEqual(pick.swarm, { mode: "best_of", rule: false, tasks: [71, 72, 73], pick: 73 });
     assert.match(check(pick, "pick").message, /^pick: Jev chose between the 2 accepted answers, tasks 71 and 73, each the result the board holds/);
     assert.match(check(pick, "confidence-recomputed").message, /\(0\.65 - 1\/2\) \/ \(1 - 1\/2\) = 0\.3000/);
+    assert.equal(check(pick, "options").message, "probabilities cover exactly the options Jev was asked");
+    assert.match(check(pick, "top-option").message, /^73 is Jev's most likely option/);
   });
 
   it("leaves out an accepted answer the brain could not read, as the brain does, and names it", async () => {
@@ -806,6 +810,9 @@ describe("a swarm's decision", () => {
     const flipped = await run({ ...f, record: none, chain: { ...f.chain, answer: NO } });
     assert.deepEqual(failed(flipped), ["rule"]);
     assert.match(check(flipped, "rule").message, /^rule: the rule answers 43, and the record answers none$/);
+    const unsure = await run({ ...f, record: resealed({ ...f.record, probabilities: { 43: 0.4, none: 0.6 } }) });
+    assert.deepEqual(failed(unsure), ["rule", "top-option", "confidence-recomputed"]);
+    assert.equal(check(unsure, "top-option").message, "43 is not the option the rule chose");
 
     // Two accepted answers are Jev's to pick between, never the rule's.
     const g = fixture("best-of-pick");

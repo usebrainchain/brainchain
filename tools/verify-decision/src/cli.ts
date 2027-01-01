@@ -68,8 +68,14 @@ const MODES: Mode[] = [
 ];
 const VALUES: Partial<Record<Option, string>> = { "--salt": "<0x…>", "--set": "<TaskBoard>", "--service": "<url>", "--rpc": "<url>", "--registry-rpc": "<url>", "--payment-rpc": "<url>" };
 const list = (items: string[], last = "and"): string => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} ${last} ${items.at(-1)}`);
-const swarmLine = (s: SwarmReport): string =>
-  `A ${s.mode === "split" ? "split" : "best-of"} swarm of task${s.tasks.length === 1 ? "" : "s"} ${list(s.tasks.map(String))}, decided ${s.rule ? "by rule" : "by Jev"}: ${s.pick === undefined ? "no pick" : `task ${s.pick}`}`;
+/** The header line for a swarm's decision: its tasks, how it was decided and its pick. */
+function swarmLine(s: SwarmReport): string {
+  const kind = s.mode === "split" ? "split" : "best-of";
+  const tasks = s.tasks.length === 0 ? `A ${kind} swarm with no member posted` : `A ${kind} swarm of task${s.tasks.length === 1 ? "" : "s"} ${list(s.tasks.map(String))}`;
+  const how = !s.rule ? "by Jev" : s.fallback ? `by rule after ${s.fallback.attempts} failed pick${s.fallback.attempts === 1 ? "" : "s"}` : "by rule";
+  const unread = s.unread?.length ? `. The accepted answer${s.unread.length === 1 ? "" : "s"} of task${s.unread.length === 1 ? "" : "s"} ${list(s.unread.map(String))} could not be read, so the pick left ${s.unread.length === 1 ? "it" : "them"} out` : "";
+  return `${tasks}, decided ${how}: ${s.pick === undefined ? "no pick" : `task ${s.pick}`}${unread}`;
+}
 const usageLine = (m: Mode): string => `  brainchain-verify ${m.shape} ${m.options.map((o) => `[${VALUES[o] ? `${o} ${VALUES[o]}` : o}]`).join(" ")} [--json]`;
 
 const USAGE = `Usage:
