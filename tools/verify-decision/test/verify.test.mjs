@@ -646,8 +646,8 @@ describe("a swarm's decision", () => {
   // best of with one accepted answer; and a best of where Jev picked task 73 over task 71. The best-of-unread fixtures
   // are the brain's records (decideSwarmByRule, decideSelect, after 89c3e46e) of accepted answers whose result it could
   // not read: two accepted and one unread, decided by rule; three accepted and one unread, picked by Jev; one accepted
-  // and unread, no pick. best-of-gave-up is a record by rule after Jev's pick failed three times, built as
-  // decideSwarmByRule builds one, with the brain's fallback field.
+  // and unread, no pick. best-of-gave-up is the brain's record by rule after Jev's pick failed three times
+  // (decideSwarmByRule with pickFailed, in the brain's change that adds it).
   const fixture = (name) => JSON.parse(readFileSync(new URL(`./fixtures/swarm/${name}.json`, import.meta.url), "utf8"));
   const swarmSubject = (key) => keccak256(encodeAbiParameters([{ type: "string" }, { type: "bytes32" }], ["swarm", key]));
   const keyOf = (f) => JSON.parse(Object.values(f.briefs)[0]).swarm.id;
@@ -664,6 +664,9 @@ describe("a swarm's decision", () => {
     const brief = JSON.parse(text);
     return canonicalStringify({ ...brief, swarm: change(brief.swarm) });
   };
+  // The brain's BEST_OF_RULE (decisions.ts).
+  const BEST_OF_RULE =
+    "Decided by rule, with no judge asked: when exactly one answer of a best-of swarm is accepted it is the pick, and when none is there is no pick. Each answer was a task of its own, graded and paid or refunded on its own; the pick moves no money.";
   const NAMES = ["split", "split-unposted", "best-of-one", "best-of-pick", "best-of-unread-rule", "best-of-unread-pick", "best-of-unread-none", "best-of-gave-up"];
 
   it("are the records the brain committed, under the subject made from the key in their members' briefs", () => {
@@ -959,15 +962,18 @@ describe("a swarm's decision", () => {
     assert.equal(check(gaveUp, "rule").message, "rule: decided by rule after 3 failed picks: no pick between the 2 accepted answers, tasks 111 and 113, at 100%");
     assert.match(check(gaveUp, "answer").message, /^answer: none, recorded as 0x0000…0000$/);
 
-    // The same give-up kept in the request, where the request hash covers it.
+    // Without it beside the answer, where the brain writes it, or with another reason, no rule decides between two
+    // accepted answers.
     const { fallback, ...top } = f.record;
-    const kept = withState(top, (state) => ({ ...state, fallback }));
-    assert.deepEqual(failed(await run({ ...f, record: kept })), []);
-
-    // Without it, or with another reason, no rule decides between two accepted answers.
     const silent = await run({ ...f, record: top });
     assert.deepEqual(failed(silent), ["rule"]);
     assert.match(check(silent, "rule").message, /the pick between them is Jev's: a rule decides it only once Jev's pick has failed, and the record does not say it did$/);
+    const moved = withState(top, (state) => ({ ...state, fallback }));
+    assert.deepEqual(failed(await run({ ...f, record: moved })), ["rule"]);
+    const reworded = resealed({ ...f.record, request: { ...f.record.request, questions: { decision: { ...f.record.request.questions.decision, instructions: BEST_OF_RULE } } } });
+    const asked = await run({ ...f, record: reworded });
+    assert.deepEqual(failed(asked), ["rule"]);
+    assert.equal(check(asked, "rule").message, "rule: the question is not the brain's rule for a give-up after failed picks");
     const other = await run({ ...f, record: { ...f.record, fallback: { reason: "timeout", attempts: 3 } } });
     assert.deepEqual(failed(other), ["rule"]);
     assert.match(check(other, "rule").message, /^rule: the record's fallback is not the brain's give-up after failed picks/);

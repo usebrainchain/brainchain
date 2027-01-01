@@ -24,18 +24,18 @@
  "record": {
   "kind": "hire",
   "subject": "0xe48d2e5be63fe8f6bc4adae56b031725bcae51c7ba830e448356ee0387b76ce0",
-  "question": "Decided by rule, with no judge asked: when exactly one answer of a best-of swarm is accepted it is the pick, and when none is there is no pick. Each answer was a task of its own, graded and paid or refunded on its own; the pick moves no money.",
+  "question": "Decided by rule, with no judge answering: two or more answers of a best-of swarm were accepted, and Jev's pick between them failed on every try, so there is no pick. Each answer was a task of its own, graded and paid or refunded on its own; the pick moves no money.",
   "request": {
    "state": "{\"members\":[{\"accepted\":true,\"board\":\"0x1111111111111111111111111111111111111111\",\"index\":0,\"result\":\"https://brain.usebrainchain.com/records/0x9956f1a8fbe758584afa6a57e8cecade6b75561046ddaeb35b33e3d2f46e14eb.txt\",\"role\":\"entrant\",\"subject\":\"0xde4982049f922b7b96ba10817dfcfaccab54ee016ae30988885a6b98a62ed8fb\",\"task\":\"111\"},{\"accepted\":false,\"board\":\"0x1111111111111111111111111111111111111111\",\"index\":1,\"role\":\"entrant\",\"subject\":\"0x49a15992ad7b5a2d3428032fcbda0af1d74dd15e6abd03f5fb2f579faea342a2\",\"task\":\"112\"},{\"accepted\":true,\"board\":\"0x1111111111111111111111111111111111111111\",\"index\":2,\"result\":\"https://brain.usebrainchain.com/records/0x894bdb5a82652f6bfb5056214f897d96ef2848ba0a3cb54ffcfb1da4270362d5.txt\",\"role\":\"entrant\",\"subject\":\"0xa847f28c2a41ede6c43f73fda782a73e5be2639da4dac1f3cb3e3d6292e997c5\",\"task\":\"113\"}],\"swarm\":{\"mode\":\"best_of\",\"title\":\"Name the product\"}}",
    "questions": {
     "decision": {
      "type": "choice",
-     "instructions": "Decided by rule, with no judge asked: when exactly one answer of a best-of swarm is accepted it is the pick, and when none is there is no pick. Each answer was a task of its own, graded and paid or refunded on its own; the pick moves no money.",
+     "instructions": "Decided by rule, with no judge answering: two or more answers of a best-of swarm were accepted, and Jev's pick between them failed on every try, so there is no pick. Each answer was a task of its own, graded and paid or refunded on its own; the pick moves no money.",
      "criteria": {
       "111": "Answer 1, task 111",
       "112": "Answer 2, task 112",
       "113": "Answer 3, task 113",
-      "none": "No answer was accepted"
+      "none": "No pick: Jev's pick between the accepted answers failed"
      }
     }
    }
@@ -49,7 +49,7 @@
    "113": 0,
    "none": 1
   },
-  "reason": "Jev's pick between the accepted answers of tasks 111 and 113 failed 3 times, so there is no pick.",
+  "reason": "Jev's pick between the accepted answers of task 111 and task 113 failed 3 times, so there is no pick.",
   "fallback": {
    "reason": "pick-failed",
    "attempts": 3
@@ -60,12 +60,12 @@
    "image": "0x1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
    "app": "0x2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b"
   },
-  "evidence": "0x51ebc5fd2d6420b4dd63a7727ed8320ae1fcbc3bfa844d6de3bf7af03ce0a81d"
+  "evidence": "0xebc84d86d1e8bd8cb54370b1bfaa3435d73bac691388a358c9be5cb8912b4739"
  },
  "chain": {
   "subject": "0xe48d2e5be63fe8f6bc4adae56b031725bcae51c7ba830e448356ee0387b76ce0",
   "answer": "0x0000000000000000000000000000000000000000000000000000000000000000",
   "confidenceBps": 10000,
-  "inputHash": "0x5087f8dd366a0da6bd54bb8bc37eb4c927eadc4ddd177d7a761d3f2e4c16f898"
+  "inputHash": "0x4cc9c4436968b949d6f071e56bd5eca761d76b3bd6a9aefc64c8558ea28ef9f6"
  }
 }
