@@ -35,6 +35,7 @@ import {
   type Check,
   type Context,
   type DecisionReport,
+  type SwarmReport,
   type EntryOutcome,
   type EntryReport,
   type EpochCount,
@@ -67,6 +68,8 @@ const MODES: Mode[] = [
 ];
 const VALUES: Partial<Record<Option, string>> = { "--salt": "<0x…>", "--set": "<TaskBoard>", "--service": "<url>", "--rpc": "<url>", "--registry-rpc": "<url>", "--payment-rpc": "<url>" };
 const list = (items: string[], last = "and"): string => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} ${last} ${items.at(-1)}`);
+const swarmLine = (s: SwarmReport): string =>
+  `A ${s.mode === "split" ? "split" : "best-of"} swarm of task${s.tasks.length === 1 ? "" : "s"} ${list(s.tasks.map(String))}, decided ${s.rule ? "by rule" : "by Jev"}: ${s.pick === undefined ? "no pick" : `task ${s.pick}`}`;
 const usageLine = (m: Mode): string => `  brainchain-verify ${m.shape} ${m.options.map((o) => `[${VALUES[o] ? `${o} ${VALUES[o]}` : o}]`).join(" ")} [--json]`;
 
 const USAGE = `Usage:
@@ -380,6 +383,7 @@ async function main(): Promise<void> {
         task: r.task,
         ...(r.title ? { title: r.title } : {}),
         ...(r.outside ? { outside: true } : {}),
+        ...(r.swarm ? { swarm: r.swarm } : {}),
         ...(r.withheld ? { withheld: true } : {}),
         ...(r.run ? { run: r.run } : {}),
         ...(r.shape ? { shape: r.shape } : {}),
@@ -977,7 +981,7 @@ async function main(): Promise<void> {
     if (replayTarget) await replay(on === set ? ctx : { ...ctx, set: on }, on, id, replayTarget);
     const checked = await verifyDecision(on === set ? ctx : { ...ctx, set: on }, id, receipt);
     // What the task is about, so a decision read from the wrong set does not pass for the one meant.
-    report([checked], `Decision ${id} on ${network.name}, contract set ${on.key} (DecisionLog ${on.log})${checked.title ? `\nTask ${checked.task}: ${checked.title}` : ""}`, on);
+    report([checked], `Decision ${id} on ${network.name}, contract set ${on.key} (DecisionLog ${on.log})${checked.title ? `\nTask ${checked.task}: ${checked.title}` : ""}${checked.swarm ? `\n${swarmLine(checked.swarm)}` : ""}`, on);
   } catch (error) {
     failWith(error);
   }

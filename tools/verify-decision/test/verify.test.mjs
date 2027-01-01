@@ -294,6 +294,8 @@ function onChain({
   brains = [{ brain, block: 1n, at: 1_793_000_000n }],
   // brain() on another set's log, by its address.
   brainOn = {},
+  // A swarm's members: each task's Posted brief and what TaskBoard.get says of it, by task id.
+  members,
 }) {
   const original = JSON.stringify(publish);
   const served = serve === undefined ? original : typeof serve === "string" ? serve : JSON.stringify(serve);
@@ -308,18 +310,22 @@ function onChain({
       return { from: sender };
     },
     getBlock: async ({ blockNumber } = {}) => ({ timestamp: brains.find((b) => b.block === blockNumber)?.at ?? hiredAt }),
-    readContract: async ({ functionName, address }) => {
+    readContract: async ({ functionName, address, args }) => {
       if (functionName === "brain") return brainOn[address] ?? brain;
       if (functionName === "count") return 1n;
       if (functionName === "config") return [5000, bar, 7000, 0n, 0n, 0n, 0n, 0n, 0n];
       if (functionName === "changeThresholdBps") return 7000;
       if (functionName === "getChange") return { eta: 1793000000n, executed: false, vetoed: false };
-      if (functionName === "get") return address === set.log ? decision : on;
+      if (functionName === "get") return address === set.log ? decision : { ...on, ...(members?.tasks[String(args[0])] ?? {}) };
       throw new Error(`unexpected read ${functionName}`);
     },
     getContractEvents: async ({ eventName, args, toBlock }) => {
       reads.push(eventName);
       if (eventName === "Recorded") return [{ args: { id: 1n, ...decision, payloadHash: keccak256(toBytes(original)), payloadURI: `${base}${name}${fragment}` }, blockNumber: 900n, transactionHash: `0x${"f0".repeat(32)}` }];
+      if (eventName === "Posted" && members) {
+        const text = members.briefs[String(args.id)];
+        return text === undefined ? [] : [{ args: { briefURI: dataUri(text), briefHash: keccak256(toBytes(text)) } }];
+      }
       if (eventName === "Posted") return [{ args: { briefURI, briefHash: briefHash ?? keccak256(toBytes(JSON.stringify(BRIEF))) } }];
       if (eventName === "WorkGraded" && graded) return [{ args: { decisionId: 1n, accepted: answer === YES && bps >= on.gradeThresholdBps } }];
       if (eventName === "Ruled") return ruled.map((decisionId) => ({ args: { decisionId, paid: false, confident: true } }));
@@ -617,6 +623,147 @@ describe("grades of outside work", () => {
     const report = await verify({ subject: paidSubject(7n), publish: grade({ extra: { passFrom: undefined } }) });
     assert.equal(status(report, "levels"), undefined);
     assert.equal(status(report, "confidence-recomputed"), "skip");
+  });
+});
+
+describe("a swarm's decision", () => {
+  // Made by the brain's createSwarmCloser, decideSwarmByRule, decideSelect and withEvidence (release 21, brainchain-app
+  // swarm-r23), with each member's brief as the desk posts it (postedBrief, linkOf), on board 0x1111…1111 of chain 274663:
+  // a split whose combine, task 43, was accepted; a split whose parts were refused, so its combine was never posted; a
+  // best of with one accepted answer; and a best of where Jev picked task 73 over task 71.
+  const fixture = (name) => JSON.parse(readFileSync(new URL(`./fixtures/swarm/${name}.json`, import.meta.url), "utf8"));
+  const swarmSubject = (key) => keccak256(encodeAbiParameters([{ type: "string" }, { type: "bytes32" }], ["swarm", key]));
+  const keyOf = (f) => JSON.parse(Object.values(f.briefs)[0]).swarm.id;
+  const run = ({ briefs, tasks, record, chain }, options = {}) =>
+    verify({ publish: record, kind: 1, subject: chain.subject, answer: chain.answer, bps: chain.confidenceBps, members: { briefs, tasks }, ...options });
+  /** withEvidence again, over a record changed after the brain made it, so nothing but the change can fail. */
+  const resealed = (record) => {
+    const evidence = { version: 2, input: keccak256(toBytes(canonicalStringify(record.request))), judges: [{ model: record.model, probabilities: record.probabilities }], payments: [], versions: record.versions };
+    return { ...record, evidence: keccak256(toBytes(canonicalStringify(evidence))) };
+  };
+  const withState = (record, change) => resealed({ ...record, request: { ...record.request, state: canonicalStringify(change(JSON.parse(record.request.state))) } });
+
+  it("are the records the brain committed, under the subject made from the key in their members' briefs", () => {
+    for (const name of ["split", "split-unposted", "best-of-one", "best-of-pick"]) {
+      const f = fixture(name);
+      assert.equal(keccak256(toBytes(canonicalStringify(f.record.request))), f.chain.inputHash, name);
+      assert.equal(swarmSubject(keyOf(f)), f.chain.subject, name);
+      assert.equal(f.record.subject, f.chain.subject, name);
+      assert.equal(resealed(f.record).evidence, f.record.evidence, name);
+    }
+  });
+
+  it("holds a split's accepted combine, a split with no result, a best of's one answer and Jev's pick", async () => {
+    const split = await run(fixture("split"));
+    assert.deepEqual(failed(split), []);
+    assert.equal(outcomeOf([split]), "match");
+    assert.deepEqual(split.swarm, { mode: "split", rule: true, tasks: [41, 42, 43], pick: 43 });
+    assert.equal(split.task, undefined);
+    assert.match(check(split, "subject").message, /^subject: swarm 0x4b4b…4b4b, the key in the briefs of tasks 41, 42 and 43\. keccak256\(abi\.encode\("swarm", 0x4b4b…4b4b\)\) is the subject on chain/);
+    assert.equal(check(split, "members").message, "members: 3 tasks in a split, each listed under its task's subject; the board paid 41 and 43 and did not pay 42, as the record says");
+    assert.match(check(split, "rule").message, /the combine, task 43, was accepted, so it is the swarm's result, at 100%$/);
+    assert.match(check(split, "answer").message, /^answer: task 43, recorded as its subject 0xf261…e674$/);
+    assert.equal(status(split, "threshold"), "skip");
+    assert.equal(status(split, "evidence"), "ok");
+    assert.equal(status(split, "versions"), "ok");
+
+    const unposted = await run(fixture("split-unposted"));
+    assert.deepEqual(failed(unposted), []);
+    assert.deepEqual(unposted.swarm, { mode: "split", rule: true, tasks: [51, 52] });
+    assert.match(check(unposted, "members").message, /; one was refunded without being posted$/);
+    assert.match(check(unposted, "answer").message, /^answer: none, recorded as 0x0000…0000$/);
+    // One option, so the hire's (p - 1/n) / (1 - 1/n) has nothing to say; the rule's full confidence does.
+    assert.equal(check(unposted, "confidence-recomputed").message, "confidence recomputed: decided by rule, so none at probability 1 and confidence 1");
+
+    const one = await run(fixture("best-of-one"));
+    assert.deepEqual(failed(one), []);
+    assert.deepEqual(one.swarm, { mode: "best_of", rule: true, tasks: [61, 62], pick: 62 });
+
+    const pick = await run(fixture("best-of-pick"));
+    assert.deepEqual(failed(pick), []);
+    assert.equal(outcomeOf([pick]), "match");
+    assert.deepEqual(pick.swarm, { mode: "best_of", rule: false, tasks: [71, 72, 73], pick: 73 });
+    assert.match(check(pick, "pick").message, /^pick: Jev chose between the 2 accepted answers, tasks 71 and 73, each the result the board holds/);
+    assert.match(check(pick, "confidence-recomputed").message, /\(0\.65 - 1\/2\) \/ \(1 - 1\/2\) = 0\.3000/);
+  });
+
+  it("fails a subject that is not made from the members' key, and members from two swarms", async () => {
+    const f = fixture("split");
+    const other = swarmSubject(`0x${"99".repeat(32)}`);
+    const moved = await run({ ...f, record: { ...f.record, subject: other }, chain: { ...f.chain, subject: other } });
+    assert.deepEqual(failed(moved), ["subject"]);
+    assert.match(check(moved, "subject").message, /from the key in the members' briefs, is 0x5b38…e9f2, not the subject on chain$/);
+
+    const stray = JSON.parse(f.briefs["42"]);
+    const mixed = await run({ ...f, briefs: { ...f.briefs, 42: canonicalStringify({ ...stray, swarm: { ...stray.swarm, id: `0x${"99".repeat(32)}` } }) } });
+    assert.deepEqual(failed(mixed), ["subject"]);
+    assert.match(check(mixed, "subject").message, /carry 2 different swarm keys/);
+
+    const { swarm: _, ...plain } = stray;
+    const loose = await run({ ...f, briefs: { ...f.briefs, 42: canonicalStringify(plain) } });
+    assert.match(check(loose, "subject").message, /task 42's brief carries no swarm key/);
+  });
+
+  it("fails a member the board did not pay but the record lists as accepted, and one placed elsewhere in its brief", async () => {
+    const f = fixture("split");
+    const refunded = await run({ ...f, tasks: { ...f.tasks, 43: { ...f.tasks["43"], status: Status.Refunded, accepted: false } } });
+    assert.deepEqual(failed(refunded), ["members"]);
+    assert.match(check(refunded, "members").message, /task 43 is listed as accepted, and the board did not pay it/);
+
+    const part = JSON.parse(f.briefs["41"]);
+    const misplaced = await run({ ...f, briefs: { ...f.briefs, 41: canonicalStringify({ ...part, swarm: { ...part.swarm, index: 1 } }) } });
+    assert.deepEqual(failed(misplaced), ["members"]);
+    assert.match(check(misplaced, "members").message, /task 41's brief places it as part 1 of 3 in a split swarm/);
+  });
+
+  it("fails an answer the chain did not record, and one the rule does not give", async () => {
+    const f = fixture("split");
+    const unrecorded = await run({ ...f, chain: { ...f.chain, answer: NO } });
+    assert.deepEqual(failed(unrecorded), ["answer"]);
+
+    // The combine was accepted, so the rule cannot answer none, however the record is sealed.
+    const none = resealed({ ...f.record, answer: "none", probabilities: { 43: 0, none: 1 } });
+    const flipped = await run({ ...f, record: none, chain: { ...f.chain, answer: NO } });
+    assert.deepEqual(failed(flipped), ["rule"]);
+    assert.match(check(flipped, "rule").message, /^rule: the rule answers 43, and the record answers none$/);
+
+    // Two accepted answers are Jev's to pick between, never the rule's.
+    const g = fixture("best-of-pick");
+    const ruled = resealed({ ...g.record, model: "swarm-rule", confidence: 1, probabilities: { 71: 0, 73: 1 } });
+    const byRule = await run({ ...g, record: ruled, chain: { ...g.chain, confidenceBps: 10_000 } });
+    assert.ok(failed(byRule).includes("rule"));
+    assert.match(check(byRule, "rule").message, /2 answers were accepted, and the pick between them is Jev's/);
+  });
+
+  it("fails a pick whose answers are not the results the board holds, or whose brief is not the one the answers were given", async () => {
+    const g = fixture("best-of-pick");
+    const swapped = await run({ ...g, tasks: { ...g.tasks, 71: { ...g.tasks["71"], resultHash: keccak256(toBytes("another answer")) } } });
+    assert.deepEqual(failed(swapped), ["pick"]);
+    assert.match(check(swapped, "pick").message, /the results for task 71 are not the result the board holds for it/);
+
+    const rewritten = withState(g.record, (state) => ({ ...state, task: { ...state.task, brief: "Suggest a name anyone would pick." } }));
+    const chain = { ...g.chain, inputHash: keccak256(toBytes(canonicalStringify(rewritten.request))) };
+    const briefed = await run({ ...g, record: rewritten, chain });
+    assert.deepEqual(failed(briefed), ["pick"]);
+    assert.match(check(briefed, "pick").message, /the brief in the question is not the one every answer was given/);
+  });
+
+  it("fails a hire under a subject that is no task and whose request lists no members", async () => {
+    const f = fixture("split");
+    const bare = withState(f.record, ({ members: _, ...state }) => state);
+    const report = await run({ ...f, record: bare });
+    assert.ok(failed(report).includes("subject"));
+    assert.match(check(report, "subject").message, /its request is not a swarm's/);
+    assert.equal(report.swarm, undefined);
+  });
+
+  it("cannot tie the subject to a member whose brief is not on chain, so it does not pass it", async () => {
+    const f = fixture("split");
+    const { 42: _, ...rest } = f.briefs;
+    const report = await run({ ...f, briefs: rest });
+    assert.equal(status(report, "subject"), "error");
+    assert.match(check(report, "subject").message, /task 42's could not be read: task 42 has no Posted event/);
+    assert.equal(outcomeOf([report]), "unverified");
   });
 });
 
