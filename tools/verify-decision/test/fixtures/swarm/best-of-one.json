@@ -1,0 +1,59 @@
+{
+ "briefs": {
+  "61": "{\"brief\":\"Suggest one name for a wallet that pays agents.\",\"levels\":[\"Sharp and sourced\",\"Usable\",\"Off the brief\"],\"passIndex\":1,\"salt\":\"0x3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d\",\"swarm\":{\"id\":\"0x6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d\",\"index\":0,\"mode\":\"best_of\",\"role\":\"entrant\",\"tasks\":2},\"title\":\"Name the product\"}",
+  "62": "{\"brief\":\"Suggest one name for a wallet that pays agents.\",\"levels\":[\"Sharp and sourced\",\"Usable\",\"Off the brief\"],\"passIndex\":1,\"salt\":\"0x3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e\",\"swarm\":{\"id\":\"0x6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d\",\"index\":1,\"mode\":\"best_of\",\"role\":\"entrant\",\"tasks\":2},\"title\":\"Name the product\"}"
+ },
+ "tasks": {
+  "61": {
+   "status": 7,
+   "accepted": false,
+   "resultHash": "0x4450371ecf77306faebf0818da9de10bf52238380a23d97d9883ee1aaac2887f"
+  },
+  "62": {
+   "status": 6,
+   "accepted": true,
+   "resultHash": "0xd52d5d11dcedac31f982cb3f13f3dcd6543f02f67d0a82aaea73b29846aa3dcc"
+  }
+ },
+ "record": {
+  "kind": "hire",
+  "subject": "0xd01afc29868ed65d1db316f16e4c0f3d555046faf961c0f7d9873145199e164e",
+  "question": "Decided by rule, with no judge asked: when exactly one answer of a best-of swarm is accepted it is the pick, and when none is there is no pick. Each answer was a task of its own, graded and paid or refunded on its own; the pick moves no money.",
+  "request": {
+   "state": "{\"members\":[{\"accepted\":false,\"board\":\"0x1111111111111111111111111111111111111111\",\"index\":0,\"role\":\"entrant\",\"subject\":\"0x9cc63080dcb2246f7372a6f6f2dec3fdba88c23bd5d35c237590567474462528\",\"task\":\"61\"},{\"accepted\":true,\"board\":\"0x1111111111111111111111111111111111111111\",\"index\":1,\"result\":\"https://brain.usebrainchain.com/records/0xd52d5d11dcedac31f982cb3f13f3dcd6543f02f67d0a82aaea73b29846aa3dcc.txt\",\"role\":\"entrant\",\"subject\":\"0x2ab4fc63acd6103004888f28df42b56db5cd915c91ae3eaf19f088a48a279f4f\",\"task\":\"62\"}],\"swarm\":{\"mode\":\"best_of\",\"title\":\"Name the product\"}}",
+   "questions": {
+    "decision": {
+     "type": "choice",
+     "instructions": "Decided by rule, with no judge asked: when exactly one answer of a best-of swarm is accepted it is the pick, and when none is there is no pick. Each answer was a task of its own, graded and paid or refunded on its own; the pick moves no money.",
+     "criteria": {
+      "61": "Answer 1, task 61",
+      "62": "Answer 2, task 62",
+      "none": "No answer was accepted"
+     }
+    }
+   }
+  },
+  "model": "swarm-rule",
+  "answer": "62",
+  "confidence": 1,
+  "probabilities": {
+   "61": 0,
+   "62": 1,
+   "none": 0
+  },
+  "reason": "Task 62 gave the only accepted answer, so it is the pick.",
+  "versions": {
+   "prompt": 7,
+   "brain": "0x08c86B491A37C2FFC25072a17c7A97EF2D0357dd",
+   "image": "0x1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+   "app": "0x2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b"
+  },
+  "evidence": "0x1ae179af6089da2a3fb51ddafed7bae19dd831abe1de912b13dd48a66debbda6"
+ },
+ "chain": {
+  "subject": "0xd01afc29868ed65d1db316f16e4c0f3d555046faf961c0f7d9873145199e164e",
+  "answer": "0x2ab4fc63acd6103004888f28df42b56db5cd915c91ae3eaf19f088a48a279f4f",
+  "confidenceBps": 10000,
+  "inputHash": "0x7bcee0309111d975b9d792e26c661e5776900fcc48219cd0b2498d59bcaabde3"
+ }
+}

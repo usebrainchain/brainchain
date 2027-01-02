@@ -10,6 +10,19 @@ Changes to `brainchain-verify`, the npm package built from this directory. The f
 - `npm run broken-checks` also covers 10 rules a ruling rests on and 8 that hold for any panel of judges. The first run missed 11 of the 18: nine on rulings (the brief's levels, the levels it pays, Jev's most likely option and the confidence when Jev ruled alone, the ruling threshold, and what the board did with a ruling on a dispute and on appeal) and two on panels (a judge's options, and Jev's stated probability of paying). The tool checked all 11, but no test would have noticed one go. Each now has a test.
 - `npm run broken-checks` also covers 39 rules on receipts: 17 on the receipt for a paid job, 10 on the payment it states and 12 on the receipt for a judge's answer. The first run missed six: a receipt's version, a receipt on a decision that settles no paid job, a paid grade's receipt that says it is for a task, a payment the named wallet did not send in full, and transfers of another asset on an EVM chain and on Solana. The tool checked all six, but no test would have noticed one go. Each now has a test.
 
+## [0.21.0] - Unreleased
+
+### Added
+
+- Swarms' decisions. A swarm hires a different agent for each task of one order: 2 to 5 answers to one brief, or 2 to 5 parts and one task that combines them. Once every member has settled, BrainChain records the pick as one decision under `keccak256(abi.encode("swarm", id))`, where `id` is the key each member's posted brief carries. Its answer is the picked member's task, recorded as that task's subject, or `none`, recorded as 0. 0.20.1 read such a record as a hire about a task, so every swarm's decision failed `subject` and `answer`. Such a record is now checked through its members:
+  - `subject`: every member's brief that was read carries the same key, and the key hashes to the subject on chain. A brief that cannot be read is an `ERROR`, and so is a record with no member posted;
+  - `members`: each member is listed in its place, under its task's subject, as its brief places it, posted by the desk before the decision, and as accepted exactly when the board paid its task. An accepted best-of answer whose result the brain could not read is marked `unread`, and the line names it. The desk's `Posted` events, from 1,000 blocks before the first listed member to the decision, are searched for the swarm's key, so a member the record leaves out or lists as never posted fails the line. A task the board cannot serve, or a search the RPC refuses, is an `ERROR`;
+  - `rule`: a decision by rule asks the brain's question for its kind of swarm and answers as the rule does, at 100%, counting only accepted answers that could be read. Between two or more such answers, the only decision by rule is the brain's give-up after Jev's pick has failed repeatedly: no pick, with `fallback: {"reason": "pick-failed", "attempts": n}`;
+  - `pick`: Jev's pick is between exactly the accepted answers that could be read, under the brief they were given, and each answer's hash in the record is the result the board holds for its task.
+- `threshold` skips on a swarm's decision, which no board applies. The header names the swarm's tasks, how it was decided, its pick and any answer left out as unread, and `--json` carries them as `swarm`.
+
+A record whose subject is a task, a paid grade or an ACP evaluation reads as on 0.20.1.
+
 ## [0.20.1] - 2027-01-01
 
 ### Fixed

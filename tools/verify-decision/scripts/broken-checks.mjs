@@ -21,7 +21,7 @@ const GRADE = [
   ["The probabilities cover exactly the options asked about", "same(Object.keys(record.probabilities).sort(), [...options].sort()),", "true,"],
   ["The record's answer is the one on chain", "expectedAnswer?.toLowerCase() === decision.answer,", "true,"],
   ["The record's confidence is the one on chain", "Math.round(record.confidence * 10_000) === decision.confidenceBps,", "true,"],
-  ["The brief's bytes hash to the briefHash on chain", "if (keccak256(bytes) !== posted.args.briefHash.toLowerCase())", "if (false)"],
+  ["The brief's bytes hash to the briefHash on chain", "if (keccak256(bytes) !== briefHash.toLowerCase())", "if (false)"],
   ["The question quotes the task's brief", "state.task?.brief === `${brief.title}\\n\\n${brief.brief}`,", "true,"],
   ["The levels scored against are the brief's", "same(question.criteria, ascending),", "true,"],
   ["The second grader's probability of paying follows from its own probabilities", "Math.abs(second - record.second.paid) < 1e-6 && ", ""],
@@ -190,7 +190,7 @@ Version ${version}: ${broken.length - missed.length} of ${broken.length} missing
 
 ${GROUPS.map(([group]) => table(group, broken.filter((run) => run.group === group))).join("\n\n")}
 
-These are rules the verdicts on a task's grade, a ruling and a receipt rest on. Most of the first table holds for a ruling too. The list does not cover every check the tool makes: how it reads the attestation and session records behind a judge's receipt, and its checks of agent records, have tests of their own that are not tried this way yet. A caught rule shows that a test notices when the whole rule is gone, not that every smaller fault in it would be noticed. Rules the tests missed when first tried are named in the [changelog](CHANGELOG.md), with the tests added for them.
+These are rules the verdicts on a task's grade, a ruling and a receipt rest on. Most of the first table holds for a ruling too. The list does not cover every check the tool makes: how it reads the attestation and session records behind a judge's receipt, and its checks of swarms and agent records, have tests of their own that are not tried this way yet. A caught rule shows that a test notices when the whole rule is gone, not that every smaller fault in it would be noticed. Rules the tests missed when first tried are named in the [changelog](CHANGELOG.md), with the tests added for them.
 
 To run it: \`npm ci && npm run broken-checks\`. The rules and the text taken out for each are in [scripts/broken-checks.mjs](scripts/broken-checks.mjs).
 `;

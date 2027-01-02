@@ -2,7 +2,7 @@
 
 A list of passing tests does not show what they would miss. So for each release of `brainchain-verify`, one rule at a time is taken out of a copy of it, and its tests run against that copy. A rule is caught when a test then fails.
 
-Version 0.20.1: 77 of 77 missing rules caught.
+Version 0.21.0: 77 of 77 missing rules caught.
 
 ## A task's grade
 
@@ -16,7 +16,7 @@ Version 0.20.1: 77 of 77 missing rules caught.
 | The probabilities cover exactly the options asked about | Caught | a record that breaks one rule: fails when the probabilities leave out an option or add one |
 | The record's answer is the one on chain | Caught | the withheld header: still catches every change the chain can see on a copy it honours |
 | The record's confidence is the one on chain | Caught | the withheld header: still catches every change the chain can see on a copy it honours |
-| The brief's bytes hash to the briefHash on chain | Caught | briefs: fail when the bytes do not match the hash on chain |
+| The brief's bytes hash to the briefHash on chain | Caught | a swarm's decision: cannot tie the subject to a member whose brief is not on chain or not served, so it does not pass it |
 | The question quotes the task's brief | Caught | the withheld header: still catches every change the chain can see on a copy it honours |
 | The levels scored against are the brief's | Caught | a record that breaks one rule: fails when the grade was scored against levels other than the brief's |
 | The second grader's probability of paying follows from its own probabilities | Caught | a record that breaks one rule: fails when either grader's stated probability of paying is not the one its own probabilities give |
@@ -111,6 +111,6 @@ Version 0.20.1: 77 of 77 missing rules caught.
 | A kept report of an earlier key that does not hold fails | Caught | judges' receipts: checks a receipt under a key the gateway no longer serves against the keyset report BrainChain's gateway kept |
 | A receipt fails with the release or key custody behind its signature | Caught | judges' receipts: holds the gateway and each receipt to Phala's list on Base and to the receipt key's custody |
 
-These are rules the verdicts on a task's grade, a ruling and a receipt rest on. Most of the first table holds for a ruling too. The list does not cover every check the tool makes: how it reads the attestation and session records behind a judge's receipt, and its checks of agent records, have tests of their own that are not tried this way yet. A caught rule shows that a test notices when the whole rule is gone, not that every smaller fault in it would be noticed. Rules the tests missed when first tried are named in the [changelog](CHANGELOG.md), with the tests added for them.
+These are rules the verdicts on a task's grade, a ruling and a receipt rest on. Most of the first table holds for a ruling too. The list does not cover every check the tool makes: how it reads the attestation and session records behind a judge's receipt, and its checks of swarms and agent records, have tests of their own that are not tried this way yet. A caught rule shows that a test notices when the whole rule is gone, not that every smaller fault in it would be noticed. Rules the tests missed when first tried are named in the [changelog](CHANGELOG.md), with the tests added for them.
 
 To run it: `npm ci && npm run broken-checks`. The rules and the text taken out for each are in [scripts/broken-checks.mjs](scripts/broken-checks.mjs).

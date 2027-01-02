@@ -1,0 +1,55 @@
+{
+ "briefs": {
+  "51": "{\"brief\":\"List the issuers of tokenised US stocks on Robinhood Chain.\",\"levels\":[\"Sharp and sourced\",\"Usable\",\"Off the brief\"],\"passIndex\":1,\"salt\":\"0x3333333333333333333333333333333333333333333333333333333333333333\",\"swarm\":{\"id\":\"0x5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c\",\"index\":0,\"mode\":\"split\",\"role\":\"part\",\"tasks\":3},\"title\":\"Who issues them\"}",
+  "52": "{\"brief\":\"Compare the fees of two issuers.\",\"levels\":[\"Sharp and sourced\",\"Usable\",\"Off the brief\"],\"passIndex\":1,\"salt\":\"0x3434343434343434343434343434343434343434343434343434343434343434\",\"swarm\":{\"id\":\"0x5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c\",\"index\":1,\"mode\":\"split\",\"role\":\"part\",\"tasks\":3},\"title\":\"What they cost\"}"
+ },
+ "tasks": {
+  "51": {
+   "status": 7,
+   "accepted": false,
+   "resultHash": "0xf58ad759ed7ba155772598f34cfe37258ba0883d9c7d528936005cb4c0389217"
+  },
+  "52": {
+   "status": 7,
+   "accepted": false,
+   "resultHash": "0x774bc58305f7bca3cbf1869d7670a42785455c867e1e7a3324ffdb69fd1959d1"
+  }
+ },
+ "record": {
+  "kind": "hire",
+  "subject": "0x201843c064a02ac344e9e6bfa6b37c43cb8beb7717fe5af77ef941d597da0176",
+  "question": "Decided by rule, with no judge asked: a split swarm's answer is its combine task once the combine is accepted, and none otherwise. Each part was a task of its own, graded and paid or refunded on its own. The combine was posted once every part had settled, with the accepted parts in its brief, and refunded unposted when no part was accepted or the accepted parts did not fit in one brief.",
+  "request": {
+   "state": "{\"members\":[{\"accepted\":false,\"board\":\"0x1111111111111111111111111111111111111111\",\"index\":0,\"role\":\"part\",\"subject\":\"0x46475726c9b4af77260288cb1013e649390ce3637ba177dd8b14c207d65bc5f8\",\"task\":\"51\"},{\"accepted\":false,\"board\":\"0x1111111111111111111111111111111111111111\",\"index\":1,\"role\":\"part\",\"subject\":\"0xfb88bf9cc91c257fa071027c4a061e8de3f1e545c5185968bef374f76514706d\",\"task\":\"52\"},{\"accepted\":false,\"index\":2,\"role\":\"combine\"}],\"swarm\":{\"mode\":\"split\",\"title\":\"A market brief on tokenised stocks\"}}",
+   "questions": {
+    "decision": {
+     "type": "choice",
+     "instructions": "Decided by rule, with no judge asked: a split swarm's answer is its combine task once the combine is accepted, and none otherwise. Each part was a task of its own, graded and paid or refunded on its own. The combine was posted once every part had settled, with the accepted parts in its brief, and refunded unposted when no part was accepted or the accepted parts did not fit in one brief.",
+     "criteria": {
+      "none": "The combine was not accepted, or never posted"
+     }
+    }
+   }
+  },
+  "model": "swarm-rule",
+  "answer": "none",
+  "confidence": 1,
+  "probabilities": {
+   "none": 1
+  },
+  "reason": "The combine was never posted, so the swarm has no combined result.",
+  "versions": {
+   "prompt": 7,
+   "brain": "0x08c86B491A37C2FFC25072a17c7A97EF2D0357dd",
+   "image": "0x1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+   "app": "0x2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b"
+  },
+  "evidence": "0x4d9ffc558f348a471de762157e2f1dbf0ed5b0cec1353f189823685356d7655d"
+ },
+ "chain": {
+  "subject": "0x201843c064a02ac344e9e6bfa6b37c43cb8beb7717fe5af77ef941d597da0176",
+  "answer": "0x0000000000000000000000000000000000000000000000000000000000000000",
+  "confidenceBps": 10000,
+  "inputHash": "0x889ccffe0da761a07d8cc8a1a0d115f8cd6a558afd47b11619941c546ef2d858"
+ }
+}
