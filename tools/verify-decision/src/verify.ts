@@ -1185,10 +1185,11 @@ async function gradeBar({ client, set }: Context, block: bigint): Promise<number
   return config[1];
 }
 
-// A swarm (release 21) hires a distinct agent for each task of one order: the parts of a split and the task that
-// combines them, or the same brief once per answer in a best of. Each member is an ordinary task, paid or refunded on
-// its own, whose posted brief links it to the swarm by a random key. The swarm's decision is a hire recorded under
-// keccak256(abi.encode("swarm", key)); its answer is the picked member's task subject, or no. It moves no money.
+// A swarm hires a distinct agent for each task of one order: the parts of a split and the task that combines them, or
+// the same brief once per answer in a best of. Each member is an ordinary task, paid or refunded on its own, whose
+// posted brief links it to the swarm by a random key. The swarm's decision is a hire recorded under
+// keccak256(abi.encode("swarm", key)); its answer is the picked member's task subject, or NO when there is no pick. It
+// moves no money.
 const SWARM_RULE = "swarm-rule";
 // The brain's SPLIT_RULE, BEST_OF_RULE and the question of its pick between accepted answers (decisions.ts), word for word.
 const SWARM_RULES = {
@@ -1577,7 +1578,7 @@ async function checkSwarm(ctx: Context, c: Checks, decision: Decision, record: P
     const briefs = read.flatMap((r) => (r.brief ? [r.brief] : []));
     const results = isObject(state.results) ? state.results : {};
     const onChain = new Map<string, string>(read.flatMap((r) => (r.onChain ? [[`${r.m.task}`, r.onChain.resultHash.toLowerCase()] as const] : [])));
-    // The record keeps each answer Jev read whole as its hash, and the board holds that hash for its task.
+    // The record keeps each answer as the hash of the whole result, which the board holds for its task.
     const unchecked = pickable.filter((t) => !onChain.has(t));
     const differs = pickable.filter((t) => {
       const result = results[t];

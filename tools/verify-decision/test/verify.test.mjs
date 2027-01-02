@@ -640,14 +640,14 @@ describe("grades of outside work", () => {
 });
 
 describe("a swarm's decision", () => {
-  // Made by the brain's createSwarmCloser, decideSwarmByRule, decideSelect and withEvidence (release 21, brainchain-app
-  // swarm-r23), with each member's brief as the desk posts it (postedBrief, linkOf), on board 0x1111…1111 of chain 274663:
-  // a split whose combine, task 43, was accepted; a split whose parts were refused, so its combine was never posted; a
-  // best of with one accepted answer; and a best of where Jev picked task 73 over task 71. The best-of-unread fixtures
-  // are the brain's records (decideSwarmByRule, decideSelect, after 89c3e46e) of accepted answers whose result it could
-  // not read: two accepted and one unread, decided by rule; three accepted and one unread, picked by Jev; one accepted
-  // and unread, no pick. best-of-gave-up is the brain's record by rule after Jev's pick failed three times
-  // (decideSwarmByRule with pickFailed, in the brain's change that adds it).
+  // Made by the brain's createSwarmCloser, decideSwarmByRule, decideSelect and withEvidence (brainchain-app cd442764),
+  // with each member's brief as the desk posts it (postedBrief, linkOf), on board 0x1111…1111 of chain 274663: a split
+  // whose combine, task 43, was accepted; a split whose parts were refused, so its combine was never posted; a best of
+  // with one accepted answer; and a best of where Jev picked task 73 over task 71. The best-of-unread fixtures are the
+  // brain's records (decideSwarmByRule, decideSelect, after 89c3e46e) of accepted answers whose result it could not
+  // read: two accepted and one unread, decided by rule; three accepted and one unread, picked by Jev; one accepted and
+  // unread, no pick. best-of-gave-up is the brain's record by rule after Jev's pick failed three times
+  // (decideSwarmByRule with pickFailed, from ebe3a1cb).
   const fixture = (name) => JSON.parse(readFileSync(new URL(`./fixtures/swarm/${name}.json`, import.meta.url), "utf8"));
   const swarmSubject = (key) => keccak256(encodeAbiParameters([{ type: "string" }, { type: "bytes32" }], ["swarm", key]));
   const keyOf = (f) => JSON.parse(Object.values(f.briefs)[0]).swarm.id;
