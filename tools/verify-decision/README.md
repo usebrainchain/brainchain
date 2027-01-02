@@ -349,7 +349,7 @@ For a best of 3 in which Jev picked task 73, the swarm's lines read as follows, 
 ```text
 A best-of swarm of tasks 71, 72 and 73, decided by Jev: task 73
   ok    subject: swarm 0x7e7e…7e7e, the key in the briefs of tasks 71, 72 and 73. keccak256(abi.encode("swarm", 0x7e7e…7e7e)) is the subject on chain, so no task on this board
-  ok    members: 3 tasks in a best of, each listed under its task's subject; the board paid 71 and 73 and did not pay 72, as the record says; the desk posted no other task from block 0 to the decision's, block 900
+  ok    members: 3 tasks in a best of, each listed under its task's subject; the board paid 71 and 73 and did not pay 72, as the record says; the desk posted no other task from block 10512 to the decision's, block 11538
   ok    pick: Jev chose between the 2 accepted answers, tasks 71 and 73, each the result the board holds for its task, under the brief every answer was given
   ok    answer: task 73, recorded as its subject 0x066f…3a5c
   ok    confidence recomputed: (0.65 - 1/2) / (1 - 1/2) = 0.3000, within rounding of 0.3
