@@ -2,7 +2,7 @@
 
 A list of passing tests does not show what they would miss. So for each release of `brainchain-verify`, one rule at a time is taken out of a copy of it, and its tests run against that copy. A rule is caught when a test then fails.
 
-Version 0.20.1: 38 of 38 missing rules caught.
+Version 0.20.1: 77 of 77 missing rules caught.
 
 ## A task's grade
 
@@ -57,6 +57,60 @@ Version 0.20.1: 38 of 38 missing rules caught.
 | A panel short of a judge pays only from the higher bar | Caught | a panel of judges: pays a panel without the second grader only at the higher bar, and names the one it decided without |
 | The higher bar is the one BrainChain sets | Caught | a panel of judges: fails a rule that is not a candidate, a judge whose own probabilities disagree, and a bar below the brain's |
 
-These are rules the verdicts on a task's grade and on a ruling rest on. Most of the first table holds for a ruling too. The list does not cover every check the tool makes: receipts, attestations and agent records have tests of their own that are not tried this way yet. A caught rule shows that a test notices when the whole rule is gone, not that every smaller fault in it would be noticed. Rules the tests missed when first tried are named in the [changelog](CHANGELOG.md), with the tests added for them.
+## The receipt for a paid job
+
+| Rule taken out | Result | First test to fail |
+| --- | --- | --- |
+| The receipt is signed by the key that recorded the decision | Caught | evidence and receipts: requires the key that sent the Recorded transaction, which outlasts a change of brain() |
+| The receipt names the key that signed it | Caught | evidence and receipts: requires the key that sent the Recorded transaction, which outlasts a change of brain() |
+| The receipt is of a version BrainChain signs | Caught | evidence and receipts: fails a receipt of a version BrainChain has not signed, whatever else it names |
+| Only a receipt that signs its subject may state one | Caught | evidence and receipts: checks a version 2 receipt's subject against the decision's subject on the log |
+| The receipt names the decision's subject | Caught | evidence and receipts: checks a version 2 receipt's subject against the decision's subject on the log |
+| The receipt names the decision's chain | Caught | evidence and receipts: fails a receipt for another decision |
+| The receipt names the log that holds the decision | Caught | evidence and receipts: fails a receipt for another decision |
+| The receipt names the decision | Caught | evidence and receipts: fails a receipt for another decision |
+| The receipt carries the decision's evidence hash | Caught | evidence and receipts: rebuilds the evidence hash as the brain does, and checks it on a copy served without the work |
+| A receipt's evidence hash needs one on the record to match | Caught | evidence and receipts: fails a receipt for another decision |
+| A receipt for a task's decision is for a task | Caught | evidence and receipts: holds the outcome to the board, and a paid grade's to the grade bar |
+| The decision is the one the board settled the task on | Caught | evidence and receipts: holds the outcome to the board, and a paid grade's to the grade bar |
+| The outcome for a task is what the board did | Caught | evidence and receipts: holds the outcome to the board, and a paid grade's to the grade bar |
+| A decision that settles no paid job has no receipt | Caught | evidence and receipts: holds the outcome to the board, and a paid grade's to the grade bar |
+| A receipt for a paid grade is for a grade | Caught | evidence and receipts: holds the outcome to the board, and a paid grade's to the grade bar |
+| A paid grade is accepted only from the board's grade bar | Caught | evidence and receipts: holds the outcome to the board, and a paid grade's to the grade bar |
+| The outcome for a paid grade is what its answer and the bar give | Caught | evidence and receipts: holds the outcome to the board, and a paid grade's to the grade bar |
+
+## The payment a receipt states
+
+| Rule taken out | Result | First test to fail |
+| --- | --- | --- |
+| The receipt and the record state the same payment | Caught | evidence and receipts: fails an amount the record and the chain do not show, signed so or changed after |
+| A record that hides who paid is opened only by the payer's wallet, transaction and salt | Caught | evidence and receipts: opens a record that commits to its payer with the payer's salt, and checks the payment as for any receipt |
+| On such a record, the receipt states the payment's network, asset and amount | Caught | evidence and receipts: opens a record that commits to its payer with the payer's salt, and checks the payment as for any receipt |
+| A payment that did not go through fails | Caught | evidence and receipts: fails an amount the record and the chain do not show, signed so or changed after |
+| The payer sent the amount | Caught | evidence and receipts: fails an amount the record and the chain do not show, signed so or changed after |
+| BrainChain received the amount | Caught | evidence and receipts: opens a record that commits to its payer with the payer's salt, and checks the payment as for any receipt |
+| Only transfers of the asset named count, on Base and Robinhood Chain | Caught | evidence and receipts: is an error when the payment's RPC does not find the transaction, and a failure only once it reverted or failed |
+| Only the asset named counts, on Solana | Caught | evidence and receipts: is an error when the payment's RPC does not find the transaction, and a failure only once it reverted or failed |
+| The list of wallets BrainChain takes payment on is signed by its key on chain | Caught | evidence and receipts: fails a network.json the brain did not sign or that names another chain, and skips one the host does not have |
+| That list is for the decision's chain | Caught | evidence and receipts: fails a network.json the brain did not sign or that names another chain, and skips one the host does not have |
+
+## The receipt for a judge's answer
+
+| Rule taken out | Result | First test to fail |
+| --- | --- | --- |
+| The receipt is the one the record names | Caught | judges' receipts: fails a receipt for another request, model, endpoint or receipt id, or for an upstream the gateway did not verify |
+| The receipt is for the judge's model | Caught | judges' receipts: fails a receipt for another request, model, endpoint or receipt id, or for an upstream the gateway did not verify |
+| The receipt is for a chat completion | Caught | judges' receipts: fails a receipt for another request, model, endpoint or receipt id, or for an upstream the gateway did not verify |
+| The gateway received the request the record names | Caught | judges' receipts: fails a receipt for another request, model, endpoint or receipt id, or for an upstream the gateway did not verify |
+| That request is the question and state the record publishes | Caught | judges' receipts: holds the request the record names to Jev's question and state, as the brain has sent it since the first judge |
+| The gateway verified the enclave that answered | Caught | judges' receipts: fails a receipt for another request, model, endpoint or receipt id, or for an upstream the gateway did not verify |
+| The answer was served before the decision was recorded | Caught | judges' receipts: fails a receipt for another request, model, endpoint or receipt id, or for an upstream the gateway did not verify |
+| The session record the receipt cites holds | Caught | judges' receipts: holds each receipt to the session record it cites, read from Phala or as BrainChain's gateway kept it |
+| The receipt is signed by a key the gateway attests | Caught | judges' receipts: holds a record BrainChain published to the attestation Phala's gateway gave, as recorded |
+| A receipt under an earlier key is signed by that key | Caught | judges' receipts: checks a receipt under a key the gateway no longer serves against the keyset report BrainChain's gateway kept |
+| A kept report of an earlier key that does not hold fails | Caught | judges' receipts: checks a receipt under a key the gateway no longer serves against the keyset report BrainChain's gateway kept |
+| A receipt fails with the release or key custody behind its signature | Caught | judges' receipts: holds the gateway and each receipt to Phala's list on Base and to the receipt key's custody |
+
+These are rules the verdicts on a task's grade, a ruling and a receipt rest on. Most of the first table holds for a ruling too. The list does not cover every check the tool makes: how it reads the attestation and session records behind a judge's receipt, and its checks of agent records, have tests of their own that are not tried this way yet. A caught rule shows that a test notices when the whole rule is gone, not that every smaller fault in it would be noticed. Rules the tests missed when first tried are named in the [changelog](CHANGELOG.md), with the tests added for them.
 
 To run it: `npm ci && npm run broken-checks`. The rules and the text taken out for each are in [scripts/broken-checks.mjs](scripts/broken-checks.mjs).

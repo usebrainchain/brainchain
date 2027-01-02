@@ -2259,7 +2259,7 @@ describe("evidence and receipts", () => {
   async function issued(record, fields = {}, key = BRAIN) {
     const payload = { version: 1, chainId: network.chainId, decisionLog: set.log, brain: key.address, decision: "1", evidence: record.evidence, job: "task", outcome: "accepted", ...PAYMENT, issuedAt: 1_763_164_800, ...fields };
     const message = { ...payload, version: BigInt(payload.version), chainId: BigInt(payload.chainId), decision: BigInt(payload.decision), issuedAt: BigInt(payload.issuedAt) };
-    const signature = await key.signTypedData({ domain: { name: "BrainChain receipt", version: "1", chainId: payload.chainId, verifyingContract: payload.decisionLog }, types: RECEIPT_TYPES, primaryType: "Receipt", message });
+    const signature = await key.signTypedData({ domain: { name: "BrainChain receipt", version: String(payload.version), chainId: payload.chainId, verifyingContract: payload.decisionLog }, types: RECEIPT_TYPES, primaryType: "Receipt", message });
     return { format: "eip712", payload, signature };
   }
   /** A version 2 receipt, which also signs the decision's subject. */
@@ -2583,6 +2583,9 @@ describe("evidence and receipts", () => {
     assert.match(check(short, "receipt-payment").message, /moved 500000 of 0x8335…2913 from 0x0000…00a1 and 500000 to the desk's 0x0000…00D5, where the receipt says 1000000$/);
     assert.deepEqual(failed(await paid(record, { receipt: given(await issued(record)), balances: moved(1_000_000n, STRANGER) })), ["receipt-payment"]);
     assert.deepEqual(failed(await paid(record, { receipt: given(await issued(record)), balances: async () => undefined })), ["receipt-payment"]);
+    // The desk was paid in full, but not all of it by the wallet the receipt names.
+    const shared = await paid(record, { receipt: given(await issued(record)), balances: async () => new Map([[PAYER, -400_000n], [STRANGER, -600_000n], [DESK.toLowerCase(), 1_000_000n]]) });
+    assert.deepEqual(failed(shared), ["receipt-payment"]);
   });
 
   it("requires the key that sent the Recorded transaction, which outlasts a change of brain()", async () => {
@@ -2617,6 +2620,13 @@ describe("evidence and receipts", () => {
     assert.match(check(before, "receipt-decision").message, /an evidence hash, where the record holds none/);
   });
 
+  it("fails a receipt of a version BrainChain has not signed, whatever else it names", async () => {
+    const record = sealed(accepted());
+    const report = await paid(record, { receipt: given(await issued(record, { version: 3 })) });
+    assert.deepEqual(failed(report), ["receipt-decision"]);
+    assert.equal(check(report, "receipt-decision").message, "receipt: names version 3, where BrainChain signs version 2, or 1 before receipts named their subject");
+  });
+
   it("holds the outcome to the board, and a paid grade's to the grade bar", async () => {
     const record = sealed(accepted());
     const refunded = { task: { status: Status.Refunded, accepted: true } };
@@ -2638,6 +2648,12 @@ describe("evidence and receipts", () => {
     assert.equal(check(cleared, "receipt-outcome").message, "outcome: accepted, as accept at 70% is at or above the board's 70% grade bar");
     assert.deepEqual(failed(await graded(outside, "rejected", { bar: 8000 })), []);
     assert.deepEqual(failed(await graded(outside, "accepted", { bar: 8000 })), ["receipt-outcome"]);
+    assert.deepEqual(failed(await graded(outside, "accepted", { receipt: given(await issued(outside)) })), ["receipt-outcome"]);
+
+    // An ACP job is paid for where it was posted, so its evaluation here has no receipt.
+    const unpaid = await graded(outside, "accepted", { subject: acpSubject(4663n, 7n) });
+    assert.deepEqual(failed(unpaid), ["receipt-outcome"]);
+    assert.match(check(unpaid, "receipt-outcome").message, /^outcome: this decision settles no paid job\./);
   });
 
   it("reads the x402 extension's receipt from the same key, which names no decision", async () => {
@@ -2738,6 +2754,9 @@ describe("evidence and receipts", () => {
       const transfer = { address: USDC, topics, data: encodeAbiParameters([{ type: "uint256" }], [1_000_000n]), blockNumber: "0x1", logIndex: "0x0", transactionIndex: "0x0", transactionHash: PAYMENT.transaction, blockHash: `0x${"cd".repeat(32)}`, removed: false };
       transactions[PAYMENT.transaction] = { status: "0x1", logs: [transfer] };
       assert.deepEqual(failed(await paid(record, { receipt, balances })), []);
+      // The same transfer in another token pays for nothing.
+      transactions[PAYMENT.transaction] = { status: "0x1", logs: [{ ...transfer, address: STRANGER }] };
+      assert.deepEqual(failed(await paid(record, { receipt, balances })), ["receipt-payment"]);
 
       // Solana answers null for a transaction it has not finalized, and a meta.err for one that failed.
       const MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
@@ -2747,6 +2766,9 @@ describe("evidence and receipts", () => {
       const held = (owner, amount) => ({ mint: MINT, owner, uiTokenAmount: { amount } });
       transactions.paid = { meta: { err: null, preTokenBalances: [held("payer", "5")], postTokenBalances: [held("desk", "5"), held("payer", "0")] } };
       assert.deepEqual(await balances(SOLANA, "paid", MINT), new Map([["payer", -5n], ["desk", 5n]]));
+      const other = (owner, amount) => ({ ...held(owner, amount), mint: "another mint" });
+      transactions.mixed = { meta: { err: null, preTokenBalances: [held("payer", "5"), other("payer", "9")], postTokenBalances: [held("payer", "5"), other("desk", "9")] } };
+      assert.deepEqual(await balances(SOLANA, "mixed", MINT), new Map([["payer", 0n]]));
       await assert.rejects(balances("eip155:1", PAYMENT.transaction, USDC), /has no RPC for eip155:1/);
     } finally {
       node.close();

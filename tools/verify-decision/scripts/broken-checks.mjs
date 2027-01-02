@@ -1,5 +1,5 @@
 // Tests the tests: takes one rule at a time out of a copy of the verifier, runs the test files against that copy, and
-// says whether a test failed. The rules are the ones the verdicts on a task's grade and on a ruling rest on. Exits 1 when
+// says whether a test failed. The rules are the ones the verdicts on a grade, a ruling and a receipt rest on. Exits 1 when
 // a missing rule goes unnoticed, or when BROKEN-CHECKS.md is not this result; --write writes it.
 import { spawn } from "node:child_process";
 import { cp, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
@@ -56,10 +56,58 @@ const PANEL = [
   ["A panel short of a judge pays only from the higher bar", "const yes = paying >= (bar ?? 0.5);", "const yes = paying >= 0.5;"],
   ["The higher bar is the one BrainChain sets", "if (degraded && degraded.bar !== DEGRADED_BAR)", "if (false)"],
 ];
+const RECEIPT = [
+  ["The receipt is signed by the key that recorded the decision", "else if (!eq(signer, sender)) c.add(", "else if (false) c.add("],
+  ["The receipt names the key that signed it", "else if (brain && !eq(brain, signer)) c.add(", "else if (false) c.add("],
+  ["The receipt is of a version BrainChain signs", "if (p.version !== 1 && p.version !== 2) wrong.push(", "if (false) wrong.push("],
+  ["Only a receipt that signs its subject may state one", "(p.version === 2 ? BYTES32.test(String(p.subject)) : p.subject === undefined) &&", ""],
+  ["The receipt names the decision's subject", 'if (p.version === 2 && !eq(p.subject ?? "", d.decision.subject)) wrong.push(', "if (false) wrong.push("],
+  ["The receipt names the decision's chain", "if (p.chainId !== network.chainId) wrong.push(", "if (false) wrong.push("],
+  ["The receipt names the log that holds the decision", "if (!eq(p.decisionLog, set.log)) wrong.push(", "if (false) wrong.push("],
+  ["The receipt names the decision", "if (p.decision !== d.id.toString()) wrong.push(", "if (false) wrong.push("],
+  ["The receipt carries the decision's evidence hash", "else if (!eq(p.evidence, evidence)) wrong.push(", "else if (false) wrong.push("],
+  ["A receipt's evidence hash needs one on the record to match", "if (!evidence) wrong.push(", "if (!evidence) void ("],
+  ["A receipt for a task's decision is for a task", 'if (p.job !== "task") return c.add(', "if (false) return c.add("],
+  ["The decision is the one the board settled the task on", "if (last !== d.id) {", "if (false) {"],
+  ["The outcome for a task is what the board did", "p.outcome === settled,", "true,"],
+  ["A decision that settles no paid job has no receipt", 'if (d.outside?.rule !== "x402-grade") return c.add(', "if (false) return c.add("],
+  ["A receipt for a paid grade is for a grade", 'if (p.job !== "grade") return c.add(', "if (false) return c.add("],
+  ["A paid grade is accepted only from the board's grade bar", "answer === YES && confidenceBps >= bar;", "answer === YES;"],
+  ["The outcome for a paid grade is what its answer and the bar give", "p.outcome === expected,", "true,"],
+];
+const PAID = [
+  ["The receipt and the record state the same payment", "fields.filter((f) => named[f] !== claimed[f]);", "[];"],
+  ["A record that hides who paid is opened only by the payer's wallet, transaction and salt", "payments.find((p) => eq(p.commitment, commitment));", "payments[0];"],
+  ["On such a record, the receipt states the payment's network, asset and amount", "COMMITTED_FIELDS.filter((f) => fields.includes(f) && committed[f] !== claimed[f]);", "[];"],
+  ["A payment that did not go through fails", 'if (!moved) return c.add("receipt-payment", "fail",', 'if (!moved) return c.add("receipt-payment", "skip",'],
+  ["The payer sent the amount", "sent === amount && to !== undefined,", "to !== undefined,"],
+  ["BrainChain received the amount", "sent === amount && to !== undefined,", "sent === amount,"],
+  ["Only transfers of the asset named count, on Base and Robinhood Chain", "if (!eq(address, asset)) continue;", ""],
+  ["Only the asset named counts, on Solana", "if (of !== mint || ", "if ("],
+  ["The list of wallets BrainChain takes payment on is signed by its key on chain", "if (!eq(signer, brain)) {", "if (false) {"],
+  ["That list is for the decision's chain", "if (manifest?.chainId !== network.chainId || !valid)", "if (!valid)"],
+];
+const JUDGED = [
+  ["The receipt is the one the record names", "if (receipt.receipt_id !== kept.id) wrong.push(", "if (false) wrong.push("],
+  ["The receipt is for the judge's model", "if (receipt.model !== judge.model) wrong.push(", "if (false) wrong.push("],
+  ["The receipt is for a chat completion", 'if (receipt.method !== "POST" || receipt.endpoint !== "/v1/chat/completions") wrong.push(', "if (false) wrong.push("],
+  ["The gateway received the request the record names", "if (received !== judge.requestHash) wrong.push(", "if (false) wrong.push("],
+  ["That request is the question and state the record publishes", "if (state !== undefined && !rebuilt) wrong.push(", "if (false) wrong.push("],
+  ["The gateway verified the enclave that answered", /if \(upstream\?\.result !== "verified" \|\| .*?\) wrong\.push\((?="it records no TEE)/, "if (false) wrong.push("],
+  ["The answer was served before the decision was recorded", "if (BigInt(receipt.served_at) > recordedAt + SERVED_SLACK) wrong.push(", "if (false) wrong.push("],
+  ["The session record the receipt cites holds", "if (sessionWrong.length > 0) wrong.push(", "if (false) wrong.push("],
+  ["The receipt is signed by a key the gateway attests", "if (key && signedBy(receipt, key)) {", "if (key) {"],
+  ["A receipt under an earlier key is signed by that key", "if (!found || !signedBy(receipt, found)) return", "if (!found) return"],
+  ["A kept report of an earlier key that does not hold fails", '"unattested" in kept) return { status: "fail",', '"unattested" in kept) return { status: "skip",'],
+  ["A receipt fails with the release or key custody behind its signature", 'if (held?.status === "fail") wrong.push(', "if (false) wrong.push("],
+];
 const GROUPS = [
   ["A task's grade", GRADE],
   ["A ruling on a dispute or an appeal", RULING],
   ["A panel of judges, on a grade or a ruling", PANEL],
+  ["The receipt for a paid job", RECEIPT],
+  ["The payment a receipt states", PAID],
+  ["The receipt for a judge's answer", JUDGED],
 ];
 
 function without(source, [rule, held, left]) {
@@ -99,6 +147,7 @@ const source = await readFile(join(root, "src/verify.ts"), "utf8");
 const { compilerOptions } = ts.parseConfigFileTextToJson("tsconfig.json", await readFile(join(root, "tsconfig.json"), "utf8")).config;
 const compile = (text) => ts.transpileModule(text, { compilerOptions: { ...compilerOptions, module: "ESNext", moduleResolution: "Bundler" }, fileName: "verify.ts" }).outputText;
 const files = (await readdir(join(root, "test"))).filter((name) => name.endsWith(".test.mjs")).map((name) => join("test", name));
+const MAIN = join("test", "verify.test.mjs");
 const copies = GROUPS.flatMap(([group, rules]) => rules.map((rule) => ({ group, rule: rule[0], text: without(source, rule) })));
 const work = await mkdtemp(join(tmpdir(), "broken-checks-"));
 
@@ -114,7 +163,8 @@ async function tested(text, name) {
   for (const part of ["package.json", "README.md", "dist", "test"]) await cp(join(root, part), join(dir, part), { recursive: true });
   await symlink(join(root, "node_modules"), join(dir, "node_modules"));
   await writeFile(join(dir, "dist/verify.js"), compile(text));
-  return firstFailure(dir, files);
+  // verify.test.mjs holds nearly every test of these rules, so the other files start only when it passes.
+  return (await firstFailure(dir, [MAIN])) ?? firstFailure(dir, files.filter((file) => file !== MAIN));
 }
 
 try {
@@ -140,7 +190,7 @@ Version ${version}: ${broken.length - missed.length} of ${broken.length} missing
 
 ${GROUPS.map(([group]) => table(group, broken.filter((run) => run.group === group))).join("\n\n")}
 
-These are rules the verdicts on a task's grade and on a ruling rest on. Most of the first table holds for a ruling too. The list does not cover every check the tool makes: receipts, attestations and agent records have tests of their own that are not tried this way yet. A caught rule shows that a test notices when the whole rule is gone, not that every smaller fault in it would be noticed. Rules the tests missed when first tried are named in the [changelog](CHANGELOG.md), with the tests added for them.
+These are rules the verdicts on a task's grade, a ruling and a receipt rest on. Most of the first table holds for a ruling too. The list does not cover every check the tool makes: how it reads the attestation and session records behind a judge's receipt, and its checks of agent records, have tests of their own that are not tried this way yet. A caught rule shows that a test notices when the whole rule is gone, not that every smaller fault in it would be noticed. Rules the tests missed when first tried are named in the [changelog](CHANGELOG.md), with the tests added for them.
 
 To run it: \`npm ci && npm run broken-checks\`. The rules and the text taken out for each are in [scripts/broken-checks.mjs](scripts/broken-checks.mjs).
 `;
