@@ -1,6 +1,6 @@
 {
   "name": "brainchain-verify",
-  "version": "0.20.1",
+  "version": "0.21.0",
   "description": "Check a BrainChain decision against the chain: the published record, its hashes, its confidence and the thresholds the contracts applied. Replay a judge's request against any OpenAI-compatible model.",
   "license": "MIT",
   "author": "BrainChain Agentic LLC",
